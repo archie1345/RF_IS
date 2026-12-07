@@ -57,7 +57,7 @@ const coachSessionColumns: TableColumn[] = [
     { key: 'schedule', label: 'Jadwal' },
     { key: 'session_status', label: 'Status sesi' },
     { key: 'attendance_status', label: 'Attendance saya' },
-    { key: 'checked_at', label: 'Check-in' },
+    { key: 'checked_at', label: 'Waktu check-in' },
 ];
 
 const sessionForm = useForm({
@@ -250,16 +250,20 @@ function submitSession(): void {
             >
                 <template #actions>
                     <div class="flex flex-wrap gap-2">
-                        <Button
-                            v-for="mode in props.availableModes"
-                            :key="mode"
-                            type="button"
-                            size="sm"
-                            :variant="props.role === mode ? 'default' : 'outline'"
-                            @click="switchAttendanceMode(mode)"
-                        >
-                            {{ modeLabel(mode) }}
-                        </Button>
+                        <template v-if="props.availableModes.length > 1">
+                            <Button
+                                v-for="mode in props.availableModes"
+                                :key="mode"
+                                type="button"
+                                size="sm"
+                                :variant="props.role === mode ? 'default' : 'outline'"
+                                :aria-pressed="props.role === mode"
+                                :data-test="`attendance-mode-${mode}`"
+                                @click="switchAttendanceMode(mode)"
+                            >
+                                {{ modeLabel(mode) }}
+                            </Button>
+                        </template>
                         <Button v-if="isAdmin" type="button" variant="outline" @click="showSessionForm = true">
                             Buat sesi attendance
                         </Button>

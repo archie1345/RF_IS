@@ -297,11 +297,6 @@ function editCurrentPhoto(): void {
                             >
                                 {{ initials }}
                             </div>
-                            <span
-                                class="absolute -right-2 -bottom-2 rounded-full border-4 border-background bg-primary p-2 text-primary-foreground"
-                            >
-                                <Camera class="size-4" />
-                            </span>
                         </div>
 
                         <div class="min-w-0 flex-1">
@@ -550,15 +545,6 @@ function editCurrentPhoto(): void {
                                         <CheckCircle2 class="size-4" /> Foto 3×4 siap disimpan.
                                     </p>
                                 </div>
-                            </div>
-
-                            <div v-if="editingProfile" class="grid gap-2 sm:flex sm:justify-end">
-                                <Button type="button" variant="outline" @click="cancelProfile">Batal</Button>
-                                <Button
-                                    type="submit"
-                                    :disabled="profileForm.processing || (!!selectedImage && !cropperReady)"
-                                    >Simpan foto dan bio</Button
-                                >
                             </div>
                         </form>
                     </section>

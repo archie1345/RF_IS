@@ -195,7 +195,8 @@ RUN { \
 
 RUN { \
     echo "opcache.enable=1"; \
-    echo "opcache.memory_consumption=128"; \
+    echo "opcache.enable_cli=0"; \
+    echo "opcache.memory_consumption=96"; \
     echo "opcache.interned_strings_buffer=8"; \
     echo "opcache.max_accelerated_files=20000"; \
     echo "opcache.validate_timestamps=0"; \
@@ -207,9 +208,23 @@ RUN { \
 # Apache configuration
 ####################################
 
+ENV APACHE_MAX_REQUEST_WORKERS=16
+
 RUN sed -ri \
     -e 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/*.conf
+
+
+RUN { \
+    echo "<IfModule mpm_prefork_module>"; \
+    echo "    StartServers            2"; \
+    echo "    MinSpareServers         2"; \
+    echo "    MaxSpareServers         5"; \
+    echo "    ServerLimit             \${APACHE_MAX_REQUEST_WORKERS}"; \
+    echo "    MaxRequestWorkers       \${APACHE_MAX_REQUEST_WORKERS}"; \
+    echo "    MaxConnectionsPerChild  1000"; \
+    echo "</IfModule>"; \
+} > /etc/apache2/mods-available/mpm_prefork.conf
 
 
 RUN a2enmod rewrite

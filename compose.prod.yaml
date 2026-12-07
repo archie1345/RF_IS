@@ -59,6 +59,10 @@ services:
     <<: *app-common
     container_name: ${APP_CONTAINER_NAME:-rf-server}
     restart: unless-stopped
+    mem_limit: ${SERVER_MEM_LIMIT:-512m}
+    environment:
+      TRUSTED_PROXIES: ${CADDY_PROXY_IP:-172.18.0.254}
+      APACHE_MAX_REQUEST_WORKERS: ${APACHE_MAX_REQUEST_WORKERS:-16}
     expose:
       - "80"
     command:
@@ -86,6 +90,7 @@ services:
     <<: *app-common
     container_name: ${WORKER_CONTAINER_NAME:-rf-worker}
     restart: unless-stopped
+    mem_limit: ${WORKER_MEM_LIMIT:-256m}
     user: www-data
     healthcheck:
       disable: true
@@ -96,7 +101,7 @@ services:
           php artisan optimize:clear
           php artisan config:cache
           php artisan route:cache
-          exec php artisan queue:work --sleep=3 --tries=3 --timeout=120 --max-time=3600
+          exec php artisan queue:work --sleep=3 --tries=3 --timeout=120 --max-time=3600 --memory=128
     stop_grace_period: 60s
     depends_on:
       db:
@@ -108,6 +113,7 @@ services:
     <<: *app-common
     container_name: ${SCHEDULER_CONTAINER_NAME:-rf-scheduler}
     restart: unless-stopped
+    mem_limit: ${SCHEDULER_MEM_LIMIT:-160m}
     user: www-data
     healthcheck:
       disable: true
@@ -134,11 +140,18 @@ services:
         MYSQL_BASE_IMAGE: ${MYSQL_BASE_IMAGE:-mysql:8.4.13}
     container_name: ${DB_CONTAINER_NAME:-rf-db}
     restart: unless-stopped
+    mem_limit: ${DB_MEM_LIMIT:-512m}
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
       - --require-secure-transport=ON
       - --local-infile=0
+      - --innodb-buffer-pool-size=${MYSQL_INNODB_BUFFER_POOL_SIZE:-256M}
+      - --performance-schema=${MYSQL_PERFORMANCE_SCHEMA:-OFF}
+      - --max-connections=${MYSQL_MAX_CONNECTIONS:-60}
+      - --table-open-cache=256
+      - --tmp-table-size=32M
+      - --max-heap-table-size=32M
       - --sql-mode=STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
@@ -167,6 +180,7 @@ services:
       dockerfile: Dockerfile.caddy
     container_name: ${CADDY_CONTAINER_NAME:-rf-caddy}
     restart: unless-stopped
+    mem_limit: ${CADDY_MEM_LIMIT:-128m}
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}

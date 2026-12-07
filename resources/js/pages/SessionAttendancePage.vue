@@ -324,21 +324,6 @@ function saveSession(): void {
                     </div>
 
                     <div class="grid gap-2 sm:grid-cols-2 md:flex md:flex-wrap md:justify-end">
-                        <Button
-                            type="button"
-                            :variant="props.session.attendance_qr.is_active ? 'destructive' : 'default'"
-                            :disabled="qrProcessing"
-                            @click="quickToggleQr"
-                        >
-                            <QrCode class="mr-2 size-4" />
-                            {{
-                                qrProcessing
-                                    ? 'Memproses...'
-                                    : props.session.attendance_qr.is_active
-                                      ? 'Tutup QR'
-                                      : 'Buka QR cepat'
-                            }}
-                        </Button>
                         <Button type="button" variant="outline" @click="openEditSessionForm">
                             <PencilLine class="mr-2 size-4" /> Ubah sesi
                         </Button>

@@ -8,6 +8,7 @@ import GlobalPopupHost from './components/shared/GlobalPopupHost.vue';
 import GlobalToastProvider from './components/shared/GlobalToastProvider.vue';
 import { initializeTheme } from './composables/useAppearance';
 import { activeLocale, translate, translationDirective } from './composables/useI18n';
+import {router} from '@inertiajs/vue3';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -30,6 +31,15 @@ createInertiaApp({
         vueApp.directive('translate', translationDirective);
         vueApp.mount(el);
     },
+});
+
+router.on('invalid', (event) => {
+    if(event.detail.response.status === 419) {
+        window.location.reload();
+    }
+    if(event.detail.response.status === 401) {
+        window.location.href = '/login';
+    }
 });
 
 // This will set light / dark mode on page load...

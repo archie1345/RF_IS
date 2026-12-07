@@ -36,17 +36,17 @@ function active(item: (typeof navigation)[number]): boolean {
             </p>
         </header>
 
-        <div class="grid min-w-0 gap-6 xl:grid-cols-[18rem_minmax(0,1fr)] xl:items-start">
-            <aside class="min-w-0 xl:sticky xl:top-4">
+        <div class="grid min-w-0 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+            <aside class="min-w-0 lg:sticky lg:top-4">
                 <nav
-                    class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 xl:mx-0 xl:grid xl:overflow-visible xl:px-0 xl:pb-0"
+                    class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1"
                     aria-label="Pengaturan"
                 >
                     <Link
                         v-for="item in navigation"
                         :key="item.href"
                         :href="item.href"
-                        class="group min-w-[10.5rem] rounded-xl border p-3 transition xl:min-w-0"
+                        class="group min-w-0 rounded-xl border p-3 transition"
                         :class="
                             active(item)
                                 ? 'border-primary/40 bg-primary/10 text-primary shadow-sm'

@@ -24,6 +24,56 @@ const messages: Record<AppLocale, Record<string, MessageValue>> = {
         'This is a secure area of the application. Please confirm your password before continuing.':
             'Ini adalah area aman aplikasi. Konfirmasikan kata sandi Anda sebelum melanjutkan.',
         'Confirm password': 'Konfirmasi kata sandi',
+        'Confirm Password': 'Konfirmasi kata sandi',
+        Informational: 'Informasi',
+        Success: 'Berhasil',
+        Redirection: 'Pengalihan',
+        'Client error': 'Kesalahan klien',
+        'Server error': 'Kesalahan server',
+        'Bad request': 'Permintaan tidak valid',
+        'The server could not understand this request.': 'Server tidak dapat memahami permintaan ini.',
+        'Some request data was missing, malformed, or not valid for this page.':
+            'Sebagian data permintaan hilang, formatnya tidak valid, atau tidak sesuai untuk halaman ini.',
+        'Sign in required': 'Perlu masuk',
+        'You need to sign in before opening this page.': 'Anda perlu masuk sebelum membuka halaman ini.',
+        'Your session may have expired, or this page requires an authenticated account.':
+            'Sesi Anda mungkin telah berakhir, atau halaman ini memerlukan akun yang sudah masuk.',
+        'Access denied': 'Akses ditolak',
+        'You do not have permission to open this page or perform this action.':
+            'Anda tidak memiliki izin untuk membuka halaman ini atau melakukan tindakan ini.',
+        'Your current account role or record ownership does not satisfy the required permission.':
+            'Peran akun atau kepemilikan data Anda saat ini tidak memenuhi izin yang diperlukan.',
+        'Page not found': 'Halaman tidak ditemukan',
+        'The page or record you are looking for could not be found.':
+            'Halaman atau data yang Anda cari tidak dapat ditemukan.',
+        'The link may be outdated, the record may have been removed, or the route does not exist.':
+            'Tautan mungkin sudah kedaluwarsa, data telah dihapus, atau rute tidak tersedia.',
+        'Method not allowed': 'Metode tidak diizinkan',
+        'This page does not support the request method that was used.':
+            'Halaman ini tidak mendukung metode permintaan yang digunakan.',
+        'The route exists, but it does not accept this kind of request.':
+            'Rute tersedia, tetapi tidak menerima jenis permintaan ini.',
+        'Request could not be processed': 'Permintaan tidak dapat diproses',
+        'The request was understood, but its content could not be accepted.':
+            'Permintaan dipahami, tetapi isinya tidak dapat diterima.',
+        'One or more values violate the business rules required by this action.':
+            'Satu atau lebih nilai melanggar aturan yang diperlukan untuk tindakan ini.',
+        'Too many requests': 'Terlalu banyak permintaan',
+        'This action was attempted too many times in a short period.':
+            'Tindakan ini dicoba terlalu sering dalam waktu singkat.',
+        'Rate limiting is active to protect the application. Wait before trying again.':
+            'Pembatasan permintaan aktif untuk melindungi aplikasi. Tunggu beberapa saat sebelum mencoba lagi.',
+        'Internal server error': 'Kesalahan server internal',
+        'The application encountered an unexpected server-side problem.':
+            'Aplikasi mengalami masalah tak terduga di sisi server.',
+        'The request reached the application, but an internal operation failed.':
+            'Permintaan diterima aplikasi, tetapi operasi internal gagal.',
+        'Service unavailable': 'Layanan tidak tersedia',
+        'The application is temporarily unavailable.': 'Aplikasi sedang tidak tersedia untuk sementara.',
+        'The service may be in maintenance mode, restarting, or temporarily overloaded.':
+            'Layanan mungkin sedang dalam pemeliharaan, dimulai ulang, atau kelebihan beban sementara.',
+        'Keep the HTTP code when reporting an unexpected response to an administrator. Avoid repeatedly submitting the same action while the underlying problem is still occurring.':
+            'Simpan kode HTTP ini saat melaporkan respons tak terduga ke administrator. Hindari mengirim ulang tindakan yang sama berulang kali selama masalah masih berlangsung.',
         'Log in to your account': 'Masuk ke akun Anda',
         'Enter your email and password below to log in': 'Masukkan email dan kata sandi Anda di bawah ini untuk masuk',
         'Log in': 'Masuk',
@@ -905,6 +955,7 @@ const extendedEnglishMessages: Record<string, string> = {
     'Buat payroll pelatih': 'Create coach payroll',
     'Bubble WhatsApp di landing page': 'WhatsApp bubble on landing page',
     'Data kehadiran atlet': 'Athlete attendance data',
+    'Data kehadiran coach': 'Coach attendance data',
     'Daftar Grup': 'Group list',
     'Daftar Kelas': 'Class list',
     'Daftar Lokasi': 'Location list',

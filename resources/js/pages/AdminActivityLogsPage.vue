@@ -142,6 +142,7 @@ function resetFilters() {
                 :description="`Page ${props.currentPage} of ${props.lastPage}`"
                 :columns="columns"
                 :rows="props.rows"
+                :paginate="false"
             />
 
             <div class="flex justify-end gap-2">

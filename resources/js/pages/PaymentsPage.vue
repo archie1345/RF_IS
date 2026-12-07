@@ -23,11 +23,13 @@ import {
 } from '@/routes/payments';
 import { review as paymentProofReview, submit as paymentProofSubmit } from '@/routes/payments/proof';
 import type { BreadcrumbItem } from '@/types';
-import type { Metric, SelectOption, TableColumn, TableFilter, TableRow } from '@/types/resource-table';
+import type { AppRole, Metric, SelectOption, TableColumn, TableFilter, TableRow } from '@/types/resource-table';
 import type { PaymentHistoryEntry } from './PaymentsPage.types';
 
 const props = withDefaults(
     defineProps<{
+        role?: AppRole;
+        availableModes?: AppRole[];
         isAdmin: boolean;
         canSubmitPaymentProof?: boolean;
         metrics: Metric[];
@@ -60,6 +62,8 @@ const props = withDefaults(
         filterable?: boolean;
     }>(),
     {
+        role: 'athlete',
+        availableModes: () => [],
         paginate: true,
         pageSize: 10,
         initialLimit: 10,
@@ -118,16 +122,16 @@ const collectionMethodOptions = [
 const paymentTableFilters = computed<TableFilter[]>(() => [
     {
         key: 'finance_focus',
-        label: 'Prioritas admin',
+        label: props.isAdmin ? 'Prioritas admin' : 'Fokus tagihan',
         type: 'select',
-        placeholder: 'Semua prioritas',
+        placeholder: props.isAdmin ? 'Semua prioritas' : 'Semua tagihan',
         options: [
             { value: 'review', label: 'Bukti perlu direview' },
             { value: 'overdue', label: 'Sudah jatuh tempo' },
             { value: 'partial', label: 'Pembayaran sebagian' },
             { value: 'unpaid', label: 'Belum dibayar' },
             { value: 'paid', label: 'Sudah lunas' },
-            { value: 'ledger_mismatch', label: 'Ledger tidak sesuai' },
+            ...(props.isAdmin ? [{ value: 'ledger_mismatch', label: 'Ledger tidak sesuai' }] : []),
             { value: 'failed', label: 'Tagihan gagal' },
             { value: 'refunded', label: 'Sudah direfund' },
         ],
@@ -473,6 +477,25 @@ function submitManualPayment() {
         },
     });
 }
+const availablePaymentModes = computed<AppRole[]>(() => props.availableModes ?? []);
+
+function paymentModeLabel(mode: AppRole): string {
+    return ({ admin: 'Admin', coach: 'Pelatih', athlete: 'Atlet' } as Record<AppRole, string>)[mode];
+}
+
+function switchPaymentMode(mode: AppRole): void {
+    if (mode === props.role) return;
+
+    router.get(
+        paymentsIndex.url(),
+        { mode },
+        {
+            preserveScroll: true,
+            preserveState: false,
+            replace: true,
+        },
+    );
+}
 </script>
 
 <template>
@@ -482,11 +505,29 @@ function submitManualPayment() {
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageSection
                 eyebrow="Pusat keuangan"
-                title="Tagihan, pembayaran, dan payroll"
-                description="Setiap perubahan saldo harus berasal dari transaksi yang tercatat. Bukti pembayaran, pembayaran tunai, cicilan, dan refund tetap dapat ditelusuri dari riwayat tagihan."
+                :title="props.isAdmin ? 'Tagihan, pembayaran, dan payroll' : 'Tagihan dan pembayaran saya'"
+                :description="
+                    props.isAdmin
+                        ? 'Setiap perubahan saldo harus berasal dari transaksi yang tercatat. Bukti pembayaran, pembayaran tunai, cicilan, dan refund tetap dapat ditelusuri dari riwayat tagihan.'
+                        : 'Pantau tagihan, unggah bukti pembayaran, dan lihat riwayat transaksi Anda.'
+                "
             >
                 <template #actions>
                     <div class="flex flex-wrap gap-2">
+                        <template v-if="availablePaymentModes.length > 1">
+                            <Button
+                                v-for="mode in availablePaymentModes"
+                                :key="mode"
+                                type="button"
+                                size="sm"
+                                :variant="props.role === mode ? 'default' : 'outline'"
+                                :aria-pressed="props.role === mode"
+                                :data-test="`payment-mode-${mode}`"
+                                @click="switchPaymentMode(mode)"
+                            >
+                                {{ paymentModeLabel(mode) }}
+                            </Button>
+                        </template>
                         <Button
                             v-if="props.isAdmin"
                             type="button"
@@ -508,8 +549,12 @@ function submitManualPayment() {
             </PageSection>
 
             <DataTable
-                title="Antrean administrasi keuangan"
-                description="Urutan otomatis: bukti menunggu review, tagihan jatuh tempo, tagihan aktif, lalu tagihan selesai."
+                :title="props.isAdmin ? 'Antrean administrasi keuangan' : 'Daftar tagihan saya'"
+                :description="
+                    props.isAdmin
+                        ? 'Urutan otomatis: bukti menunggu review, tagihan jatuh tempo, tagihan aktif, lalu tagihan selesai.'
+                        : 'Urutan otomatis: tagihan jatuh tempo, tagihan aktif, bukti menunggu verifikasi, lalu tagihan lunas.'
+                "
                 :columns="columns"
                 :rows="props.rows"
                 :filters="paymentTableFilters"

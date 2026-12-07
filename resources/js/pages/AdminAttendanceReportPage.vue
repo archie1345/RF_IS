@@ -286,7 +286,7 @@ function submitManualCoachAttendance(): void {
 
                 <DataTable
                     :title="isCoachReport ? 'Ringkasan presensi coach' : 'Detail presensi atlet'"
-                    description="Data kehadiran atlet"
+                    :description="isCoachReport ? 'Data kehadiran coach' : 'Data kehadiran atlet'"
                     :columns="reportColumns"
                     :rows="reportRows"
                     :filters="reportFilters"

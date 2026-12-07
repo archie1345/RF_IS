@@ -36,7 +36,7 @@ import { store } from '@/routes/password/confirm';
                 <div class="flex items-center">
                     <Button class="w-full" :disabled="processing" data-test="confirm-password-button">
                         <Spinner v-if="processing" />
-                        Confirm Password
+                        Confirm password
                     </Button>
                 </div>
             </div>

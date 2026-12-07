@@ -41,7 +41,7 @@ function reloadPage() {
 </script>
 
 <template>
-    <Head :title="`${status} - ${title}`" />
+    <Head :title="`${status} - ${t(title)}`" />
 
     <main
         v-translate
@@ -65,15 +65,15 @@ function reloadPage() {
                     </div>
                     <div>
                         <p class="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-                            {{ category }}
+                            {{ t(category) }}
                         </p>
                         <p class="text-sm font-medium text-muted-foreground">HTTP {{ status }}</p>
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ title }}</h1>
-                    <p class="max-w-xl text-base leading-7 text-muted-foreground">{{ message }}</p>
+                    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ t(title) }}</h1>
+                    <p class="max-w-xl text-base leading-7 text-muted-foreground">{{ t(message) }}</p>
                 </div>
             </div>
 
@@ -81,7 +81,7 @@ function reloadPage() {
                 <AlertCircle class="size-4" />
                 <AlertTitle>{{ t(isError ? 'What happened' : 'Response details') }}</AlertTitle>
                 <AlertDescription>
-                    {{ diagnosis }}
+                    {{ t(diagnosis) }}
                 </AlertDescription>
             </Alert>
 
@@ -103,8 +103,11 @@ function reloadPage() {
             </div>
 
             <p class="text-xs leading-5 text-muted-foreground">
-                Keep the HTTP code when reporting an unexpected response to an administrator. Avoid repeatedly
-                submitting the same action while the underlying problem is still occurring.
+                {{
+                    t(
+                        'Keep the HTTP code when reporting an unexpected response to an administrator. Avoid repeatedly submitting the same action while the underlying problem is still occurring.',
+                    )
+                }}
             </p>
         </section>
     </main>

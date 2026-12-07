@@ -457,7 +457,7 @@ watch(totalPages, (pages) => {
             </div>
 
             <div class="hidden w-full overflow-x-auto sm:block">
-                <table class="w-max min-w-full border-collapse">
+                <table class="w-full border-collapse">
                     <thead>
                         <tr class="border-b text-left text-sm">
                             <th

@@ -77,12 +77,48 @@ onMounted(() => {
         const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
         intro
-            .from('[data-header]', { y: -24, autoAlpha: 0, duration: 0.7 })
-            .from('[data-hero-kicker]', { x: -20, autoAlpha: 0, duration: 0.55 }, '-=0.35')
-            .from('[data-hero-line]', { yPercent: 105, autoAlpha: 0, duration: 0.85, stagger: 0.12 }, '-=0.25')
-            .from('[data-hero-copy]', { y: 24, autoAlpha: 0, duration: 0.65 }, '-=0.45')
-            .from('[data-hero-card]', { x: 36, autoAlpha: 0, duration: 0.8 }, '-=0.6')
-            .from('[data-marquee]', { scaleX: 0, transformOrigin: 'left center', duration: 0.8 }, '-=0.4');
+            .fromTo(
+                '[data-header]',
+                { y: -18, autoAlpha: 0 },
+                { y: 0, autoAlpha: 1, duration: 0.45, clearProps: 'transform,opacity,visibility' },
+                0,
+            )
+            .fromTo(
+                '[data-hero-kicker]',
+                { x: -16, autoAlpha: 0 },
+                { x: 0, autoAlpha: 1, duration: 0.4, clearProps: 'transform,opacity,visibility' },
+                0.05,
+            )
+            .fromTo(
+                '[data-hero-line]',
+                { yPercent: 35, autoAlpha: 0 },
+                {
+                    yPercent: 0,
+                    autoAlpha: 1,
+                    duration: 0.55,
+                    stagger: 0.08,
+                    clearProps: 'transform,opacity,visibility',
+                },
+                0.05,
+            )
+            .fromTo(
+                '[data-hero-copy]',
+                { y: 18, autoAlpha: 0 },
+                { y: 0, autoAlpha: 1, duration: 0.45, clearProps: 'transform,opacity,visibility' },
+                0.18,
+            )
+            .fromTo(
+                '[data-hero-card]',
+                { x: 24, autoAlpha: 0 },
+                { x: 0, autoAlpha: 1, duration: 0.55, clearProps: 'transform,opacity,visibility' },
+                0.15,
+            )
+            .fromTo(
+                '[data-marquee]',
+                { scaleX: 0, transformOrigin: 'left center' },
+                { scaleX: 1, duration: 0.55, clearProps: 'transform' },
+                0.25,
+            );
 
         revealElements.forEach((element) => {
             gsap.fromTo(
@@ -93,10 +129,13 @@ onMounted(() => {
                     autoAlpha: 1,
                     duration: 0.8,
                     ease: 'power3.out',
+                    clearProps: 'transform,opacity,visibility',
                     scrollTrigger: { trigger: element, start: 'top 84%', once: true },
                 },
             );
         });
+
+        ScrollTrigger.refresh();
 
         const cardListeners: Array<() => void> = [];
 
