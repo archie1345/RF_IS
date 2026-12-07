@@ -8,6 +8,7 @@ use App\Actions\Sessions\UpdateSession;
 use App\Http\Controllers\Concerns\FormatsPresentationData;
 use App\Http\Requests\Sessions\StoreSessionRequest;
 use App\Http\Requests\Sessions\UpdateSessionRequest;
+use App\Models\Athlete;
 use App\Models\Attendance;
 use App\Models\Branch;
 use App\Models\Coach;
@@ -22,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -81,6 +83,7 @@ class SessionController extends Controller
 
         return Inertia::render('SessionsPage', [
             'isAdmin' => $user->isAdmin(),
+            'canCreate' => $user->isAdmin() || ($user->isCoach() && $currentCoachId !== null),
             'metrics' => [
                 [
                     'label' => 'Scheduled sessions',
@@ -115,15 +118,10 @@ class SessionController extends Controller
                     'can_manage' => $user->isAdmin() || $this->sessionVisibility->coachCanAccessSession($user, $session),
                 ];
             })->values(),
-            'branches' => $user->isAdmin()
-                ? Branch::query()->orderBy('branch_name')->get(['branch_id as value', 'branch_name as label'])
-                : [],
-            'groups' => $user->isAdmin()
-                ? Group::query()->orderBy('group_name')->get(['group_id as value', 'group_name as label'])
-                : [],
-            'coaches' => $user->isAdmin() && $sessions->contains(fn (TrainingSession $session): bool => $this->sessionUsesPrivateGroup($session))
-                ? $this->coachOptions()
-                : [],
+            'branches' => $this->branchOptionsForSessionForm($user, $currentCoachId),
+            'groups' => $this->groupOptionsForSessionForm($user, $currentCoachId),
+            'coaches' => $user->isAdmin() ? $this->coachOptions() : [],
+            'athletes' => $this->athleteOptionsForSessionForm($user, $currentCoachId),
         ]);
     }
 
@@ -204,6 +202,68 @@ class SessionController extends Controller
         return back();
     }
 
+    public function resetOverride(Request $request, TrainingSession $session): RedirectResponse
+    {
+        $this->authorize('update', $session);
+
+        $schedule = $session->weeklyTrainingSchedule()->with(['branch', 'group.coaches'])->first();
+        if (! $schedule) {
+            return back()->withErrors([
+                'session' => 'Sesi ini tidak terhubung ke jadwal mingguan rutin.',
+            ]);
+        }
+
+        if ($session->session_date && $session->session_date->toDateString() <= now()->toDateString()) {
+            return back()->withErrors([
+                'session' => 'Hanya sesi mendatang yang dapat direset ke template jadwal.',
+            ]);
+        }
+
+        $coachIds = collect([$schedule->coach_id, $schedule->group?->coach_id])
+            ->merge($schedule->group?->coaches?->pluck('coach_id') ?? collect())
+            ->filter()
+            ->map(fn ($id): string => (string) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        DB::transaction(function () use ($session, $schedule, $coachIds): void {
+            $payload = [
+                'coach_id' => $coachIds[0] ?? $session->coach_id,
+                'branch_id' => $schedule->branch_id,
+                'group_id' => $schedule->group_id,
+                'session_type' => $schedule->session_type,
+                'dedicated_athlete_id' => $schedule->dedicated_athlete_id,
+                'title' => $schedule->title,
+                'location' => $schedule->location ?? $schedule->branch?->location,
+                'start_time' => $schedule->start_time,
+                'end_time' => $schedule->end_time,
+                'status' => 'CONFIRMED',
+            ];
+
+            if (Schema::hasColumn('training_sessions', 'is_manually_overridden')) {
+                $payload['is_manually_overridden'] = false;
+            }
+
+            $session->forceFill($payload)->save();
+
+            if ($this->sessionVisibility->hasCoachPivotTable()) {
+                $session->assignedCoaches()->sync($coachIds);
+            }
+        });
+
+        ActivityLogger::log(
+            $request,
+            'session.override_reset',
+            'session',
+            'Reset scheduled session overrides back to weekly template',
+            $session,
+            ['weekly_training_schedule_id' => $schedule->weekly_training_schedule_id],
+        );
+
+        return back()->with('status', 'Sesi berhasil dikembalikan ke template jadwal mingguan.');
+    }
+
     public function attendanceSheet(TrainingSession $session): Response
     {
         $this->authorize('manageAttendance', $session);
@@ -274,6 +334,11 @@ class SessionController extends Controller
                 'branch' => $session->branch?->branch_name ?? 'Unassigned',
                 'group' => $session->group?->group_name ?? 'All groups',
                 'coach' => $this->coachNames($session),
+                'primary_coach_id' => $session->coach_id ? (string) $session->coach_id : null,
+                'assigned_coach_ids' => $this->sessionVisibility->hasCoachPivotTable()
+                    ? $session->assignedCoaches->pluck('coach_id')->map(fn ($id): string => (string) $id)->values()
+                    : collect(array_filter([$session->coach_id]))->map(fn ($id): string => (string) $id)->values(),
+                'is_manually_overridden' => (bool) ($session->is_manually_overridden ?? false),
                 'is_private' => $isPrivateSession,
                 'athlete_attendance_summary' => $athletePresentCount.' / '.$attendance->count(),
                 'coach_attendance_summary' => $coachTeachCount.' / '.$coachAttendance->count(),
@@ -284,6 +349,7 @@ class SessionController extends Controller
                         : null,
                     'opens_at' => $session->attendance_opens_at?->toIso8601String(),
                     'closes_at' => $session->attendance_closes_at?->toIso8601String(),
+                    'late_after_minutes' => data_get($session->metadata, 'attendance_late_after_minutes'),
                     'generated_at' => $session->attendance_qr_generated_at?->toIso8601String(),
                     'revoked_at' => $session->attendance_qr_revoked_at?->toIso8601String(),
                 ],
@@ -293,6 +359,9 @@ class SessionController extends Controller
                 'route_id' => $row->uuid,
                 'athlete' => $row->athlete?->user?->name ?? 'Unknown athlete',
                 'status' => $this->attendanceBadge((string) $row->status),
+                'location_warning' => (bool) ($row->location_warning ?? false),
+                'distance_meters' => $row->distance_meters,
+                'location_status' => $row->location_status,
             ])->values(),
             'branches' => Branch::query()->orderBy('branch_name')->get(['branch_id as value', 'branch_name as label']),
             'groups' => Group::query()->orderBy('group_name')->get(['group_id as value', 'group_name as label']),
@@ -305,7 +374,7 @@ class SessionController extends Controller
                     : $this->badge('Not checked in', 'neutral'),
                 'checked_at' => $row->checked_at ? Carbon::parse((string) $row->checked_at)->format('d/m/Y H:i') : '-',
             ])->values(),
-            'coachOptions' => $isPrivateSession ? $this->coachOptions() : collect(),
+            'coachOptions' => (request()->user()?->isAdmin() || $isPrivateSession) ? $this->coachOptions() : collect(),
         ]);
     }
 
@@ -473,6 +542,55 @@ class SessionController extends Controller
         }
 
         return secure_url($relativeUrl);
+    }
+
+    private function branchOptionsForSessionForm($user, ?string $coachId): Collection
+    {
+        $query = Branch::query()->where('is_active', true)->orderBy('branch_name');
+
+        if (! $user->isAdmin() && $coachId) {
+            $query->whereIn(
+                'branch_id',
+                Group::query()->assignedToCoach($coachId)->where('is_active', true)->select('branch_id'),
+            );
+        }
+
+        return $query->get(['branch_id as value', 'branch_name as label'])->values();
+    }
+
+    private function groupOptionsForSessionForm($user, ?string $coachId): Collection
+    {
+        $query = Group::query()->where('is_active', true)->orderBy('group_name');
+
+        if (! $user->isAdmin()) {
+            $query->assignedToCoach($coachId);
+        }
+
+        return $query->get(['group_id as value', 'group_name as label'])->values();
+    }
+
+    private function athleteOptionsForSessionForm($user, ?string $coachId): Collection
+    {
+        $query = Athlete::query()->with('user:id,name');
+
+        if (! $user->isAdmin()) {
+            if (! $coachId) {
+                return collect();
+            }
+
+            $query->where(function (Builder $athletes) use ($coachId): void {
+                $athletes->whereHas('group', fn (Builder $group) => $group->assignedToCoach($coachId))
+                    ->orWhereHas('privateGroups', fn (Builder $group) => $group->assignedToCoach($coachId));
+            });
+        }
+
+        return $query->get()
+            ->map(fn (Athlete $athlete): array => [
+                'value' => $athlete->athlete_id,
+                'label' => $athlete->user?->name ?? ('Atlet #'.$athlete->athlete_id),
+            ])
+            ->sortBy('label')
+            ->values();
     }
 
     private function formatIsoDate(mixed $value): string

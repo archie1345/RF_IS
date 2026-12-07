@@ -97,7 +97,26 @@ const statusMessage = computed(() => {
     );
 });
 
-function recordAttendance() {
+function getBrowserCoordinates(): Promise<{ latitude?: number; longitude?: number }> {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+        return Promise.resolve({});
+    }
+
+    return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                resolve({
+                    latitude: Number(position.coords.latitude.toFixed(7)),
+                    longitude: Number(position.coords.longitude.toFixed(7)),
+                });
+            },
+            () => resolve({}),
+            { enableHighAccuracy: true, timeout: 4000, maximumAge: 30000 },
+        );
+    });
+}
+
+async function recordAttendance() {
     if (!canRecordNow.value) {
         submitError.value = statusMessage.value ?? 'Attendance cannot be saved from this QR yet.';
         return;
@@ -106,19 +125,17 @@ function recordAttendance() {
     isSubmitting.value = true;
     submitError.value = null;
 
-    router.post(
-        attendanceScanShow.url(props.token),
-        {},
-        {
-            preserveScroll: true,
-            onError: (errors) => {
-                submitError.value = Object.values(errors)[0] ?? 'Unable to save attendance from this QR.';
-            },
-            onFinish: () => {
-                isSubmitting.value = false;
-            },
+    const coords = await getBrowserCoordinates();
+
+    router.post(attendanceScanShow.url(props.token), coords, {
+        preserveScroll: true,
+        onError: (errors) => {
+            submitError.value = Object.values(errors)[0] ?? 'Unable to save attendance from this QR.';
         },
-    );
+        onFinish: () => {
+            isSubmitting.value = false;
+        },
+    });
 }
 </script>
 
@@ -146,6 +163,16 @@ function recordAttendance() {
                     </div>
 
                     <p class="mt-3 text-sm text-muted-foreground">{{ statusMessage }}</p>
+                    <p
+                        v-if="scanFlash?.location_warning"
+                        class="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                    >
+                        {{
+                            scanFlash.distance_meters !== null && scanFlash.distance_meters !== undefined
+                                ? `Lokasi terdeteksi ${scanFlash.distance_meters} m dari radius lokasi latihan (ditandai untuk review pelatih).`
+                                : 'Lokasi GPS tidak tersedia saat scan (ditandai untuk review pelatih).'
+                        }}
+                    </p>
                 </div>
 
                 <div class="grid gap-3 p-5">

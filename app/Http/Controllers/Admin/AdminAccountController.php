@@ -52,6 +52,11 @@ class AdminAccountController extends Controller
 
         $validated = $this->validateAccount($request, $user);
         $this->validateAccountStatusTransition($user, $validated['status']);
+        if ($user->isInvited() && $validated['status'] === User::ACCOUNT_STATUS_ACTIVE && empty($validated['password'])) {
+            throw ValidationException::withMessages([
+                'password' => 'A password is required when manually activating an invited account.',
+            ]);
+        }
         $this->accountSafety->ensureUpdateIsSafe($actor, $user, $validated['roles'], $validated['status']);
         $user = $this->roleManagement->updateAccount($user, $validated);
 
@@ -107,12 +112,12 @@ class AdminAccountController extends Controller
         $allowed = [
             User::ACCOUNT_STATUS_ACTIVE => [User::ACCOUNT_STATUS_SUSPENDED],
             User::ACCOUNT_STATUS_SUSPENDED => [User::ACCOUNT_STATUS_ACTIVE],
-            User::ACCOUNT_STATUS_INVITED => [],
+            User::ACCOUNT_STATUS_INVITED => [User::ACCOUNT_STATUS_ACTIVE, User::ACCOUNT_STATUS_SUSPENDED],
         ];
 
         if (! in_array($nextStatus, $allowed[$currentStatus] ?? [], true)) {
             throw ValidationException::withMessages([
-                'status' => 'This account status transition is not supported. Invited accounts become active only by accepting an invitation.',
+                'status' => 'This account status transition is not supported.',
             ]);
         }
     }

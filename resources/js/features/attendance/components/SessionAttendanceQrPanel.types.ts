@@ -3,6 +3,7 @@ export type AttendanceQrFlash = {
     scan_url?: string;
     opens_at?: string | null;
     closes_at?: string | null;
+    late_after_minutes?: number | null;
     generated_at?: string | null;
 };
 

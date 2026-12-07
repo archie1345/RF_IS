@@ -31,6 +31,9 @@ class AttendanceRowPresenter
             'can_update' => ! $isLocked && $this->attendanceVisibility->userCanUpdate($user, $record),
             'coach' => $record->trainingSession?->primaryCoach?->user?->name ?? 'Unassigned',
             'checkin' => $this->formatTimeHm($record->checked_in_at) ?? '-',
+            'location_warning' => (bool) ($record->location_warning ?? false),
+            'distance_meters' => $record->distance_meters,
+            'location_status' => $record->location_status,
             'status' => $this->attendanceBadge((string) $record->status),
         ];
     }

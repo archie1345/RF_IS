@@ -80,7 +80,7 @@ test('admin cannot mark their own account as not active', function () {
     expect($admin->refresh()->isActiveAccount())->toBeTrue();
 });
 
-test('invited accounts must accept the invitation before becoming active', function () {
+test('invited accounts require a password when manually activated by an admin', function () {
     $admin = User::factory()->create([
         'role' => 'admin',
         'account_status' => User::ACCOUNT_STATUS_ACTIVE,
@@ -96,7 +96,18 @@ test('invited accounts must accept the invitation before becoming active', funct
         ->put(route('admin.accounts.status.update', $invited), [
             'status' => User::ACCOUNT_STATUS_ACTIVE,
         ])
-        ->assertSessionHasErrors('status');
+        ->assertSessionHasErrors('password');
 
     expect($invited->refresh()->isInvited())->toBeTrue();
+
+    $this->actingAs($admin)
+        ->put(route('admin.accounts.status.update', $invited), [
+            'status' => User::ACCOUNT_STATUS_ACTIVE,
+            'password' => 'ManualActivate123!',
+            'password_confirmation' => 'ManualActivate123!',
+        ])
+        ->assertRedirect();
+
+    expect($invited->refresh()->isActiveAccount())->toBeTrue()
+        ->and($invited->email_verified_at)->not->toBeNull();
 });

@@ -203,12 +203,48 @@ test('scheduled tuition command waits until the configured local day and time', 
         ],
     );
 
-    $this->travelTo(Carbon::parse('2026-10-27 18:37:00', config('app.timezone')));
+    $this->travelTo(Carbon::parse('2026-10-01 00:45:00', config('app.timezone')));
     $this->artisan('tuition:generate-monthly')
         ->expectsOutput('Monthly tuition generation is scheduled for day 1 at 01:10.')
         ->assertExitCode(0);
 
     expect(Payment::query()->count())->toBe(0);
+});
+
+test('scheduled tuition command catches up after missed schedule window and logs once per period', function () {
+    $branch = Branch::query()->create(['branch_name' => 'Catchup Branch', 'is_active' => true]);
+    $group = Group::query()->create([
+        'group_name' => 'Catchup Group',
+        'branch_id' => $branch->branch_id,
+        'is_active' => true,
+    ]);
+    $athlete = createBillingAthlete('Catchup Athlete', $branch, $group);
+
+    $setting = BillingSetting::query()->updateOrCreate(
+        ['name' => 'monthly_tuition'],
+        [
+            'invoice_day' => 1,
+            'invoice_time' => '01:10:00',
+            'default_amount' => 175000,
+            'is_active' => true,
+            'last_generated_period' => null,
+            'last_generated_at' => null,
+        ],
+    );
+
+    $this->travelTo(Carbon::parse('2026-10-01 02:35:00', config('app.timezone')));
+    $this->artisan('tuition:generate-monthly')
+        ->expectsOutput('Generated 1 monthly tuition bills. Skipped 0 existing bills.')
+        ->assertExitCode(0);
+
+    expect(Payment::query()->where('athlete_id', $athlete->athlete_id)->count())->toBe(1)
+        ->and($setting->fresh()?->last_generated_period)->toBe('2026-10')
+        ->and(\App\Models\ActivityLog::query()->where('action', 'billing.monthly.cron_generated')->count())->toBe(1);
+
+    $this->travelTo(Carbon::parse('2026-10-01 02:36:00', config('app.timezone')));
+    $this->artisan('tuition:generate-monthly')
+        ->expectsOutput('Monthly tuition generation for 2026-10 has already completed.')
+        ->assertExitCode(0);
 });
 
 test('scheduled tuition command creates monthly invoices once at the configured time', function () {

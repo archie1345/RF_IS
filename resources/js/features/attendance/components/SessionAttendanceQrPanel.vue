@@ -16,6 +16,7 @@ const props = defineProps<{
         scan_url?: string | null;
         opens_at?: string | null;
         closes_at?: string | null;
+        late_after_minutes?: number | null;
         generated_at?: string | null;
         revoked_at?: string | null;
     };
@@ -26,10 +27,14 @@ const page = usePage<PagePropsWithQrFlash>();
 const qrDataUrl = ref<string | null>(null);
 const renderError = ref<string | null>(null);
 const processing = ref(false);
+const selectedTtlMinutes = ref('');
+const selectedLateAfterMinutes = ref('');
 
 const qrFlash = computed(() => page.props.flash?.attendanceQr ?? null);
 const qrStatus = computed(() => page.props.flash?.attendanceQrStatus ?? null);
 const scanUrl = computed(() => qrFlash.value?.scan_url ?? props.qr.scan_url ?? null);
+const closesAtDisplay = computed(() => qrFlash.value?.closes_at ?? props.qr.closes_at ?? null);
+const lateAfterDisplay = computed(() => qrFlash.value?.late_after_minutes ?? props.qr.late_after_minutes ?? null);
 
 watch(
     scanUrl,
@@ -56,16 +61,16 @@ function openQr(): void {
     if (processing.value) return;
     processing.value = true;
 
-    router.post(
-        storeSessionQr.url(props.sessionId),
-        {},
-        {
-            preserveScroll: true,
-            onFinish: () => {
-                processing.value = false;
-            },
+    const payload: Record<string, number> = {};
+    if (selectedTtlMinutes.value) payload.ttl_minutes = Number(selectedTtlMinutes.value);
+    if (selectedLateAfterMinutes.value) payload.late_after_minutes = Number(selectedLateAfterMinutes.value);
+
+    router.post(storeSessionQr.url(props.sessionId), payload, {
+        preserveScroll: true,
+        onFinish: () => {
+            processing.value = false;
         },
-    );
+    });
 }
 
 async function closeQr(): Promise<void> {
@@ -131,16 +136,33 @@ async function closeQr(): Promise<void> {
                 </div>
             </div>
 
-            <Button
-                v-if="!props.qr.is_active"
-                type="button"
-                class="w-full sm:w-auto"
-                :disabled="processing"
-                @click="openQr"
-            >
-                <QrCode class="mr-2 size-4" />
-                {{ processing ? 'Membuka...' : 'Buka QR sekarang' }}
-            </Button>
+            <div v-if="!props.qr.is_active" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <select
+                    v-model="selectedTtlMinutes"
+                    aria-label="Durasi aktif QR"
+                    class="h-9 rounded-md border bg-background px-2.5 text-xs font-medium"
+                >
+                    <option value="">Tutup manual (tanpa batas)</option>
+                    <option value="15">Auto-tutup 15 menit</option>
+                    <option value="30">Auto-tutup 30 menit</option>
+                    <option value="60">Auto-tutup 60 menit</option>
+                    <option value="120">Auto-tutup 120 menit</option>
+                </select>
+                <select
+                    v-model="selectedLateAfterMinutes"
+                    aria-label="Batas terlambat"
+                    class="h-9 rounded-md border bg-background px-2.5 text-xs font-medium"
+                >
+                    <option value="">Tanpa status terlambat otomatis</option>
+                    <option value="10">Terlambat &gt; 10 menit</option>
+                    <option value="15">Terlambat &gt; 15 menit</option>
+                    <option value="30">Terlambat &gt; 30 menit</option>
+                </select>
+                <Button type="button" class="w-full sm:w-auto" :disabled="processing" @click="openQr">
+                    <QrCode class="mr-2 size-4" />
+                    {{ processing ? 'Membuka...' : 'Buka QR sekarang' }}
+                </Button>
+            </div>
             <Button
                 v-else
                 type="button"
@@ -184,9 +206,20 @@ async function closeQr(): Promise<void> {
                     </div>
                 </div>
 
-                <div>
-                    <p class="text-xs font-medium text-muted-foreground">Dibuka</p>
-                    <p class="mt-1 text-sm font-medium">{{ qrFlash?.generated_at ?? props.qr.generated_at ?? '-' }}</p>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">Dibuka</p>
+                        <p class="mt-1 text-sm font-medium">
+                            {{ qrFlash?.generated_at ?? props.qr.generated_at ?? '-' }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">Batas tutup &amp; terlambat</p>
+                        <p class="mt-1 text-sm font-medium">
+                            {{ closesAtDisplay ? `Tutup: ${closesAtDisplay}` : 'Tutup manual' }}
+                            {{ lateAfterDisplay ? ` · Terlambat > ${lateAfterDisplay} mnt` : '' }}
+                        </p>
+                    </div>
                 </div>
 
                 <div v-if="scanUrl" class="min-w-0">

@@ -30,7 +30,8 @@ test('admin can create an account with every supported role', function () {
     expect($user->assignedRoles())->toBe(['admin', 'coach', 'athlete'])
         ->and($user->role)->toBe('admin')
         ->and($user->coachProfile)->not->toBeNull()
-        ->and($user->athleteProfile)->toBeNull();
+        ->and($user->athleteProfile)->not->toBeNull()
+        ->and($user->athleteProfile?->branch_id)->toBeNull();
 });
 
 test('admin account rows include the UUID required by model-bound routes', function () {
@@ -68,14 +69,16 @@ test('changing role combinations preserves athlete data and restores soft-delete
     $group = Group::query()->create([
         'group_name' => 'Combination Group',
     ]);
-    $athlete = Athlete::query()->create([
-        'id' => $user->id,
-        'branch_id' => $branch->branch_id,
-        'group_id' => $group->group_id,
-        'height_cm' => 170,
-        'weight_kg' => 65,
-        'geup' => 'GEUP_1',
-    ]);
+    $athlete = Athlete::query()->updateOrCreate(
+        ['id' => $user->id],
+        [
+            'branch_id' => $branch->branch_id,
+            'group_id' => $group->group_id,
+            'height_cm' => 170,
+            'weight_kg' => 65,
+            'geup' => 'GEUP_1',
+        ],
+    );
     $coachId = $user->coachProfile?->coach_id;
 
     $this->put(route('admin.accounts.update', $user), [

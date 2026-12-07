@@ -25,6 +25,11 @@ class Attendance extends Model
         'date',
         'status',
         'checked_in_at',
+        'check_in_latitude',
+        'check_in_longitude',
+        'distance_meters',
+        'location_warning',
+        'location_status',
         'notes',
         'follow_up_owner',
     ];
@@ -34,6 +39,10 @@ class Attendance extends Model
         return [
             'date' => 'date',
             'checked_in_at' => 'datetime',
+            'check_in_latitude' => 'float',
+            'check_in_longitude' => 'float',
+            'distance_meters' => 'integer',
+            'location_warning' => 'boolean',
         ];
     }
 

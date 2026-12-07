@@ -12,7 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class ReviewPaymentProof
 {
-    public function __construct(private readonly PaymentRowPresenter $paymentRows) {}
+    public function __construct(
+        private readonly PaymentRowPresenter $paymentRows,
+        private readonly SyncChampionshipRegistrationStatus $syncChampionshipRegistration,
+    ) {}
 
     public function handle(Payment $payment, User $reviewer, array $validated): Payment
     {
@@ -112,7 +115,10 @@ class ReviewPaymentProof
             'proof_notes' => $newRemaining <= 0 ? ($validated['notes'] ?? null) : null,
         ]);
 
-        return $payment->refresh();
+        $refreshed = $payment->refresh();
+        $this->syncChampionshipRegistration->handle($refreshed);
+
+        return $refreshed;
     }
 
     private function proofReviewTransactionNotes(?string $adminNotes, ?string $submittedNotes, string $previousPaymentStatus, string $previousProofStatus, float $newRemaining): string

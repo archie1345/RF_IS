@@ -7,12 +7,14 @@ use App\Http\Controllers\Training\Concerns\BuildsTrainingPayloads;
 use App\Models\Athlete;
 use App\Models\Branch;
 use App\Models\Group;
+use App\Models\TrainingHoliday;
 use App\Models\User;
 use App\Models\WeeklyTrainingSchedule;
 use App\Support\Domain\BeltRank;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -80,11 +82,31 @@ class WeeklySchedulePageController extends Controller
             ])
             ->values();
 
+        $holidays = Schema::hasTable('training_holidays')
+            ? TrainingHoliday::query()
+                ->with('branch:branch_id,branch_name')
+                ->where('is_active', true)
+                ->orderBy('holiday_date')
+                ->get()
+                ->map(fn (TrainingHoliday $holiday): array => [
+                    'id' => $holiday->id,
+                    'uuid' => $holiday->uuid,
+                    'holiday_date' => optional($holiday->holiday_date)->format('Y-m-d') ?? '-',
+                    'name' => $holiday->name,
+                    'notes' => $holiday->notes,
+                    'branch_id' => $holiday->branch_id,
+                    'branch' => $holiday->branch?->branch_name ?? 'Semua cabang',
+                ])
+                ->values()
+            : collect();
+
         return Inertia::render('WeeklySchedulePage', [
             'title' => 'Jadwal Latihan',
             'subtitle' => 'Jadwal latihan rutin',
+            'isAdmin' => $isAdmin,
             'canManageSchedule' => $canManageSchedule,
             'currentCoachId' => $coachId,
+            'holidays' => $holidays,
             'weekRange' => [
                 'from' => $weekStart->toDateString(),
                 'to' => $weekEnd->toDateString(),

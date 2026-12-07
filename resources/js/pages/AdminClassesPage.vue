@@ -139,6 +139,7 @@ const form = useForm({
     day_of_week: '1',
     start_time: '16:00',
     end_time: '18:00',
+    weekly_slots: [{ id: null as number | string | null, day_of_week: '1', start_time: '16:00', end_time: '18:00' }],
     min_belt: '',
     description: '',
     is_active: false,
@@ -147,18 +148,21 @@ const form = useForm({
 const isPrivateClass = computed(() => form.class_type === 'private');
 const isOneDayClass = computed(() => form.schedule_mode === 'one_day');
 
-const classCanBeActive = computed(() =>
-    Boolean(
+const classCanBeActive = computed(() => {
+    const slotsValid = isOneDayClass.value
+        ? Boolean(form.single_session_date && form.start_time && form.end_time)
+        : form.weekly_slots.length > 0 &&
+          form.weekly_slots.every((slot) => Boolean(slot.day_of_week && slot.start_time && slot.end_time));
+
+    return Boolean(
         form.name.trim() &&
         form.class_type &&
         (isPrivateClass.value ? form.dedicated_athlete_ids.length > 0 : form.training_group_id) &&
         form.branch_id &&
-        form.start_time &&
-        form.end_time &&
-        (isOneDayClass.value ? form.single_session_date : form.day_of_week) &&
+        slotsValid &&
         (!isPrivateClass.value || form.coach_ids.length > 0),
-    ),
-);
+    );
+});
 
 const activationHint = computed(() => {
     if (classCanBeActive.value) {
@@ -317,6 +321,7 @@ function resetForm() {
     form.day_of_week = '1';
     form.start_time = '16:00';
     form.end_time = '18:00';
+    form.weekly_slots = [{ id: null, day_of_week: '1', start_time: '16:00', end_time: '18:00' }];
     form.min_belt = '';
     form.description = '';
     form.is_active = false;
@@ -398,6 +403,22 @@ function editClass(item: ClassRecord) {
     form.day_of_week = String(item.day_of_week ?? 1);
     form.start_time = item.start_time || '16:00';
     form.end_time = item.end_time || '18:00';
+    form.weekly_slots =
+        item.weekly_schedules && item.weekly_schedules.length > 0
+            ? item.weekly_schedules.map((slot) => ({
+                  id: slot.id ?? null,
+                  day_of_week: String(slot.day_of_week),
+                  start_time: slot.start_time || '16:00',
+                  end_time: slot.end_time || '18:00',
+              }))
+            : [
+                  {
+                      id: item.weekly_schedule_id ?? null,
+                      day_of_week: String(item.day_of_week ?? 1),
+                      start_time: item.start_time || '16:00',
+                      end_time: item.end_time || '18:00',
+                  },
+              ];
     form.min_belt = item.min_belt ?? '';
     form.description = item.description ?? '';
     form.is_active = item.is_active;
@@ -410,6 +431,20 @@ function editClassFromRow(row: TableRow) {
     if (item) editClass(item);
 }
 
+function addWeeklySlot() {
+    form.weekly_slots.push({
+        id: null,
+        day_of_week: '1',
+        start_time: '16:00',
+        end_time: '18:00',
+    });
+}
+
+function removeWeeklySlot(index: number) {
+    if (form.weekly_slots.length <= 1) return;
+    form.weekly_slots.splice(index, 1);
+}
+
 function saveClass() {
     if (isPrivateClass.value) {
         form.training_group_id = '';
@@ -418,7 +453,14 @@ function saveClass() {
         form.dedicated_athlete_ids = [];
     }
 
-    if (!isOneDayClass.value) form.single_session_date = '';
+    if (!isOneDayClass.value) {
+        form.single_session_date = '';
+        if (form.weekly_slots.length > 0) {
+            form.day_of_week = form.weekly_slots[0].day_of_week;
+            form.start_time = form.weekly_slots[0].start_time;
+            form.end_time = form.weekly_slots[0].end_time;
+        }
+    }
 
     enforceActivationRules();
     const options = { preserveScroll: true, onSuccess: closeClassForm };
@@ -457,6 +499,7 @@ watch(
         form.day_of_week,
         form.start_time,
         form.end_time,
+        JSON.stringify(form.weekly_slots),
     ],
     enforceActivationRules,
 );
@@ -692,46 +735,85 @@ watch(
                             required
                         />
 
-                        <FormInputField
-                            v-if="isOneDayClass"
-                            id="single-session-date"
-                            v-model="form.single_session_date"
-                            label="Tanggal Sesi"
-                            type="date"
-                            :error="form.errors.single_session_date"
-                            required
-                        />
-
-                        <FormSelectField
-                            v-else
-                            id="day-of-week"
-                            v-model="form.day_of_week"
-                            label="Hari"
-                            :options="dayOptions"
-                            placeholder="Pilih hari"
-                            search-placeholder="Cari hari..."
-                            :error="form.errors.day_of_week"
-                            required
-                        />
-
-                        <div class="grid gap-3 md:grid-cols-2">
+                        <template v-if="isOneDayClass">
                             <FormInputField
-                                id="class-start-time"
-                                v-model="form.start_time"
-                                label="Mulai"
-                                type="time"
-                                :error="form.errors.start_time"
+                                id="single-session-date"
+                                v-model="form.single_session_date"
+                                label="Tanggal Sesi"
+                                type="date"
+                                :error="form.errors.single_session_date"
                                 required
                             />
-                            <FormInputField
-                                id="class-end-time"
-                                v-model="form.end_time"
-                                label="Selesai"
-                                type="time"
-                                :error="form.errors.end_time"
-                                required
-                            />
-                        </div>
+                            <div class="grid gap-3 md:grid-cols-2">
+                                <FormInputField
+                                    id="class-start-time"
+                                    v-model="form.start_time"
+                                    label="Mulai"
+                                    type="time"
+                                    :error="form.errors.start_time"
+                                    required
+                                />
+                                <FormInputField
+                                    id="class-end-time"
+                                    v-model="form.end_time"
+                                    label="Selesai"
+                                    type="time"
+                                    :error="form.errors.end_time"
+                                    required
+                                />
+                            </div>
+                        </template>
+
+                        <section v-else class="grid gap-3 rounded-xl border bg-muted/20 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-foreground">Slot Jadwal Mingguan</h3>
+                                    <p class="text-xs text-muted-foreground">
+                                        Tambahkan satu atau beberapa hari latihan untuk kelas ini.
+                                    </p>
+                                </div>
+                                <Button type="button" size="sm" variant="outline" @click="addWeeklySlot">
+                                    <Plus class="mr-1 size-4" /> Tambah hari latihan
+                                </Button>
+                            </div>
+                            <div
+                                v-for="(slot, idx) in form.weekly_slots"
+                                :key="idx"
+                                class="grid gap-3 rounded-lg border bg-background p-3 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end"
+                            >
+                                <FormSelectField
+                                    :id="`slot-day-${idx}`"
+                                    v-model="slot.day_of_week"
+                                    label="Hari"
+                                    :options="dayOptions"
+                                    placeholder="Pilih hari"
+                                    required
+                                />
+                                <FormInputField
+                                    :id="`slot-start-${idx}`"
+                                    v-model="slot.start_time"
+                                    label="Mulai"
+                                    type="time"
+                                    required
+                                />
+                                <FormInputField
+                                    :id="`slot-end-${idx}`"
+                                    v-model="slot.end_time"
+                                    label="Selesai"
+                                    type="time"
+                                    required
+                                />
+                                <Button
+                                    v-if="form.weekly_slots.length > 1"
+                                    type="button"
+                                    size="sm"
+                                    variant="destructive"
+                                    @click="removeWeeklySlot(idx)"
+                                >
+                                    Hapus
+                                </Button>
+                            </div>
+                        </section>
 
                         <FormSelectField
                             v-if="!isPrivateClass"

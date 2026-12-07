@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { CalendarDays, Clock3, MapPin, PencilLine, QrCode, UsersRound } from '@lucide/vue';
+import { CalendarDays, Clock3, MapPin, PencilLine, UsersRound } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
@@ -10,14 +10,12 @@ import DataTable from '@/components/shared/DataTable.vue';
 import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
 import { Button } from '@/components/ui/button';
-import { useAppPopup } from '@/composables/useAppPopup';
 import SessionAttendanceQrPanel from '@/features/attendance/components/SessionAttendanceQrPanel.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { routeId } from '@/lib/routeIds';
 import { dashboard } from '@/routes';
 import { bulkUpdate as attendanceBulkUpdate, update as attendanceUpdate } from '@/routes/attendance';
 import { attendance as sessionAttendance, index as sessionsIndex, update as sessionUpdate } from '@/routes/sessions';
-import { destroy as destroySessionQr, store as storeSessionQr } from '@/routes/sessions/attendance-qr';
 import {
     destroy as sessionCoachAttendanceDestroy,
     store as sessionCoachAttendanceStore,
@@ -44,6 +42,7 @@ const props = defineProps<{
         branch: string;
         group: string;
         coach: string;
+        primary_coach_id?: string | null;
         is_private: boolean;
         athlete_attendance_summary: string;
         coach_attendance_summary: string;
@@ -52,6 +51,7 @@ const props = defineProps<{
             scan_url?: string | null;
             opens_at?: string | null;
             closes_at?: string | null;
+            late_after_minutes?: number | null;
             generated_at?: string | null;
             revoked_at?: string | null;
         };
@@ -60,7 +60,6 @@ const props = defineProps<{
     coachRows: TableRow[];
     coachOptions: SelectOption[];
 }>();
-const popup = useAppPopup();
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Beranda', href: dashboard.url() },
@@ -83,6 +82,7 @@ const sessionForm = useForm({
     title: '',
     branch_id: '',
     group_id: '',
+    coach_id: '',
     location: '',
     session_date: '',
     start_time: '',
@@ -96,7 +96,6 @@ const pendingAttendanceRowIds = ref<string[]>([]);
 const pendingBulkStatus = ref<'PRESENT' | 'ABSENT' | null>(null);
 const showSessionForm = ref(false);
 const pendingCoachDeleteId = ref<string | null>(null);
-const qrProcessing = ref(false);
 
 watch(
     () => props.rows,
@@ -197,42 +196,6 @@ function confirmBulkUpdate(): void {
     router.post(attendanceBulkUpdate.url(), { attendance_ids: attendanceIds, status }, { preserveScroll: true });
 }
 
-async function quickToggleQr(): Promise<void> {
-    if (qrProcessing.value) return;
-
-    if (props.session.attendance_qr.is_active) {
-        const confirmed = await popup.confirm({
-            title: 'Tutup QR attendance?',
-            message:
-                'Kode aktif langsung tidak dapat digunakan lagi. Atlet atau orang tua yang belum memindai harus menunggu QR dibuka kembali.',
-            tone: 'danger',
-            confirmLabel: 'Tutup QR',
-        });
-        if (!confirmed) return;
-
-        qrProcessing.value = true;
-        router.delete(destroySessionQr.url(props.session.uuid), {
-            preserveScroll: true,
-            onFinish: () => {
-                qrProcessing.value = false;
-            },
-        });
-        return;
-    }
-
-    qrProcessing.value = true;
-    router.post(
-        storeSessionQr.url(props.session.uuid),
-        {},
-        {
-            preserveScroll: true,
-            onFinish: () => {
-                qrProcessing.value = false;
-            },
-        },
-    );
-}
-
 function addCoach(): void {
     if (!props.session.is_private) return;
 
@@ -278,6 +241,7 @@ function openEditSessionForm(): void {
             : String(props.session.branch_id);
     sessionForm.group_id =
         props.session.group_id === null || props.session.group_id === undefined ? '' : String(props.session.group_id);
+    sessionForm.coach_id = props.session.primary_coach_id ? String(props.session.primary_coach_id) : '';
     sessionForm.location = props.session.location ?? '';
     sessionForm.session_date = props.session.date;
     sessionForm.start_time = props.session.start_time ?? '';
@@ -404,6 +368,21 @@ function saveSession(): void {
                     search-placeholder="Cari atlet..."
                     action-label="Koreksi"
                 >
+                    <template #cell="{ row, column, value }">
+                        <div v-if="column.key === 'athlete'" class="grid gap-1">
+                            <span>{{ value }}</span>
+                            <span
+                                v-if="row.location_warning === true"
+                                class="inline-flex w-fit items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                            >
+                                {{
+                                    row.distance_meters !== null && row.distance_meters !== undefined
+                                        ? `Di luar radius (${row.distance_meters} m)`
+                                        : 'GPS tidak tersedia saat scan'
+                                }}
+                            </span>
+                        </div>
+                    </template>
                     <template #row-actions="{ row }">
                         <ActionButtonsRow>
                             <Button
@@ -582,6 +561,15 @@ function saveSession(): void {
                             :error="sessionForm.errors.branch_id"
                         />
                     </div>
+                    <FormSelectField
+                        v-if="props.coachOptions.length > 0"
+                        id="session-primary-coach"
+                        v-model="sessionForm.coach_id"
+                        label="Pelatih utama"
+                        :options="props.coachOptions"
+                        placeholder="Pilih pelatih"
+                        :error="sessionForm.errors.coach_id"
+                    />
                     <FormInputField
                         id="session-location"
                         v-model="sessionForm.location"

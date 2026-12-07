@@ -33,7 +33,11 @@ class SessionRowPresenter
             'branch_id' => $session->branch_id,
             'group_id' => $session->group_id,
             'coach_id' => $session->coach_id,
+            'session_type' => $session->session_type ?? 'reguler',
+            'dedicated_athlete_id' => $session->dedicated_athlete_id,
             'status_value' => $session->status,
+            'is_manually_overridden' => (bool) ($session->is_manually_overridden ?? false),
+            'has_weekly_schedule' => $session->weekly_training_schedule_id !== null,
             'can_join' => $this->sessionVisibility->coachCanJoinSession($currentCoachId, $session),
         ];
     }

@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Plus, RotateCcw } from '@lucide/vue';
+import { computed, ref } from 'vue';
+import FormInputField from '@/components/forms/FormInputField.vue';
+import FormSelectField from '@/components/forms/FormSelectField.vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
+import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
 import StatCard from '@/components/shared/StatCard.vue';
 import { Button } from '@/components/ui/button';
@@ -15,20 +19,78 @@ import {
     destroy as sessionDestroy,
     index as sessionsIndex,
     join as sessionJoin,
+    resetOverride as sessionResetOverride,
+    store as sessionStore,
 } from '@/routes/sessions';
 import type { BreadcrumbItem } from '@/types';
 import type { Metric, SelectOption, TableColumn, TableFilter, TableRow } from '@/types/resource-table';
 import type { SessionFilters, SessionVisibility } from './SessionsPage.types';
 
-const props = defineProps<{
-    isAdmin: boolean;
-    metrics: Metric[];
-    filters?: SessionFilters;
-    rows: TableRow[];
-    branches: SelectOption[];
-    groups: SelectOption[];
-}>();
+const props = withDefaults(
+    defineProps<{
+        isAdmin: boolean;
+        canCreate?: boolean;
+        metrics: Metric[];
+        filters?: SessionFilters;
+        rows: TableRow[];
+        branches: SelectOption[];
+        groups: SelectOption[];
+        coaches?: SelectOption[];
+        athletes?: SelectOption[];
+    }>(),
+    {
+        canCreate: false,
+        coaches: () => [],
+        athletes: () => [],
+    },
+);
 const popup = useAppPopup();
+const showCreateModal = ref(false);
+const createForm = useForm({
+    title: '',
+    branch_id: '',
+    session_type: 'reguler',
+    group_id: '',
+    dedicated_athlete_id: '',
+    coach_id: '',
+    location: '',
+    session_date: '',
+    start_time: '16:00',
+    end_time: '18:00',
+    status: 'CONFIRMED',
+});
+
+function openCreateSession(): void {
+    createForm.reset();
+    createForm.clearErrors();
+    createForm.session_type = 'reguler';
+    createForm.start_time = '16:00';
+    createForm.end_time = '18:00';
+    createForm.status = 'CONFIRMED';
+    showCreateModal.value = true;
+}
+
+function closeCreateSession(): void {
+    showCreateModal.value = false;
+    createForm.reset();
+    createForm.clearErrors();
+}
+
+function saveNewSession(): void {
+    if (createForm.session_type !== 'private') {
+        createForm.dedicated_athlete_id = '';
+    }
+    createForm.post(sessionStore.url(), {
+        preserveScroll: true,
+        onSuccess: closeCreateSession,
+    });
+}
+
+function resetSessionOverride(row: TableRow): void {
+    const id = sessionIdFromRow(row);
+    if (!id || row.can_manage !== true) return;
+    router.post(sessionResetOverride.url(id), {}, { preserveScroll: true });
+}
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Beranda', href: dashboard.url() },
@@ -154,8 +216,14 @@ function joinSession(row: TableRow): void {
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageSection
                 title="Session"
-                description="Sessions are generated from Admin → Training classes. Coaches see sessions they manage and open sessions that need assistance."
+                description="Sessions are generated from Admin → Training classes or created ad-hoc for special training."
             >
+                <template #actions>
+                    <Button v-if="props.canCreate" type="button" @click="openCreateSession">
+                        <Plus class="mr-2 size-4" />
+                        Buat Sesi Ad-Hoc
+                    </Button>
+                </template>
                 <div class="grid gap-4 md:grid-cols-3">
                     <StatCard v-for="metric in props.metrics" :key="metric.label" v-bind="metric" />
                 </div>
@@ -211,6 +279,18 @@ function joinSession(row: TableRow): void {
                                 Join
                             </Button>
                             <Button
+                                v-if="
+                                    row.can_manage === true &&
+                                    row.is_manually_overridden === true &&
+                                    row.has_weekly_schedule === true
+                                "
+                                size="sm"
+                                variant="outline"
+                                @click="resetSessionOverride(row)"
+                            >
+                                <RotateCcw class="mr-1 size-3.5" /> Reset ke Jadwal
+                            </Button>
+                            <Button
                                 v-if="row.can_manage === true"
                                 size="sm"
                                 variant="destructive"
@@ -229,5 +309,124 @@ function joinSession(row: TableRow): void {
                 </DataTable>
             </div>
         </div>
+
+        <FormModal :open="showCreateModal" max-width-class="max-w-2xl" @close="closeCreateSession">
+            <PageSection
+                title="Buat Sesi Latihan Ad-Hoc"
+                description="Tambahkan sesi di luar jadwal mingguan rutin atau sesi khusus cabang/privat."
+            >
+                <form class="grid gap-4" @submit.prevent="saveNewSession">
+                    <FormInputField
+                        id="new-session-title"
+                        v-model="createForm.title"
+                        label="Nama sesi"
+                        placeholder="Contoh: Sparring Persiapan Kejuaraan"
+                        :error="createForm.errors.title"
+                        required
+                    />
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <FormSelectField
+                            id="new-session-branch"
+                            v-model="createForm.branch_id"
+                            label="Cabang"
+                            :options="props.branches"
+                            placeholder="Pilih cabang"
+                            :error="createForm.errors.branch_id"
+                            required
+                        />
+                        <FormSelectField
+                            id="new-session-type"
+                            v-model="createForm.session_type"
+                            label="Tipe sesi"
+                            :options="[
+                                { value: 'reguler', label: 'Reguler' },
+                                { value: 'prestasi', label: 'Prestasi' },
+                                { value: 'pemula', label: 'Pemula' },
+                                { value: 'sparring', label: 'Sparring' },
+                                { value: 'private', label: 'Private' },
+                            ]"
+                            :error="createForm.errors.session_type"
+                        />
+                    </div>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <FormSelectField
+                            id="new-session-group"
+                            v-model="createForm.group_id"
+                            label="Kelas (opsional)"
+                            :options="props.groups"
+                            placeholder="Semua kelas"
+                            :error="createForm.errors.group_id"
+                        />
+                        <FormSelectField
+                            v-if="props.isAdmin"
+                            id="new-session-coach"
+                            v-model="createForm.coach_id"
+                            label="Pelatih utama"
+                            :options="props.coaches"
+                            placeholder="Pilih pelatih"
+                            :error="createForm.errors.coach_id"
+                        />
+                    </div>
+                    <FormSelectField
+                        v-if="createForm.session_type === 'private' && !createForm.group_id"
+                        id="new-session-athlete"
+                        v-model="createForm.dedicated_athlete_id"
+                        label="Atlet Private"
+                        :options="props.athletes"
+                        placeholder="Pilih atlet"
+                        :error="createForm.errors.dedicated_athlete_id"
+                    />
+                    <FormInputField
+                        id="new-session-location"
+                        v-model="createForm.location"
+                        label="Lokasi (opsional)"
+                        :error="createForm.errors.location"
+                    />
+                    <div class="grid gap-4 md:grid-cols-3">
+                        <FormInputField
+                            id="new-session-date"
+                            v-model="createForm.session_date"
+                            label="Tanggal"
+                            type="date"
+                            :error="createForm.errors.session_date"
+                            required
+                        />
+                        <FormInputField
+                            id="new-session-start"
+                            v-model="createForm.start_time"
+                            label="Mulai"
+                            type="time"
+                            :error="createForm.errors.start_time"
+                            required
+                        />
+                        <FormInputField
+                            id="new-session-end"
+                            v-model="createForm.end_time"
+                            label="Selesai"
+                            type="time"
+                            :error="createForm.errors.end_time"
+                            required
+                        />
+                    </div>
+                    <FormSelectField
+                        id="new-session-status"
+                        v-model="createForm.status"
+                        label="Status"
+                        :options="[
+                            { value: 'CONFIRMED', label: 'Dikonfirmasi' },
+                            { value: 'NEEDS_ASSISTANT', label: 'Butuh pelatih tambahan' },
+                            { value: 'DRAFT', label: 'Draft' },
+                        ]"
+                        :error="createForm.errors.status"
+                    />
+                    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <Button type="button" variant="outline" @click="closeCreateSession">Batal</Button>
+                        <Button type="submit" :disabled="createForm.processing">
+                            {{ createForm.processing ? 'Menyimpan...' : 'Simpan Sesi' }}
+                        </Button>
+                    </div>
+                </form>
+            </PageSection>
+        </FormModal>
     </AppLayout>
 </template>

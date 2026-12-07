@@ -181,7 +181,9 @@ class ChampionshipController extends Controller
 
             $this->ensureRegistrationAvailable($event, (string) $validated['athlete_id'], false);
 
-            return $this->createRegistration($event, $validated, 'PENDING', true);
+            $initialStatus = (float) $event->entry_fee <= 0 ? 'CONFIRMED' : 'PENDING';
+
+            return $this->createRegistration($event, $validated, $initialStatus, true);
         });
 
         ActivityLogger::log($request, 'event.registration.created', 'event', 'Created event registration', $registration, [
@@ -388,6 +390,15 @@ class ChampionshipController extends Controller
 
             $athleteUser = $registration->athlete?->user;
             if (! $athleteUser) {
+                return;
+            }
+
+            if (! in_array($validated['medal'], ['GOLD', 'SILVER', 'BRONZE'], true)) {
+                UserAchievement::query()
+                    ->where('event_registration_id', $registration->evrid)
+                    ->where('is_auto_recorded', true)
+                    ->delete();
+
                 return;
             }
 

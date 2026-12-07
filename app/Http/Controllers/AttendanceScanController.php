@@ -56,7 +56,11 @@ class AttendanceScanController extends Controller
         $session = $this->tokens->findActiveSessionByToken($token);
         abort_unless($session instanceof TrainingSession, 404);
 
-        [$attendance, $alreadyRecorded] = $this->recordQrAttendance->handle($request->user(), $session);
+        $validated = $request->validated();
+        $latitude = array_key_exists('latitude', $validated) && $validated['latitude'] !== null ? (float) $validated['latitude'] : null;
+        $longitude = array_key_exists('longitude', $validated) && $validated['longitude'] !== null ? (float) $validated['longitude'] : null;
+
+        [$attendance, $alreadyRecorded] = $this->recordQrAttendance->handle($request->user(), $session, $latitude, $longitude);
 
         ActivityLogger::log(
             $request,
@@ -64,12 +68,26 @@ class AttendanceScanController extends Controller
             'attendance',
             $alreadyRecorded ? 'QR attendance was already recorded' : 'Recorded QR attendance check-in',
             $attendance,
-            ['session_id' => $session->training_session_id, 'athlete_id' => $attendance->athlete_id],
+            [
+                'session_id' => $session->training_session_id,
+                'athlete_id' => $attendance->athlete_id,
+                'status' => $attendance->status,
+                'location_warning' => (bool) ($attendance->location_warning ?? false),
+                'distance_meters' => $attendance->distance_meters,
+            ],
         );
 
         return back()->with('attendanceScan', [
             'status' => $alreadyRecorded ? 'already_recorded' : 'recorded',
-            'message' => $alreadyRecorded ? 'Attendance was already recorded.' : 'Attendance recorded successfully.',
+            'recorded_status' => $attendance->status,
+            'location_warning' => (bool) ($attendance->location_warning ?? false),
+            'distance_meters' => $attendance->distance_meters,
+            'location_status' => $attendance->location_status,
+            'message' => $alreadyRecorded
+                ? 'Attendance was already recorded.'
+                : ($attendance->status === AttendanceStatus::LATE
+                    ? 'Attendance recorded as Late.'
+                    : 'Attendance recorded successfully.'),
         ]);
     }
 
@@ -151,7 +169,7 @@ class AttendanceScanController extends Controller
             return ['not_eligible', 'You are not eligible for this session.'];
         }
 
-        if ($attendance?->status === AttendanceStatus::PRESENT) {
+        if (in_array($attendance?->status, [AttendanceStatus::PRESENT, AttendanceStatus::LATE], true) && $attendance?->checked_in_at !== null) {
             return ['already_present', 'You are already checked in for this session.'];
         }
 

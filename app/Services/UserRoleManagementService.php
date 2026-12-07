@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Athlete;
 use App\Models\Coach;
 use App\Models\User;
+use App\Models\UserInvitation;
 use App\Models\UserRoleAssignment;
 use App\Support\RoleResolver;
 use Illuminate\Support\Facades\DB;
@@ -36,13 +37,26 @@ class UserRoleManagementService
     {
         return DB::transaction(function () use ($user, $data): User {
             $roles = $this->normalizeRoles($data['roles']);
+            $wasInvited = $user->isInvited();
+
             $user->update([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'role' => $roles[0],
                 ...(! empty($data['password']) ? ['password' => Hash::make($data['password'])] : []),
+                ...($wasInvited && $data['status'] === User::ACCOUNT_STATUS_ACTIVE
+                    ? ['email_verified_at' => $user->email_verified_at ?? now()]
+                    : []),
                 'account_status' => $data['status'],
             ]);
+
+            if ($wasInvited && $data['status'] !== User::ACCOUNT_STATUS_INVITED) {
+                UserInvitation::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('accepted_at')
+                    ->whereNull('invalidated_at')
+                    ->update(['invalidated_at' => now()]);
+            }
 
             $this->syncRoles($user, $roles);
 
@@ -79,7 +93,20 @@ class UserRoleManagementService
             ->first();
 
         if ($enabled) {
-            if ($profile?->trashed()) {
+            if (! $profile) {
+                Athlete::query()->create([
+                    'id' => $user->id,
+                    'branch_id' => null,
+                    'group_id' => null,
+                    'height_cm' => 0,
+                    'weight_kg' => 0,
+                    'geup' => 'GEUP_10',
+                ]);
+
+                return;
+            }
+
+            if ($profile->trashed()) {
                 $profile->restore();
             }
 

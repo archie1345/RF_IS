@@ -36,6 +36,7 @@ class TrainingSession extends Model
         'start_time',
         'end_time',
         'status',
+        'is_manually_overridden',
         'metadata',
         'attendance_token_hash',
         'attendance_qr_token',
@@ -54,6 +55,7 @@ class TrainingSession extends Model
     {
         return [
             'metadata' => 'array',
+            'is_manually_overridden' => 'boolean',
             'attendance_qr_token' => 'encrypted',
             'attendance_opens_at' => 'datetime',
             'attendance_closes_at' => 'datetime',

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\Features\AdminScheduleFeatureController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\InvoiceTemplateController;
 use App\Http\Controllers\Admin\TrainingGroupController;
+use App\Http\Controllers\Admin\TrainingHolidayController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
@@ -76,6 +77,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::post('sessions', [SessionController::class, 'store'])->name('sessions.store');
         Route::put('sessions/{session}', [SessionController::class, 'update'])->name('sessions.update');
         Route::delete('sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
+        Route::post('sessions/{session}/reset-override', [SessionController::class, 'resetOverride'])->name('sessions.reset-override');
         Route::get('sessions/{session}/attendance', [SessionController::class, 'attendanceSheet'])->name('sessions.attendance');
         Route::post('sessions/{session}/attendance-qr', [SessionAttendanceQrController::class, 'store'])->name('sessions.attendance-qr.store');
         Route::delete('sessions/{session}/attendance-qr', [SessionAttendanceQrController::class, 'destroy'])->name('sessions.attendance-qr.destroy');
@@ -199,6 +201,8 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::redirect('schedules', '/training-schedule')->name('schedules');
         Route::post('schedules', [WeeklyScheduleController::class, 'store'])->name('schedules.store');
         Route::post('schedules/generate-week', [WeeklyScheduleController::class, 'generate'])->name('schedules.generate-week');
+        Route::post('training-holidays', [TrainingHolidayController::class, 'store'])->name('training-holidays.store');
+        Route::delete('training-holidays/{trainingHoliday}', [TrainingHolidayController::class, 'destroy'])->name('training-holidays.destroy');
         Route::get('daily-schedules', [AdminScheduleFeatureController::class, 'daily'])->name('daily-schedules');
         Route::redirect('periodic-stats', '/admin/dashboard')->name('periodic-stats');
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');

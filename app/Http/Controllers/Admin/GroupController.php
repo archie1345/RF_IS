@@ -43,7 +43,7 @@ class GroupController extends Controller
             $group = Group::query()->create($this->payload($validated));
             $this->syncCoaches($group, $validated);
             $this->syncPrivateAthletes($group, $validated);
-            $result = $this->syncSessionsForGroup($group->refresh());
+            $result = $this->syncSessionsForGroup($group->refresh(), collect(), $validated['weekly_slots'] ?? null);
 
             return [$group->refresh(), $result];
         });
@@ -68,15 +68,15 @@ class GroupController extends Controller
         $this->validateClassScope($request, $validated);
 
         [$group, $result] = DB::transaction(function () use ($group, $validated): array {
-            $existingSchedule = WeeklyTrainingSchedule::query()
+            $existingSchedules = WeeklyTrainingSchedule::query()
                 ->where('group_id', $group->group_id)
                 ->lockForUpdate()
-                ->first();
+                ->get();
 
             $group->update($this->payload($validated));
             $this->syncCoaches($group, $validated);
             $this->syncPrivateAthletes($group, $validated);
-            $result = $this->syncSessionsForGroup($group->refresh(), $existingSchedule);
+            $result = $this->syncSessionsForGroup($group->refresh(), $existingSchedules, $validated['weekly_slots'] ?? null);
 
             return [$group->refresh(), $result];
         });
@@ -141,22 +141,28 @@ class GroupController extends Controller
             $hasSessions = TrainingSession::withTrashed()
                 ->where('group_id', $lockedGroup->group_id)
                 ->exists();
-            $schedule = WeeklyTrainingSchedule::withTrashed()
+            $schedules = WeeklyTrainingSchedule::withTrashed()
                 ->where('group_id', $lockedGroup->group_id)
-                ->first();
+                ->get();
 
             if ($hasAthletes || $hasSessions) {
                 $lockedGroup->update(['is_active' => false]);
-                $schedule?->update(['is_active' => false]);
-                $removed = $this->sessionGenerator->removeFutureSessionsForSchedule($schedule);
+                $removed = 0;
+                foreach ($schedules as $schedule) {
+                    $schedule->update(['is_active' => false]);
+                    $removed += $this->sessionGenerator->removeFutureSessionsForSchedule($schedule);
+                }
                 $removed += $this->removeFutureOneDaySessions($lockedGroup);
 
                 return [true, $removed];
             }
 
-            $removed = $this->sessionGenerator->removeFutureSessionsForSchedule($schedule);
+            $removed = 0;
+            foreach ($schedules as $schedule) {
+                $removed += $this->sessionGenerator->removeFutureSessionsForSchedule($schedule);
+                $schedule->delete();
+            }
             $removed += $this->removeFutureOneDaySessions($lockedGroup);
-            $schedule?->delete();
             $lockedGroup->privateAthletes()->detach();
             $lockedGroup->coaches()->detach();
             $lockedGroup->delete();
@@ -208,9 +214,20 @@ class GroupController extends Controller
             ]);
         }
 
+        if ($request->input('schedule_mode', 'weekly') === 'weekly' && is_array($request->input('weekly_slots')) && $request->input('weekly_slots') !== []) {
+            $firstSlot = $request->input('weekly_slots.0');
+            if (is_array($firstSlot)) {
+                $request->merge([
+                    'day_of_week' => $firstSlot['day_of_week'] ?? $request->input('day_of_week'),
+                    'start_time' => $firstSlot['start_time'] ?? $request->input('start_time'),
+                    'end_time' => $firstSlot['end_time'] ?? $request->input('end_time'),
+                ]);
+            }
+        }
+
         $branchId = $request->input('branch_id');
 
-        return $request->validate([
+        $validated = $request->validate([
             'name' => [
                 'required',
                 'string',
@@ -258,10 +275,36 @@ class GroupController extends Controller
             'day_of_week' => ['nullable', 'required_if:schedule_mode,weekly', 'integer', 'between:1,7'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'weekly_slots' => ['nullable', 'array', 'min:1'],
+            'weekly_slots.*.id' => ['nullable', 'integer'],
+            'weekly_slots.*.day_of_week' => ['required_with:weekly_slots', 'integer', 'between:1,7'],
+            'weekly_slots.*.start_time' => ['required_with:weekly_slots', 'date_format:H:i'],
+            'weekly_slots.*.end_time' => ['required_with:weekly_slots', 'date_format:H:i'],
             'min_belt' => ['nullable', 'string', Rule::in(BeltRank::values())],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        if (! empty($validated['weekly_slots'])) {
+            $seen = [];
+            foreach ($validated['weekly_slots'] as $index => $slot) {
+                if (($slot['end_time'] ?? '') <= ($slot['start_time'] ?? '')) {
+                    throw ValidationException::withMessages([
+                        "weekly_slots.{$index}.end_time" => 'Jam selesai harus setelah jam mulai.',
+                    ]);
+                }
+
+                $key = ($slot['day_of_week'] ?? '').'|'.($slot['start_time'] ?? '').'|'.($slot['end_time'] ?? '');
+                if (in_array($key, $seen, true)) {
+                    throw ValidationException::withMessages([
+                        "weekly_slots.{$index}.day_of_week" => 'Slot jadwal mingguan tidak boleh duplikat.',
+                    ]);
+                }
+                $seen[] = $key;
+            }
+        }
+
+        return $validated;
     }
 
     private function validateClassScope(Request $request, array $validated): void
@@ -372,85 +415,146 @@ class GroupController extends Controller
     }
 
     /** @return array{created:int, skipped:int, updated:int, removed:int, from:string, to:string} */
-    private function syncSessionsForGroup(Group $group, ?WeeklyTrainingSchedule $previousSchedule = null): array
-    {
+    private function syncSessionsForGroup(
+        Group $group,
+        ?\Illuminate\Support\Collection $previousSchedules = null,
+        ?array $weeklySlots = null,
+    ): array {
+        $previousSchedules ??= WeeklyTrainingSchedule::query()->where('group_id', $group->group_id)->get();
+
         if (($group->schedule_mode ?? 'weekly') === 'one_day') {
-            $previousSchedule ??= WeeklyTrainingSchedule::query()->where('group_id', $group->group_id)->first();
-            $previousSchedule?->update(['is_active' => false]);
+            $removed = 0;
+            foreach ($previousSchedules as $previousSchedule) {
+                $previousSchedule->update(['is_active' => false]);
+                $removed += $this->sessionGenerator->removeFutureSessionsForSchedule($previousSchedule);
+            }
             $result = $this->syncOneDaySession($group);
-            $result['removed'] += $this->sessionGenerator->removeFutureSessionsForSchedule($previousSchedule);
+            $result['removed'] += $removed;
 
             return $result;
         }
 
-        $schedule = $this->syncWeeklySchedule($group);
-        $result = $this->generateSessionsForSchedule($schedule);
-        $result['removed'] += $this->removeFutureOneDaySessions($group);
-
-        if (! $schedule && $previousSchedule) {
-            $result['removed'] += $this->sessionGenerator->removeFutureSessionsForSchedule($previousSchedule);
-        }
+        [$schedules, $removedFromDeletedSlots] = $this->syncWeeklySchedules($group, $previousSchedules, $weeklySlots);
+        $result = $this->generateSessionsForSchedules($schedules);
+        $result['removed'] += $removedFromDeletedSlots + $this->removeFutureOneDaySessions($group);
 
         return $result;
     }
 
-    private function syncWeeklySchedule(Group $group): ?WeeklyTrainingSchedule
-    {
+    /**
+     * @return array{0: \Illuminate\Support\Collection<int, WeeklyTrainingSchedule>, 1: int}
+     */
+    private function syncWeeklySchedules(
+        Group $group,
+        \Illuminate\Support\Collection $existingSchedules,
+        ?array $weeklySlots = null,
+    ): array {
         $group->loadMissing('branch', 'trainingGroup', 'privateAthletes', 'coaches');
-        $existing = WeeklyTrainingSchedule::query()->where('group_id', $group->group_id)->first();
         $isPrivate = ($group->class_type ?? null) === 'private';
         $privateAthleteIds = $group->privateAthletes->pluck('athlete_id')->filter()->values();
         $coachIds = collect($this->classCoachIds($group));
+        $slots = $weeklySlots !== null && $weeklySlots !== []
+            ? $weeklySlots
+            : [[
+                'id' => $existingSchedules->first()?->weekly_training_schedule_id,
+                'day_of_week' => $group->day_of_week,
+                'start_time' => $group->start_time ? substr((string) $group->start_time, 0, 5) : null,
+                'end_time' => $group->end_time ? substr((string) $group->end_time, 0, 5) : null,
+            ]];
+
+        $hasValidSlot = collect($slots)->every(fn (array $slot): bool => filled($slot['day_of_week'] ?? null)
+            && filled($slot['start_time'] ?? null)
+            && filled($slot['end_time'] ?? null));
+
         $isSchedulable = (bool) (
             ($group->schedule_mode ?? 'weekly') === 'weekly'
             && $group->is_active
             && ($isPrivate || ($group->training_group_id && $group->trainingGroup?->is_active))
             && $group->branch?->is_active
             && $group->branch_id
-            && $group->day_of_week
-            && $group->start_time
-            && $group->end_time
+            && $hasValidSlot
             && $coachIds->isNotEmpty()
             && (! $isPrivate || $privateAthleteIds->isNotEmpty())
         );
 
         if (! $isSchedulable) {
-            $existing?->update(['is_active' => false]);
+            $removed = 0;
+            foreach ($existingSchedules as $existingSchedule) {
+                $existingSchedule->update(['is_active' => false]);
+                $removed += $this->sessionGenerator->removeFutureSessionsForSchedule($existingSchedule);
+            }
 
-            return null;
+            return [collect(), $removed];
         }
 
         $sessionType = str($group->class_type ?? 'reguler')->lower()->slug('_')->toString();
+        $synced = collect();
+        $keptIds = [];
 
-        return WeeklyTrainingSchedule::query()->updateOrCreate(
-            ['group_id' => $group->group_id],
-            [
+        foreach ($slots as $slot) {
+            $slotId = ! empty($slot['id']) ? (int) $slot['id'] : null;
+            $target = $slotId
+                ? $existingSchedules->firstWhere('weekly_training_schedule_id', $slotId)
+                : $existingSchedules->first(function (WeeklyTrainingSchedule $candidate) use ($slot, &$keptIds): bool {
+                    return ! in_array($candidate->weekly_training_schedule_id, $keptIds, true)
+                        && (int) $candidate->day_of_week === (int) $slot['day_of_week']
+                        && substr((string) $candidate->start_time, 0, 5) === substr((string) $slot['start_time'], 0, 5)
+                        && substr((string) $candidate->end_time, 0, 5) === substr((string) $slot['end_time'], 0, 5);
+                });
+
+            if (! $target && $weeklySlots === null) {
+                $target = $existingSchedules->first();
+            }
+
+            $attributes = [
                 'title' => $group->group_name,
                 'branch_id' => $group->branch_id,
                 'group_id' => $group->group_id,
                 'dedicated_athlete_id' => $sessionType === 'private' ? $privateAthleteIds->first() : null,
                 'coach_id' => $coachIds->first(),
                 'session_type' => $sessionType,
-                'day_of_week' => $group->day_of_week,
-                'start_time' => $group->start_time,
-                'end_time' => $group->end_time,
+                'day_of_week' => (int) $slot['day_of_week'],
+                'start_time' => $slot['start_time'],
+                'end_time' => $slot['end_time'],
                 'location' => $group->branch?->location ?? $group->branch?->branch_name,
                 'is_active' => true,
-            ],
-        );
+            ];
+
+            if ($target) {
+                $target->update($attributes);
+            } else {
+                $target = WeeklyTrainingSchedule::query()->create($attributes);
+            }
+
+            $keptIds[] = $target->weekly_training_schedule_id;
+            $synced->push($target);
+        }
+
+        $removed = 0;
+        if ($weeklySlots !== null) {
+            foreach ($existingSchedules as $existingSchedule) {
+                if (! in_array($existingSchedule->weekly_training_schedule_id, $keptIds, true)) {
+                    $existingSchedule->update(['is_active' => false]);
+                    $removed += $this->sessionGenerator->removeFutureSessionsForSchedule($existingSchedule);
+                    $existingSchedule->delete();
+                }
+            }
+        }
+
+        return [$synced, $removed];
     }
 
     /** @return array{created:int, skipped:int, updated:int, removed:int, from:string, to:string} */
-    private function generateSessionsForSchedule(?WeeklyTrainingSchedule $schedule): array
+    private function generateSessionsForSchedules(\Illuminate\Support\Collection $schedules): array
     {
-        if (! $schedule) {
+        if ($schedules->isEmpty()) {
             return $this->emptySessionSyncResult();
         }
 
         return $this->sessionGenerator->handle(
             now()->startOfDay(),
             now()->copy()->addDays(14)->endOfDay(),
-            [$schedule->weekly_training_schedule_id],
+            $schedules->pluck('weekly_training_schedule_id')->all(),
         );
     }
 
@@ -496,7 +600,9 @@ class GroupController extends Controller
 
         $this->syncSessionCoaches($session, $coachIds);
         $session->loadMissing('group.trainingGroup', 'group.privateAthletes', 'branch');
-        $this->initializeAttendance->handle($session);
+        if ($this->initializeAttendance->shouldPreInitialize($session)) {
+            $this->initializeAttendance->handle($session);
+        }
         $result[$session->wasRecentlyCreated ? 'created' : 'updated']++;
 
         return $result;
