@@ -29,6 +29,7 @@ use App\Http\Controllers\Payments\PaymentController;
 use App\Http\Controllers\Payments\PaymentCsvExportController;
 use App\Http\Controllers\Payments\PaymentIndexPageController;
 use App\Http\Controllers\Payments\PaymentProofFileController;
+use App\Http\Controllers\Payments\PaymentQrisChargeController;
 use App\Http\Controllers\Payments\QrisPaymentPageController;
 use App\Http\Controllers\Profiles\CoachProfileController;
 use App\Http\Controllers\Profiles\ProfileAchievementController;
@@ -230,6 +231,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     Route::prefix('payments')->name('payments.')->group(function (): void {
         Route::get('/', PaymentIndexPageController::class)->name('index');
         Route::get('qris', QrisPaymentPageController::class)->name('qris');
+        Route::get('{payment}/qris', PaymentQrisChargeController::class)->name('qris.show');
         Route::post('{payment}/proof', [PaymentController::class, 'submitProof'])
             ->middleware('role:athlete')
             ->name('proof.submit');

@@ -55,11 +55,15 @@ const props = withDefaults(
             payment_notes: string | null;
         } | null;
         qris?: {
+            provider?: 'static' | 'midtrans' | string;
             enabled: boolean;
             label: string;
             instructions: string;
             imageUrl: string | null;
             configured: boolean;
+            orderId?: string | null;
+            expiresAt?: string | null;
+            requiresManualProof?: boolean;
         } | null;
         paymentInstructions: string;
         paginate?: boolean;
@@ -96,6 +100,9 @@ const showProofForm = ref(false);
 const proofPaymentId = ref<string | null>(null);
 const showQrisModal = ref(false);
 const activeQrisRow = ref<TableRow | null>(null);
+const activeQrisPayload = ref<NonNullable<typeof props.qris> | null>(null);
+const qrisLoading = ref(false);
+const qrisError = ref<string | null>(null);
 const showReviewForm = ref(false);
 const reviewPaymentRow = ref<TableRow | null>(null);
 const showManualPaymentForm = ref(false);
@@ -504,9 +511,43 @@ function switchPaymentMode(mode: AppRole): void {
     );
 }
 
-function openPaymentQrisModal(row: TableRow): void {
+async function openPaymentQrisModal(row: TableRow): Promise<void> {
     activeQrisRow.value = row;
+    activeQrisPayload.value = props.qris ? { ...props.qris } : null;
+    qrisError.value = null;
     showQrisModal.value = true;
+
+    const paymentKey = paymentRouteKey(row);
+    if (!paymentKey) {
+        return;
+    }
+
+    qrisLoading.value = activeQrisPayload.value?.provider === 'midtrans';
+
+    try {
+        const response = await fetch(`/payments/${encodeURIComponent(paymentKey)}/qris`, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+        });
+
+        const payload = (await response.json()) as {
+            qris?: NonNullable<typeof props.qris>;
+            message?: string;
+        };
+
+        if (!response.ok) {
+            qrisError.value = payload.message || 'Gagal memuat kode QRIS untuk tagihan ini.';
+            return;
+        }
+
+        if (payload.qris && activeQrisRow.value?.id === row.id) {
+            activeQrisPayload.value = payload.qris;
+        }
+    } catch {
+        qrisError.value = 'Gagal menghubungi layanan pembayaran QRIS.';
+    } finally {
+        qrisLoading.value = false;
+    }
 }
 
 function openProofFromQrisModal(): void {
@@ -935,11 +976,17 @@ function openProofFromQrisModal(): void {
                 </div>
 
                 <QrisPaymentPanel
-                    v-if="props.qris?.enabled"
-                    :enabled="props.qris.enabled"
-                    :image-url="props.qris.imageUrl"
-                    :label="props.qris.label"
-                    :instructions="props.qris.instructions"
+                    v-if="(activeQrisPayload ?? props.qris)?.enabled"
+                    :provider="(activeQrisPayload ?? props.qris)?.provider"
+                    :enabled="(activeQrisPayload ?? props.qris)?.enabled"
+                    :image-url="(activeQrisPayload ?? props.qris)?.imageUrl"
+                    :label="(activeQrisPayload ?? props.qris)?.label"
+                    :instructions="(activeQrisPayload ?? props.qris)?.instructions"
+                    :requires-manual-proof="(activeQrisPayload ?? props.qris)?.requiresManualProof ?? true"
+                    :order-id="(activeQrisPayload ?? props.qris)?.orderId"
+                    :expires-at="(activeQrisPayload ?? props.qris)?.expiresAt"
+                    :loading="qrisLoading"
+                    :error="qrisError"
                 />
 
                 <div
@@ -952,7 +999,11 @@ function openProofFromQrisModal(): void {
 
                 <div class="flex flex-wrap gap-3">
                     <Button
-                        v-if="activeQrisRow && canUploadProof(activeQrisRow)"
+                        v-if="
+                            activeQrisRow &&
+                            canUploadProof(activeQrisRow) &&
+                            ((activeQrisPayload ?? props.qris)?.requiresManualProof ?? true)
+                        "
                         type="button"
                         @click="openProofFromQrisModal"
                     >

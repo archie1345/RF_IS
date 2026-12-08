@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\TrainingSession;
 use App\Policies\TrainingSessionPolicy;
+use App\Services\Payments\Contracts\QrisPaymentGateway;
+use App\Services\Payments\MidtransQrisPaymentGateway;
+use App\Services\Payments\StaticQrisPaymentGateway;
 use App\Services\PublicContactSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -25,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PublicContactSettings::class);
+
+        $this->app->bind(QrisPaymentGateway::class, function ($app): QrisPaymentGateway {
+            $driver = strtolower(trim((string) config('services.qris.driver', 'static')));
+
+            return match ($driver) {
+                'midtrans' => $app->make(MidtransQrisPaymentGateway::class),
+                default => $app->make(StaticQrisPaymentGateway::class),
+            };
+        });
     }
 
     /**
