@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AdminEventFeatureController extends BaseAdminFeatureController
+class AdminEventHistoryController extends BaseAdminFeatureController
 {
     public function index(Request $request): Response
     {

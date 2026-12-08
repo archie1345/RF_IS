@@ -8,7 +8,7 @@ use App\Support\Domain\BeltRank;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
-class AdminPeopleFeatureController extends BaseAdminFeatureController
+class AdminMemberDirectoryController extends BaseAdminFeatureController
 {
     public function members(Request $request): Response
     {

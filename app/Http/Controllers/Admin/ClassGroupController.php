@@ -7,6 +7,7 @@ use App\Actions\Sessions\GenerateWeeklyTrainingSessions;
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Group;
+use App\Models\TrainingHoliday;
 use App\Models\TrainingSession;
 use App\Models\WeeklyTrainingSchedule;
 use App\Support\ActivityLogger;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-class GroupController extends Controller
+class ClassGroupController extends Controller
 {
     private const CLASS_TYPES = ['reguler', 'prestasi', 'private', 'pemula', 'sparring'];
 
@@ -309,6 +310,18 @@ class GroupController extends Controller
 
     private function validateClassScope(Request $request, array $validated): void
     {
+        if (
+            ($validated['schedule_mode'] ?? null) === 'one_day'
+            && TrainingHoliday::blocksDateAndBranch(
+                Carbon::parse((string) $validated['single_session_date'])->toDateString(),
+                (int) $validated['branch_id'],
+            )
+        ) {
+            throw ValidationException::withMessages([
+                'single_session_date' => 'The selected branch has a holiday on this date.',
+            ]);
+        }
+
         if (($validated['class_type'] ?? null) === 'private') {
             $invalidAthlete = Athlete::query()
                 ->whereIn('athlete_id', $this->privateAthleteIds($validated))

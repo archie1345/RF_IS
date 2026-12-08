@@ -7,7 +7,7 @@ use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AdminPageController extends Controller
+class AdminAccountsPageController extends Controller
 {
     public function __invoke(): Response
     {

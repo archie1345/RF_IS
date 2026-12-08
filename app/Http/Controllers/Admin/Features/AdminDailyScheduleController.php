@@ -6,7 +6,7 @@ use App\Models\TrainingSession;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
-class AdminScheduleFeatureController extends BaseAdminFeatureController
+class AdminDailyScheduleController extends BaseAdminFeatureController
 {
     public function daily(Request $request): Response
     {

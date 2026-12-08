@@ -1,20 +1,20 @@
 <?php
 
-use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\AdminAccountLifecycleController;
-use App\Http\Controllers\Admin\AdminPageController;
+use App\Http\Controllers\Admin\AdminAccountProfileController;
+use App\Http\Controllers\Admin\AdminAccountsPageController;
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\BillingSettingsController;
 use App\Http\Controllers\Admin\BranchController;
+use App\Http\Controllers\Admin\ClassGroupController;
 use App\Http\Controllers\Admin\Features\AdminAttendanceReportController;
-use App\Http\Controllers\Admin\Features\AdminEventFeatureController;
-use App\Http\Controllers\Admin\Features\AdminPeopleFeatureController;
-use App\Http\Controllers\Admin\Features\AdminScheduleFeatureController;
-use App\Http\Controllers\Admin\GroupController;
+use App\Http\Controllers\Admin\Features\AdminDailyScheduleController;
+use App\Http\Controllers\Admin\Features\AdminEventHistoryController;
+use App\Http\Controllers\Admin\Features\AdminMemberDirectoryController;
 use App\Http\Controllers\Admin\InvoiceTemplateController;
 use App\Http\Controllers\Admin\TrainingGroupController;
 use App\Http\Controllers\Admin\TrainingHolidayController;
-use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceScanController;
@@ -164,11 +164,11 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin,coach')->group(function (): void {
         Route::get('classes', [TrainingClassController::class, 'index'])->name('classes');
-        Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
+        Route::post('groups', [ClassGroupController::class, 'store'])->name('groups.store');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
-        Route::get('/', AdminPageController::class)->name('index');
+        Route::get('/', AdminAccountsPageController::class)->name('index');
         Route::get('dashboard', DashboardController::class)->name('dashboard');
         Route::get('attendance', [AdminAttendanceReportController::class, 'athletes'])->name('attendance');
         Route::get('attendance/export', [AdminAttendanceReportController::class, 'exportAthletes'])->name('attendance.export');
@@ -188,10 +188,10 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::delete('billing-rules/{billingRule}', [BillingSettingsController::class, 'destroyRule'])->name('billing-rules.destroy');
         Route::post('billing-rules/{billingRule}/generate', [BillingSettingsController::class, 'generateOneTime'])->name('billing-rules.generate');
 
-        Route::get('members', [AdminPeopleFeatureController::class, 'members'])->name('members');
-        Route::get('instructors', [AdminPeopleFeatureController::class, 'instructors'])->name('instructors');
+        Route::get('members', [AdminMemberDirectoryController::class, 'members'])->name('members');
+        Route::get('instructors', [AdminMemberDirectoryController::class, 'instructors'])->name('instructors');
         Route::redirect('events', '/championships')->name('events');
-        Route::get('events/history', [AdminEventFeatureController::class, 'history'])->name('events.history');
+        Route::get('events/history', [AdminEventHistoryController::class, 'history'])->name('events.history');
         Route::redirect('events/schedule', '/championships')->name('events.schedule');
         Route::get('locations', [TrainingLocationController::class, 'index'])->name('locations');
         Route::get('groups', [TrainingGroupController::class, 'index'])->name('groups');
@@ -203,15 +203,15 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::post('schedules/generate-week', [WeeklyScheduleController::class, 'generate'])->name('schedules.generate-week');
         Route::post('training-holidays', [TrainingHolidayController::class, 'store'])->name('training-holidays.store');
         Route::delete('training-holidays/{trainingHoliday}', [TrainingHolidayController::class, 'destroy'])->name('training-holidays.destroy');
-        Route::get('daily-schedules', [AdminScheduleFeatureController::class, 'daily'])->name('daily-schedules');
+        Route::get('daily-schedules', [AdminDailyScheduleController::class, 'daily'])->name('daily-schedules');
         Route::redirect('periodic-stats', '/admin/dashboard')->name('periodic-stats');
-        Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::post('invoice-template', [InvoiceTemplateController::class, 'update'])->name('invoice-template.update');
 
         Route::post('accounts', [AdminAccountController::class, 'store'])->name('accounts.store');
         Route::put('accounts/{user}', [AdminAccountController::class, 'update'])->name('accounts.update');
-        Route::get('accounts/{user}', [AdminController::class, 'show'])->name('accounts.show');
-        Route::post('accounts/{user}/profile', [AdminController::class, 'updateAccountProfile'])->name('accounts.profile.update');
+        Route::get('accounts/{user}', [AdminAccountProfileController::class, 'show'])->name('accounts.show');
+        Route::post('accounts/{user}/profile', [AdminAccountProfileController::class, 'updateAccountProfile'])->name('accounts.profile.update');
         Route::post('accounts/{user}/invitation', [AdminAccountLifecycleController::class, 'resendInvitation'])->name('accounts.invitation.resend');
         Route::delete('accounts/{user}', [AdminAccountLifecycleController::class, 'destroy'])->name('accounts.destroy');
         Route::put('accounts/{id}/restore', [AdminAccountLifecycleController::class, 'restore'])->name('accounts.restore');
@@ -223,8 +223,8 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
             Route::delete('branches/{branch}', 'destroy')->name('branches.destroy');
         });
 
-        Route::put('groups/{group}', [GroupController::class, 'update'])->name('groups.update');
-        Route::delete('groups/{group}', [GroupController::class, 'destroy'])->name('groups.destroy');
+        Route::put('groups/{group}', [ClassGroupController::class, 'update'])->name('groups.update');
+        Route::delete('groups/{group}', [ClassGroupController::class, 'destroy'])->name('groups.destroy');
     });
 
     Route::prefix('payments')->name('payments.')->group(function (): void {
