@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Download, MessageCircle, PencilLine, QrCode, Trash2 } from '@lucide/vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { Download, MessageCircle, PencilLine, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormFileField from '@/components/forms/FormFileField.vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
@@ -18,7 +18,6 @@ import { dashboard } from '@/routes';
 import {
     destroy as paymentDestroy,
     index as paymentsIndex,
-    qris as paymentQris,
     store as paymentStore,
     update as paymentUpdate,
 } from '@/routes/payments';
@@ -95,6 +94,8 @@ const editingPaymentId = ref<string | null>(null);
 const editingPaymentRow = ref<TableRow | null>(null);
 const showProofForm = ref(false);
 const proofPaymentId = ref<string | null>(null);
+const showQrisModal = ref(false);
+const activeQrisRow = ref<TableRow | null>(null);
 const showReviewForm = ref(false);
 const reviewPaymentRow = ref<TableRow | null>(null);
 const showManualPaymentForm = ref(false);
@@ -502,6 +503,21 @@ function switchPaymentMode(mode: AppRole): void {
         },
     );
 }
+
+function openPaymentQrisModal(row: TableRow): void {
+    activeQrisRow.value = row;
+    showQrisModal.value = true;
+}
+
+function openProofFromQrisModal(): void {
+    if (!activeQrisRow.value) {
+        return;
+    }
+
+    const row = activeQrisRow.value;
+    showQrisModal.value = false;
+    openProofForm(row);
+}
 </script>
 
 <template>
@@ -537,17 +553,6 @@ function switchPaymentMode(mode: AppRole): void {
                             </Button>
                         </template>
                         <Button
-                            v-if="props.isAdmin || props.qris?.enabled !== false"
-                            as-child
-                            type="button"
-                            variant="outline"
-                        >
-                            <Link :href="paymentQris.url()">
-                                <QrCode class="mr-2 size-4" />
-                                {{ props.isAdmin ? 'QRIS' : 'Bayar via QRIS' }}
-                            </Link>
-                        </Button>
-                        <Button
                             v-if="props.isAdmin"
                             type="button"
                             variant="ghost"
@@ -575,7 +580,10 @@ function switchPaymentMode(mode: AppRole): void {
                 :filters="paymentTableFilters"
                 filterable
                 searchable
+                row-clickable
+                row-click-label="Klik tagihan untuk melihat QRIS dan detail pembayaran."
                 search-placeholder="Cari nomor tagihan, penerima, kategori, atau status"
+                @row-click="openPaymentQrisModal"
             >
                 <template #row-actions="{ row }">
                     <ActionButtonsRow>
@@ -905,6 +913,53 @@ function switchPaymentMode(mode: AppRole): void {
                         <Button type="button" variant="outline" @click="invoiceTemplateModalOpen = false">Batal</Button>
                     </div>
                 </form>
+            </PageSection>
+        </FormModal>
+
+        <FormModal :open="showQrisModal" max-width-class="max-w-xl" @close="showQrisModal = false">
+            <PageSection
+                title="Pembayaran QRIS"
+                description="Pindai kode QRIS resmi di bawah sesuai sisa tagihan, lalu unggah bukti pembayaran."
+            >
+                <div v-if="activeQrisRow" class="grid gap-2 rounded-lg border border-border bg-muted/30 p-3 text-sm">
+                    <p>
+                        <span class="font-medium">Tagihan:</span> {{ activeQrisRow.invoice_number }} —
+                        {{ activeQrisRow.type }}
+                    </p>
+                    <p><span class="font-medium">Penerima:</span> {{ activeQrisRow.athlete }}</p>
+                    <p><span class="font-medium">Total:</span> {{ activeQrisRow.amount }}</p>
+                    <p><span class="font-medium">Terbayar:</span> {{ activeQrisRow.paid }}</p>
+                    <p><span class="font-medium">Sisa tagihan:</span> {{ activeQrisRow.balance }}</p>
+                    <p><span class="font-medium">Jatuh tempo:</span> {{ activeQrisRow.due }}</p>
+                    <p class="leading-6 text-muted-foreground">{{ props.paymentInstructions }}</p>
+                </div>
+
+                <QrisPaymentPanel
+                    v-if="props.qris?.enabled"
+                    :enabled="props.qris.enabled"
+                    :image-url="props.qris.imageUrl"
+                    :label="props.qris.label"
+                    :instructions="props.qris.instructions"
+                />
+
+                <div
+                    v-else
+                    class="rounded-xl border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground"
+                >
+                    Kanal QRIS sedang dinonaktifkan oleh admin. Gunakan metode pembayaran lain yang tercantum pada
+                    tagihan.
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <Button
+                        v-if="activeQrisRow && canUploadProof(activeQrisRow)"
+                        type="button"
+                        @click="openProofFromQrisModal"
+                    >
+                        Upload bukti pembayaran
+                    </Button>
+                    <Button type="button" variant="outline" @click="showQrisModal = false">Tutup</Button>
+                </div>
             </PageSection>
         </FormModal>
 

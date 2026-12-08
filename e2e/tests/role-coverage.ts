@@ -37,7 +37,6 @@ export const navigation: NavigationPage[] = [
     { href: '/payments', section: 'Keuangan & Pengguna', roles: allRoles },
     { href: '/admin/payroll', section: 'Keuangan & Pengguna', roles: ['admin'] },
     { href: '/admin/billing-settings', section: 'Keuangan & Pengguna', roles: ['admin'] },
-    { href: '/payments/qris', section: 'Keuangan & Pengguna', roles: allRoles },
     { href: '/admin', section: 'Keuangan & Pengguna', roles: ['admin'] },
     { href: '/users', section: 'Keuangan & Pengguna', roles: ['admin'] },
     { href: '/championships', section: 'Kompetisi & Informasi', roles: allRoles },

@@ -68,7 +68,7 @@ export const navigationSections: NavSection[] = [
             { title: 'Keuangan & Bayar', href: paymentsIndex.url(), icon: WalletCards, roles: allRoles },
             { title: 'Payroll Pelatih', href: '/admin/payroll', icon: ReceiptText, roles: ['admin'] },
             { title: 'Aturan Tagihan', href: '/admin/billing-settings', icon: ReceiptText, roles: ['admin'] },
-            { title: 'Pembayaran QRIS', href: '/payments/qris', icon: QrCode, roles: allRoles },
+            { title: 'Pengaturan QRIS', href: '/payments/qris', icon: QrCode, roles: ['admin'] },
             { title: 'Akun Pengguna', href: adminIndex.url(), icon: UserCog, roles: ['admin'] },
             { title: 'Data Atlet', href: usersIndex.url(), icon: Contact, roles: ['admin'] },
         ],
