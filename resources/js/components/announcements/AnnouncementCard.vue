@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, Megaphone, Pencil, Trash2, UserRound, UsersRound } from '@lucide/vue';
+import { CalendarDays, Pencil, Trash2, UserRound, UsersRound } from '@lucide/vue';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
@@ -52,29 +52,20 @@ const statusClass = computed(
 </script>
 
 <template>
-    <article
-        class="group relative overflow-hidden rounded-2xl border bg-card shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
-        :class="props.compact ? 'p-4' : 'p-5 sm:p-6'"
-    >
-        <div class="absolute inset-x-0 top-0 h-1 bg-primary/70" />
-
-        <div class="flex items-start gap-3">
-            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Megaphone class="size-5" />
-            </div>
-
-            <div class="min-w-0 flex-1">
+    <article class="rounded-xl border bg-card" :class="props.compact ? 'p-4' : 'p-5'">
+        <div class="min-w-0">
+            <div class="min-w-0">
                 <div class="flex flex-wrap items-start justify-between gap-2">
-                    <h2 :class="props.compact ? 'text-sm font-semibold' : 'text-lg font-bold'">
+                    <h2 :class="props.compact ? 'text-sm font-semibold' : 'text-base font-semibold'">
                         {{ title }}
                     </h2>
-                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="statusClass">
+                    <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" :class="statusClass">
                         {{ t(String(status.text)) }}
                     </span>
                 </div>
 
                 <p
-                    class="mt-3 text-sm leading-6 text-muted-foreground"
+                    class="mt-2 text-sm leading-6 text-muted-foreground"
                     :class="props.compact ? 'line-clamp-2' : 'whitespace-pre-line'"
                 >
                     {{ message }}
@@ -94,7 +85,7 @@ const statusClass = computed(
             </div>
         </div>
 
-        <div v-if="props.editable && !props.compact" class="mt-5 flex flex-wrap justify-end gap-2 border-t pt-4">
+        <div v-if="props.editable && !props.compact" class="mt-4 flex flex-wrap justify-end gap-2 border-t pt-3">
             <Button type="button" size="sm" variant="outline" @click="emit('edit', props.announcement)">
                 <Pencil class="mr-2 size-4" />{{ t('Ubah') }}
             </Button>

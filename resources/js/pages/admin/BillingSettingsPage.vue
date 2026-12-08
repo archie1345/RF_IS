@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { CalendarClock, CircleDollarSign, PencilLine, Plus, ReceiptText, Send, Trash2 } from '@lucide/vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { CircleDollarSign, PencilLine, Plus, ReceiptText, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
@@ -294,9 +294,6 @@ function issueOneTimeCharge(): void {
                 description="Atur SPP default, tarif khusus per cabang atau kelas, serta template tagihan satu kali."
             >
                 <template #actions>
-                    <Button as-child variant="outline">
-                        <Link href="/payments">Buka ledger pembayaran</Link>
-                    </Button>
                     <Button class="gap-2" @click="openCreateRule">
                         <Plus class="size-4" />
                         Buat aturan
@@ -309,16 +306,13 @@ function issueOneTimeCharge(): void {
             </div>
 
             <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.75fr)]">
-                <section class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-                    <div class="mb-5 flex items-start gap-3">
-                        <span class="rounded-xl bg-primary/10 p-2 text-primary"><CalendarClock class="size-5" /></span>
-                        <div>
-                            <h2 class="font-semibold">Jadwal SPP otomatis</h2>
-                            <p class="text-sm text-muted-foreground">
-                                Ini adalah satu-satunya pengaturan SPP umum. Tarif khusus cabang atau kelas dibuat di
-                                daftar aturan.
-                            </p>
-                        </div>
+                <section class="rounded-xl border bg-card p-4 sm:p-5">
+                    <div class="mb-4">
+                        <h2 class="font-semibold">Jadwal SPP otomatis</h2>
+                        <p class="mt-0.5 text-sm text-muted-foreground">
+                            Ini adalah satu-satunya pengaturan SPP umum. Tarif khusus cabang atau kelas dibuat di daftar
+                            aturan.
+                        </p>
                     </div>
 
                     <form class="grid gap-4" @submit.prevent="saveSchedule">
@@ -375,15 +369,12 @@ function issueOneTimeCharge(): void {
                     </form>
                 </section>
 
-                <section class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-                    <div class="mb-5 flex items-start gap-3">
-                        <span class="rounded-xl bg-primary/10 p-2 text-primary"><Send class="size-5" /></span>
-                        <div>
-                            <h2 class="font-semibold">Terbitkan SPP sekarang</h2>
-                            <p class="text-sm text-muted-foreground">
-                                Aman dijalankan ulang. Tagihan bulan dan atlet yang sama tidak akan dibuat dua kali.
-                            </p>
-                        </div>
+                <section class="rounded-xl border bg-card p-4 sm:p-5">
+                    <div class="mb-4">
+                        <h2 class="font-semibold">Terbitkan SPP sekarang</h2>
+                        <p class="mt-0.5 text-sm text-muted-foreground">
+                            Aman dijalankan ulang. Tagihan bulan dan atlet yang sama tidak akan dibuat dua kali.
+                        </p>
                     </div>
                     <form class="grid gap-4" @submit.prevent="generateMonthly">
                         <FormInputField
@@ -401,10 +392,10 @@ function issueOneTimeCharge(): void {
                 </section>
             </div>
 
-            <section class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+            <section class="rounded-xl border bg-card p-4 sm:p-5">
                 <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-semibold">Daftar aturan harga</h2>
+                        <h2 class="text-base font-semibold">Daftar aturan harga</h2>
                         <p class="text-sm text-muted-foreground">
                             Prioritas SPP: cabang + kelas, kelas, cabang, lalu Tarif default dari Jadwal SPP otomatis.
                         </p>
@@ -418,18 +409,18 @@ function issueOneTimeCharge(): void {
                     <article
                         v-for="rule in props.rules"
                         :key="rule.id"
-                        class="flex min-w-0 flex-col rounded-2xl border bg-background p-4 transition hover:border-primary/40 hover:shadow-sm"
+                        class="flex min-w-0 flex-col rounded-xl border bg-background p-4"
                     >
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span
-                                        class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                                        class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground"
                                     >
                                         {{ kindLabel(rule.charge_kind) }}
                                     </span>
                                     <span
-                                        class="rounded-full px-2.5 py-1 text-xs font-semibold"
+                                        class="rounded-full px-2.5 py-0.5 text-xs font-medium"
                                         :class="
                                             rule.is_active
                                                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
@@ -487,7 +478,7 @@ function issueOneTimeCharge(): void {
                     </article>
                 </div>
 
-                <div v-else class="rounded-2xl border border-dashed p-8 text-center">
+                <div v-else class="rounded-xl border border-dashed p-8 text-center">
                     <ReceiptText class="mx-auto size-8 text-muted-foreground" />
                     <h3 class="mt-3 font-semibold">Belum ada aturan khusus</h3>
                     <p class="mt-1 text-sm text-muted-foreground">

@@ -26,6 +26,7 @@ return [
         'name' => 'nama',
         'email' => 'email',
         'password' => 'kata sandi',
+        'current_password' => 'kata sandi saat ini',
         'password_confirmation' => 'konfirmasi kata sandi',
         'title' => 'judul',
         'message' => 'pesan',

@@ -1,46 +1,48 @@
 <?php
 
-use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\AdminAccountLifecycleController;
-use App\Http\Controllers\Admin\AdminPageController;
+use App\Http\Controllers\Admin\AdminAccountProfileController;
+use App\Http\Controllers\Admin\AdminAccountsPageController;
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\BillingSettingsController;
 use App\Http\Controllers\Admin\BranchController;
+use App\Http\Controllers\Admin\ClassGroupController;
 use App\Http\Controllers\Admin\Features\AdminAttendanceReportController;
-use App\Http\Controllers\Admin\Features\AdminEventFeatureController;
-use App\Http\Controllers\Admin\Features\AdminPeopleFeatureController;
-use App\Http\Controllers\Admin\Features\AdminScheduleFeatureController;
-use App\Http\Controllers\Admin\GroupController;
+use App\Http\Controllers\Admin\Features\AdminDailyScheduleController;
+use App\Http\Controllers\Admin\Features\AdminEventHistoryController;
+use App\Http\Controllers\Admin\Features\AdminMemberDirectoryController;
 use App\Http\Controllers\Admin\InvoiceTemplateController;
 use App\Http\Controllers\Admin\TrainingGroupController;
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\TrainingHolidayController;
 use App\Http\Controllers\AnnouncementController;
-use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\AttendanceScanController;
-use App\Http\Controllers\ChampionshipController;
-use App\Http\Controllers\ChampionshipExportController;
-use App\Http\Controllers\ChampionshipPageController;
-use App\Http\Controllers\ChampionshipPaymentController;
+use App\Http\Controllers\Attendance\AttendanceController;
+use App\Http\Controllers\Attendance\QrAttendanceScanController;
+use App\Http\Controllers\Attendance\SessionAttendanceQrController;
+use App\Http\Controllers\Championships\ChampionshipController;
+use App\Http\Controllers\Championships\ChampionshipIndexPageController;
+use App\Http\Controllers\Championships\ChampionshipPaymentSettlementController;
+use App\Http\Controllers\Championships\ChampionshipPhotoArchiveExportController;
+use App\Http\Controllers\Championships\ChampionshipRosterExportController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EventAthletePhotoExportController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PaymentExportController;
-use App\Http\Controllers\PaymentPageController;
-use App\Http\Controllers\PaymentProofFileController;
-use App\Http\Controllers\ProfileAccessController;
+use App\Http\Controllers\Payments\PaymentController;
+use App\Http\Controllers\Payments\PaymentCsvExportController;
+use App\Http\Controllers\Payments\PaymentIndexPageController;
+use App\Http\Controllers\Payments\PaymentProofFileController;
+use App\Http\Controllers\Payments\PaymentQrisChargeController;
+use App\Http\Controllers\Payments\QrisPaymentPageController;
 use App\Http\Controllers\Profiles\CoachProfileController;
-use App\Http\Controllers\Profiles\UserAchievementController as ProfileUserAchievementController;
-use App\Http\Controllers\Profiles\UserCertificationController;
-use App\Http\Controllers\QrisPaymentPageController;
-use App\Http\Controllers\SessionAttendanceQrController;
-use App\Http\Controllers\SessionController;
+use App\Http\Controllers\Profiles\ProfileAchievementController;
+use App\Http\Controllers\Profiles\ProfileCertificationController;
+use App\Http\Controllers\Profiles\SelfAchievementController;
+use App\Http\Controllers\Profiles\UserDirectoryController;
+use App\Http\Controllers\Profiles\UserFileDownloadController;
+use App\Http\Controllers\Profiles\UserProfileController;
 use App\Http\Controllers\Training\TrainingClassController;
 use App\Http\Controllers\Training\TrainingLocationController;
+use App\Http\Controllers\Training\TrainingSessionController;
 use App\Http\Controllers\Training\WeeklyScheduleController;
 use App\Http\Controllers\Training\WeeklySchedulePageController;
-use App\Http\Controllers\UserAchievementController;
-use App\Http\Controllers\UserDirectoryController;
-use App\Http\Controllers\UserFileController;
 use App\Services\PublicContactSettings;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -72,25 +74,26 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::middleware('role:admin,coach')->group(function (): void {
-        Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
-        Route::post('sessions', [SessionController::class, 'store'])->name('sessions.store');
-        Route::put('sessions/{session}', [SessionController::class, 'update'])->name('sessions.update');
-        Route::delete('sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
-        Route::get('sessions/{session}/attendance', [SessionController::class, 'attendanceSheet'])->name('sessions.attendance');
+        Route::get('sessions', [TrainingSessionController::class, 'index'])->name('sessions.index');
+        Route::post('sessions', [TrainingSessionController::class, 'store'])->name('sessions.store');
+        Route::put('sessions/{session}', [TrainingSessionController::class, 'update'])->name('sessions.update');
+        Route::delete('sessions/{session}', [TrainingSessionController::class, 'destroy'])->name('sessions.destroy');
+        Route::post('sessions/{session}/reset-override', [TrainingSessionController::class, 'resetOverride'])->name('sessions.reset-override');
+        Route::get('sessions/{session}/attendance', [TrainingSessionController::class, 'attendanceSheet'])->name('sessions.attendance');
         Route::post('sessions/{session}/attendance-qr', [SessionAttendanceQrController::class, 'store'])->name('sessions.attendance-qr.store');
         Route::delete('sessions/{session}/attendance-qr', [SessionAttendanceQrController::class, 'destroy'])->name('sessions.attendance-qr.destroy');
-        Route::post('sessions/{session}/coach-attendance', [SessionController::class, 'addCoachAttendance'])->name('sessions.coach-attendance.store');
-        Route::put('sessions/coach-attendance/{coachAttendance}', [SessionController::class, 'updateCoachAttendance'])->name('sessions.coach-attendance.update');
-        Route::delete('sessions/coach-attendance/{coachAttendance}', [SessionController::class, 'destroyCoachAttendance'])->name('sessions.coach-attendance.destroy');
+        Route::post('sessions/{session}/coach-attendance', [TrainingSessionController::class, 'addCoachAttendance'])->name('sessions.coach-attendance.store');
+        Route::put('sessions/coach-attendance/{coachAttendance}', [TrainingSessionController::class, 'updateCoachAttendance'])->name('sessions.coach-attendance.update');
+        Route::delete('sessions/coach-attendance/{coachAttendance}', [TrainingSessionController::class, 'destroyCoachAttendance'])->name('sessions.coach-attendance.destroy');
     });
-    Route::post('sessions/{session}/join', [SessionController::class, 'join'])
+    Route::post('sessions/{session}/join', [TrainingSessionController::class, 'join'])
         ->middleware('role:coach')
         ->name('sessions.join');
 
-    Route::get('achievements', [UserAchievementController::class, 'index'])->name('achievements.index');
-    Route::post('achievements', [UserAchievementController::class, 'storeAchievement'])->name('achievements.store');
-    Route::put('achievements/{achievement}', [UserAchievementController::class, 'updateAchievement'])->name('achievements.update');
-    Route::delete('achievements/{achievement}', [UserAchievementController::class, 'destroyAchievement'])->name('achievements.destroy');
+    Route::get('achievements', [SelfAchievementController::class, 'index'])->name('achievements.index');
+    Route::post('achievements', [SelfAchievementController::class, 'storeAchievement'])->name('achievements.store');
+    Route::put('achievements/{achievement}', [SelfAchievementController::class, 'updateAchievement'])->name('achievements.update');
+    Route::delete('achievements/{achievement}', [SelfAchievementController::class, 'destroyAchievement'])->name('achievements.destroy');
 
     Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
     Route::middleware('role:admin')->group(function (): void {
@@ -100,24 +103,24 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::middleware(['role:athlete', 'throttle:qr-scan'])->group(function (): void {
-        Route::get('attendance/scan/{token}', [AttendanceScanController::class, 'show'])->name('attendance.scan.show');
-        Route::post('attendance/scan/{token}', [AttendanceScanController::class, 'store'])->name('attendance.scan.store');
+        Route::get('attendance/scan/{token}', [QrAttendanceScanController::class, 'show'])->name('attendance.scan.show');
+        Route::post('attendance/scan/{token}', [QrAttendanceScanController::class, 'store'])->name('attendance.scan.store');
     });
 
-    Route::get('user-files/{userFile}/download', UserFileController::class)->name('user-files.download');
+    Route::get('user-files/{userFile}/download', UserFileDownloadController::class)->name('user-files.download');
 
     Route::prefix('users')->group(function (): void {
-        Route::get('{user}', [ProfileAccessController::class, 'show'])->name('users.show');
-        Route::patch('{user}/account', [ProfileAccessController::class, 'updateAccount'])->name('users.account.update');
-        Route::post('{user}/profile', [ProfileAccessController::class, 'updateAccountProfile'])->name('users.profile.update');
-        Route::put('{user}/athlete-profile', [ProfileAccessController::class, 'updateAthleteProfile'])->name('users.athlete-profile.update');
+        Route::get('{user}', [UserProfileController::class, 'show'])->name('users.show');
+        Route::patch('{user}/account', [UserProfileController::class, 'updateAccount'])->name('users.account.update');
+        Route::post('{user}/profile', [UserProfileController::class, 'updateAccountProfile'])->name('users.profile.update');
+        Route::put('{user}/athlete-profile', [UserProfileController::class, 'updateAthleteProfile'])->name('users.athlete-profile.update');
         Route::put('{user}/coach-profile', [CoachProfileController::class, 'update'])->name('users.coach-profile.update');
-        Route::post('{user}/certifications', [UserCertificationController::class, 'store'])->name('users.certifications.store');
-        Route::put('{user}/certifications/{certification}', [UserCertificationController::class, 'update'])->name('users.certifications.update');
-        Route::delete('{user}/certifications/{certification}', [UserCertificationController::class, 'destroy'])->name('users.certifications.destroy');
-        Route::post('{user}/achievements', [ProfileUserAchievementController::class, 'store'])->name('users.achievements.store');
-        Route::put('{user}/achievements/{achievement}', [ProfileUserAchievementController::class, 'update'])->name('users.achievements.update');
-        Route::delete('{user}/achievements/{achievement}', [ProfileUserAchievementController::class, 'destroy'])->name('users.achievements.destroy');
+        Route::post('{user}/certifications', [ProfileCertificationController::class, 'store'])->name('users.certifications.store');
+        Route::put('{user}/certifications/{certification}', [ProfileCertificationController::class, 'update'])->name('users.certifications.update');
+        Route::delete('{user}/certifications/{certification}', [ProfileCertificationController::class, 'destroy'])->name('users.certifications.destroy');
+        Route::post('{user}/achievements', [ProfileAchievementController::class, 'store'])->name('users.achievements.store');
+        Route::put('{user}/achievements/{achievement}', [ProfileAchievementController::class, 'update'])->name('users.achievements.update');
+        Route::delete('{user}/achievements/{achievement}', [ProfileAchievementController::class, 'destroy'])->name('users.achievements.destroy');
     });
 
     Route::middleware('role:admin')->group(function (): void {
@@ -132,15 +135,15 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::prefix('championships')->name('championships.')->group(function (): void {
-        Route::get('/', ChampionshipPageController::class)->name('index');
+        Route::get('/', ChampionshipIndexPageController::class)->name('index');
         Route::get('{event}', [ChampionshipController::class, 'show'])->name('show');
 
         Route::middleware('role:admin')->group(function (): void {
             Route::post('events', [ChampionshipController::class, 'storeEvent'])->name('events.store');
             Route::put('events/{event}', [ChampionshipController::class, 'updateEvent'])->name('events.update');
             Route::delete('events/{event}', [ChampionshipController::class, 'destroyEvent'])->name('events.destroy');
-            Route::post('payments/{payment}/settle', ChampionshipPaymentController::class)->name('payments.settle');
-            Route::get('{event}/photos', EventAthletePhotoExportController::class)->name('photos');
+            Route::post('payments/{payment}/settle', ChampionshipPaymentSettlementController::class)->name('payments.settle');
+            Route::get('{event}/photos', ChampionshipPhotoArchiveExportController::class)->name('photos');
         });
 
         Route::middleware('role:admin,athlete')->group(function (): void {
@@ -152,7 +155,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
             ->name('registrations.update');
 
         Route::middleware('role:admin,coach')->group(function (): void {
-            Route::get('{event}/export', ChampionshipExportController::class)->name('export');
+            Route::get('{event}/export', ChampionshipRosterExportController::class)->name('export');
             Route::delete('registrations/{registration}', [ChampionshipController::class, 'destroyRegistration'])->name('registrations.destroy');
             Route::post('{event}/coaches', [ChampionshipController::class, 'storeCoachRegistration'])->name('coaches.store');
             Route::delete('coaches/{coachRegistration}', [ChampionshipController::class, 'destroyCoachRegistration'])->name('coaches.destroy');
@@ -162,11 +165,11 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin,coach')->group(function (): void {
         Route::get('classes', [TrainingClassController::class, 'index'])->name('classes');
-        Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
+        Route::post('groups', [ClassGroupController::class, 'store'])->name('groups.store');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
-        Route::get('/', AdminPageController::class)->name('index');
+        Route::get('/', AdminAccountsPageController::class)->name('index');
         Route::get('dashboard', DashboardController::class)->name('dashboard');
         Route::get('attendance', [AdminAttendanceReportController::class, 'athletes'])->name('attendance');
         Route::get('attendance/export', [AdminAttendanceReportController::class, 'exportAthletes'])->name('attendance.export');
@@ -186,10 +189,10 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::delete('billing-rules/{billingRule}', [BillingSettingsController::class, 'destroyRule'])->name('billing-rules.destroy');
         Route::post('billing-rules/{billingRule}/generate', [BillingSettingsController::class, 'generateOneTime'])->name('billing-rules.generate');
 
-        Route::get('members', [AdminPeopleFeatureController::class, 'members'])->name('members');
-        Route::get('instructors', [AdminPeopleFeatureController::class, 'instructors'])->name('instructors');
+        Route::get('members', [AdminMemberDirectoryController::class, 'members'])->name('members');
+        Route::get('instructors', [AdminMemberDirectoryController::class, 'instructors'])->name('instructors');
         Route::redirect('events', '/championships')->name('events');
-        Route::get('events/history', [AdminEventFeatureController::class, 'history'])->name('events.history');
+        Route::get('events/history', [AdminEventHistoryController::class, 'history'])->name('events.history');
         Route::redirect('events/schedule', '/championships')->name('events.schedule');
         Route::get('locations', [TrainingLocationController::class, 'index'])->name('locations');
         Route::get('groups', [TrainingGroupController::class, 'index'])->name('groups');
@@ -199,15 +202,17 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::redirect('schedules', '/training-schedule')->name('schedules');
         Route::post('schedules', [WeeklyScheduleController::class, 'store'])->name('schedules.store');
         Route::post('schedules/generate-week', [WeeklyScheduleController::class, 'generate'])->name('schedules.generate-week');
-        Route::get('daily-schedules', [AdminScheduleFeatureController::class, 'daily'])->name('daily-schedules');
+        Route::post('training-holidays', [TrainingHolidayController::class, 'store'])->name('training-holidays.store');
+        Route::delete('training-holidays/{trainingHoliday}', [TrainingHolidayController::class, 'destroy'])->name('training-holidays.destroy');
+        Route::get('daily-schedules', [AdminDailyScheduleController::class, 'daily'])->name('daily-schedules');
         Route::redirect('periodic-stats', '/admin/dashboard')->name('periodic-stats');
-        Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::post('invoice-template', [InvoiceTemplateController::class, 'update'])->name('invoice-template.update');
 
         Route::post('accounts', [AdminAccountController::class, 'store'])->name('accounts.store');
         Route::put('accounts/{user}', [AdminAccountController::class, 'update'])->name('accounts.update');
-        Route::get('accounts/{user}', [AdminController::class, 'show'])->name('accounts.show');
-        Route::post('accounts/{user}/profile', [AdminController::class, 'updateAccountProfile'])->name('accounts.profile.update');
+        Route::get('accounts/{user}', [AdminAccountProfileController::class, 'show'])->name('accounts.show');
+        Route::post('accounts/{user}/profile', [AdminAccountProfileController::class, 'updateAccountProfile'])->name('accounts.profile.update');
         Route::post('accounts/{user}/invitation', [AdminAccountLifecycleController::class, 'resendInvitation'])->name('accounts.invitation.resend');
         Route::delete('accounts/{user}', [AdminAccountLifecycleController::class, 'destroy'])->name('accounts.destroy');
         Route::put('accounts/{id}/restore', [AdminAccountLifecycleController::class, 'restore'])->name('accounts.restore');
@@ -219,13 +224,14 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
             Route::delete('branches/{branch}', 'destroy')->name('branches.destroy');
         });
 
-        Route::put('groups/{group}', [GroupController::class, 'update'])->name('groups.update');
-        Route::delete('groups/{group}', [GroupController::class, 'destroy'])->name('groups.destroy');
+        Route::put('groups/{group}', [ClassGroupController::class, 'update'])->name('groups.update');
+        Route::delete('groups/{group}', [ClassGroupController::class, 'destroy'])->name('groups.destroy');
     });
 
     Route::prefix('payments')->name('payments.')->group(function (): void {
-        Route::get('/', PaymentPageController::class)->name('index');
+        Route::get('/', PaymentIndexPageController::class)->name('index');
         Route::get('qris', QrisPaymentPageController::class)->name('qris');
+        Route::get('{payment}/qris', PaymentQrisChargeController::class)->name('qris.show');
         Route::post('{payment}/proof', [PaymentController::class, 'submitProof'])
             ->middleware('role:athlete')
             ->name('proof.submit');
@@ -235,7 +241,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::get('{payment}/export', [PaymentController::class, 'exportInvoice'])->name('export');
 
         Route::middleware('role:admin')->group(function (): void {
-            Route::get('export', PaymentExportController::class)->name('export.csv');
+            Route::get('export', PaymentCsvExportController::class)->name('export.csv');
             Route::post('/', [PaymentController::class, 'store'])->name('store');
             Route::put('{payment}', [PaymentController::class, 'update'])->name('update');
             Route::delete('{payment}', [PaymentController::class, 'destroy'])->name('destroy');

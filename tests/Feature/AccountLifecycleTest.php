@@ -258,7 +258,23 @@ it('enforces supported admin status transitions', function () {
 
     $this->actingAs($admin)
         ->put(route('admin.accounts.update', $invitedUser), $payload($invitedUser, User::ACCOUNT_STATUS_ACTIVE))
-        ->assertSessionHasErrors('status');
+        ->assertSessionHasErrors('password');
+
+    $this->actingAs($admin)
+        ->put(route('admin.accounts.update', $invitedUser), [
+            ...$payload($invitedUser, User::ACCOUNT_STATUS_ACTIVE),
+            'password' => 'ManualActivate123!',
+            'password_confirmation' => 'ManualActivate123!',
+        ])
+        ->assertRedirect(route('admin.index'));
+    expect($invitedUser->refresh()->isActiveAccount())->toBeTrue()
+        ->and($invitedUser->email_verified_at)->not->toBeNull();
+
+    $suspendedInvitedUser = lifecycleUser(['account_status' => User::ACCOUNT_STATUS_INVITED, 'email_verified_at' => null]);
+    $this->actingAs($admin)
+        ->put(route('admin.accounts.update', $suspendedInvitedUser), $payload($suspendedInvitedUser, User::ACCOUNT_STATUS_SUSPENDED))
+        ->assertRedirect(route('admin.index'));
+    expect($suspendedInvitedUser->refresh()->isSuspended())->toBeTrue();
 
     $this->actingAs($admin)
         ->put(route('admin.accounts.update', $suspendedUser, absolute: false), $payload($suspendedUser, User::ACCOUNT_STATUS_INVITED))

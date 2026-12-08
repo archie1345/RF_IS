@@ -20,6 +20,10 @@ class SessionEligibilityService
         $session->loadMissing('group.trainingGroup', 'group.privateAthletes');
         $athlete->loadMissing('group.trainingGroup', 'trainingGroup');
 
+        if ($athlete->branch_id === null) {
+            return 'Assign a training branch to this athlete profile before checking in.';
+        }
+
         if ((string) $athlete->branch_id !== (string) $session->branch_id) {
             return 'This athlete is not eligible for this session branch.';
         }

@@ -24,15 +24,42 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminAttendanceReportController extends BaseAdminFeatureController
 {
+    public static function shouldCountAthleteRecord(
+        string $recordIsoDate,
+        string $status,
+        mixed $checkedInAt,
+        string $todayIsoDate,
+    ): bool {
+        if ($recordIsoDate > $todayIsoDate && $status === 'ABSENT' && $checkedInAt === null) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function athletes(Request $request): Response
     {
         $this->authorizeAdmin($request);
         [$from, $to, $month] = $this->resolvePeriod($request);
+        $todayIso = now()->toDateString();
 
         $attendances = Attendance::query()
-            ->with(['athlete.user', 'athlete.branch', 'athlete.group'])
+            ->with([
+                'athlete.user',
+                'athlete.branch',
+                'athlete.group',
+                'trainingSession:training_session_id,uuid,title,session_date,start_time,end_time',
+            ])
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
-            ->get();
+            ->orderByDesc('date')
+            ->get()
+            ->filter(function (Attendance $record) use ($todayIso): bool {
+                $isoDate = $record->date instanceof CarbonInterface
+                    ? $record->date->toDateString()
+                    : Carbon::parse((string) $record->date)->toDateString();
+
+                return self::shouldCountAthleteRecord($isoDate, (string) $record->status, $record->checked_in_at, $todayIso);
+            });
         $attendanceByAthlete = $attendances->groupBy('athlete_id');
 
         $athletes = Athlete::query()
@@ -40,39 +67,95 @@ class AdminAttendanceReportController extends BaseAdminFeatureController
             ->orderBy('athlete_id')
             ->get();
 
+        $details = [];
+        $rows = $athletes->values()->map(function (Athlete $athlete) use ($attendanceByAthlete, &$details): array {
+            $records = $attendanceByAthlete->get($athlete->athlete_id, collect())->values();
+            $total = $records->count();
+            $present = $records->where('status', 'PRESENT')->count();
+            $late = $records->where('status', 'LATE')->count();
+            $excused = $records->where('status', 'EXCUSED')->count();
+            $sick = $records->where('status', 'SICK')->count();
+            $absent = $records->where('status', 'ABSENT')->count();
+            $rate = $total > 0 ? (int) round((($present + $late) / $total) * 100) : 0;
+
+            $rowId = 'ATH-'.$athlete->athlete_id;
+            $branchName = $athlete->branch?->branch_name ?? '-';
+            $groupName = $athlete->group?->group_name ?? '-';
+            $absentRecords = $records->where('status', 'ABSENT')->values();
+
+            $details[$rowId] = [
+                'branch' => $branchName,
+                'group' => $groupName,
+                'total' => $total,
+                'present' => $present,
+                'late' => $late,
+                'excused' => $excused,
+                'sick' => $sick,
+                'absent' => $absent,
+                'rate' => $rate,
+                'absent_sessions' => $absentRecords->take(3)->map(fn (Attendance $record): array => [
+                    'date' => Carbon::parse((string) $record->date)->format('d M'),
+                    'title' => $record->trainingSession?->title ?? 'Sesi latihan',
+                ])->values()->all(),
+                'absent_more_count' => max($absentRecords->count() - 3, 0),
+                'records' => $records->take(30)->map(fn (Attendance $record): array => [
+                    'id' => (string) $record->athlete_attendance_id,
+                    'date' => Carbon::parse((string) $record->date)->format('d M Y'),
+                    'session' => $record->trainingSession?->title ?? 'Sesi latihan',
+                    'time' => $record->checked_in_at ? Carbon::parse((string) $record->checked_in_at)->format('H:i') : '-',
+                    'status' => $this->athleteStatusLabel((string) $record->status),
+                    'status_code' => (string) $record->status,
+                    'notes' => filled($record->notes) ? (string) $record->notes : null,
+                    'location_warning' => (bool) ($record->location_warning ?? false),
+                ])->values()->all(),
+            ];
+
+            return [
+                'row_id' => $rowId,
+                'Atlet' => $athlete->user?->name ?? 'Unknown athlete',
+                'Cabang' => $branchName,
+                'Kelas' => $groupName,
+                'Total' => (string) $total,
+                'Hadir' => (string) $present,
+                'Terlambat' => (string) $late,
+                'Izin' => (string) $excused,
+                'Sakit' => (string) $sick,
+                'Alpha' => (string) $absent,
+                'Persentase' => $rate.'%',
+                'Status' => $this->attendanceRateStatus($rate, $total),
+            ];
+        })->sort(function (array $left, array $right): int {
+            $leftTotal = (int) $left['Total'];
+            $rightTotal = (int) $right['Total'];
+            if (($leftTotal > 0) !== ($rightTotal > 0)) {
+                return $leftTotal > 0 ? -1 : 1;
+            }
+
+            $absentCmp = (int) $right['Alpha'] <=> (int) $left['Alpha'];
+            if ($absentCmp !== 0) {
+                return $absentCmp;
+            }
+
+            $rateCmp = (int) rtrim($left['Persentase'], '%') <=> (int) rtrim($right['Persentase'], '%');
+            if ($rateCmp !== 0) {
+                return $rateCmp;
+            }
+
+            return strcasecmp((string) $left['Atlet'], (string) $right['Atlet']);
+        })->values()->all();
+
         return $this->renderAttendanceReport(
             'Rekap Presensi Atlet',
-            'Rekap presensi atlet berbasis bulan.',
-            ['Atlet', 'Kelas', 'Total', 'Hadir', 'Izin', 'Sakit', 'Alpha', 'Terlambat', 'Persentase', 'Status'],
+            'Ringkasan kehadiran atlet periode aktif — ketidakhadiran dan atlet yang perlu perhatian ditampilkan paling atas.',
+            ['Atlet', 'Rincian Kehadiran', 'Persentase', 'Status'],
             'Belum ada data presensi atlet.',
             'attendance',
-            $athletes->values()->map(function (Athlete $athlete, int $index) use ($attendanceByAthlete): array {
-                $records = $attendanceByAthlete->get($athlete->athlete_id, collect());
-                $total = $records->count();
-                $present = $records->where('status', 'PRESENT')->count();
-                $late = $records->where('status', 'LATE')->count();
-                $excused = $records->where('status', 'EXCUSED')->count();
-                $sick = $records->where('status', 'SICK')->count();
-                $absent = $records->where('status', 'ABSENT')->count();
-                $rate = $total > 0 ? round((($present + $late) / $total) * 100) : 0;
-
-                return [
-                    'Atlet' => ($athlete->user?->name ?? 'Unknown athlete'),
-                    'Kelas' => $athlete->group?->group_name ?? '-',
-                    'Total' => (string) $total,
-                    'Hadir' => (string) $present,
-                    'Izin' => (string) $excused,
-                    'Sakit' => (string) $sick,
-                    'Alpha' => (string) $absent,
-                    'Terlambat' => (string) $late,
-                    'Persentase' => $rate.'%',
-                    'Status' => $this->attendanceRateStatus($rate, $total),
-                ];
-            })->all(),
+            $rows,
             $from,
             $to,
             $month,
             route('admin.attendance.export'),
+            ['details' => $details],
         );
     }
 
@@ -82,8 +165,13 @@ class AdminAttendanceReportController extends BaseAdminFeatureController
         [$from, $to, $month] = $this->resolvePeriodUntilToday($request);
 
         $coachAttendance = CoachAttendance::query()
-            ->with(['coach.user'])
+            ->with([
+                'coach.user',
+                'trainingSession:training_session_id,uuid,title,session_date,start_time,end_time,branch_id',
+                'trainingSession.branch:branch_id,branch_name',
+            ])
             ->whereHas('trainingSession', fn ($query) => $query->whereBetween('session_date', [$from->toDateString(), $to->toDateString()]))
+            ->orderByDesc('coach_attendance_id')
             ->get();
         $coachAttendanceByCoach = $coachAttendance->groupBy('coach_id');
         $coaches = Coach::query()->with('user')->orderBy('coach_id')->get();
@@ -101,33 +189,87 @@ class AdminAttendanceReportController extends BaseAdminFeatureController
             ])
             ->values();
 
+        $details = [];
+        $rows = $coaches->values()->map(function (Coach $coach) use ($coachAttendanceByCoach, &$details): array {
+            $records = $coachAttendanceByCoach->get($coach->coach_id, collect())
+                ->sortByDesc(fn (CoachAttendance $record): string => (string) ($record->trainingSession?->session_date ?? ''))
+                ->values();
+            $total = $records->count();
+            $teach = $records->where('status', 'TEACH')->count();
+            $notTeach = $records->where('status', 'NOT_TEACH')->count();
+            $rate = $total > 0 ? (int) round(($teach / $total) * 100) : 0;
+
+            $rowId = 'COA-'.$coach->coach_id;
+            $missedRecords = $records->where('status', 'NOT_TEACH')->values();
+
+            $details[$rowId] = [
+                'specialization' => filled($coach->specialization) ? (string) $coach->specialization : '-',
+                'total' => $total,
+                'teach' => $teach,
+                'not_teach' => $notTeach,
+                'rate' => $rate,
+                'missed_sessions' => $missedRecords->take(3)->map(fn (CoachAttendance $record): array => [
+                    'date' => $record->trainingSession?->session_date
+                        ? Carbon::parse((string) $record->trainingSession->session_date)->format('d M')
+                        : '-',
+                    'title' => $record->trainingSession?->title ?? 'Sesi latihan',
+                ])->values()->all(),
+                'missed_more_count' => max($missedRecords->count() - 3, 0),
+                'records' => $records->take(30)->map(fn (CoachAttendance $record): array => [
+                    'id' => (string) $record->coach_attendance_id,
+                    'date' => $record->trainingSession?->session_date
+                        ? Carbon::parse((string) $record->trainingSession->session_date)->format('d M Y')
+                        : '-',
+                    'session' => $record->trainingSession?->title ?? 'Sesi latihan',
+                    'time' => $record->checked_at ? Carbon::parse((string) $record->checked_at)->format('H:i') : '-',
+                    'status' => $this->coachStatusLabel((string) $record->status),
+                    'status_code' => (string) $record->status,
+                    'notes' => null,
+                ])->values()->all(),
+            ];
+
+            return [
+                'row_id' => $rowId,
+                'Coach' => $coach->user?->name ?? 'Unknown coach',
+                'Total Catatan' => (string) $total,
+                'Mengajar' => (string) $teach,
+                'Tidak Mengajar' => (string) $notTeach,
+                'Persentase' => $rate.'%',
+                'Status' => $this->attendanceRateStatus($rate, $total),
+            ];
+        })->sort(function (array $left, array $right): int {
+            $leftTotal = (int) $left['Total Catatan'];
+            $rightTotal = (int) $right['Total Catatan'];
+            if (($leftTotal > 0) !== ($rightTotal > 0)) {
+                return $leftTotal > 0 ? -1 : 1;
+            }
+
+            $missedCmp = (int) $right['Tidak Mengajar'] <=> (int) $left['Tidak Mengajar'];
+            if ($missedCmp !== 0) {
+                return $missedCmp;
+            }
+
+            $rateCmp = (int) rtrim($left['Persentase'], '%') <=> (int) rtrim($right['Persentase'], '%');
+            if ($rateCmp !== 0) {
+                return $rateCmp;
+            }
+
+            return strcasecmp((string) $left['Coach'], (string) $right['Coach']);
+        })->values()->all();
+
         return $this->renderAttendanceReport(
             'Rekap Presensi Coach',
-            'Rekap presensi coach hanya menghitung catatan sampai hari ini. Data masa depan tidak dimasukkan.',
-            ['Coach', 'Total Catatan', 'Mengajar', 'Tidak Mengajar', 'Persentase', 'Status'],
+            'Rekap presensi mengajar coach sampai hari ini. Data masa depan tidak dimasukkan.',
+            ['Coach', 'Rincian Mengajar', 'Persentase', 'Status'],
             'Belum ada data presensi coach sampai periode ini.',
             'instructor-attendance',
-            $coaches->values()->map(function (Coach $coach, int $index) use ($coachAttendanceByCoach): array {
-                $records = $coachAttendanceByCoach->get($coach->coach_id, collect());
-                $total = $records->count();
-                $teach = $records->where('status', 'TEACH')->count();
-                $notTeach = $records->where('status', 'NOT_TEACH')->count();
-                $rate = $total > 0 ? round(($teach / $total) * 100) : 0;
-
-                return [
-                    'Coach' => ($coach->user?->name ?? 'Unknown coach'),
-                    'Total Catatan' => (string) $total,
-                    'Mengajar' => (string) $teach,
-                    'Tidak Mengajar' => (string) $notTeach,
-                    'Persentase' => $rate.'%',
-                    'Status' => $this->attendanceRateStatus($rate, $total),
-                ];
-            })->all(),
+            $rows,
             $from,
             $to,
             $month,
             route('admin.instructor-attendance.export'),
             [
+                'details' => $details,
                 'manualCoachAttendanceUrl' => route('admin.instructor-attendance.manual'),
                 'coachOptions' => $coaches
                     ->map(fn (Coach $coach): array => ['value' => $coach->coach_id, 'label' => $coach->user?->name ?? 'Unknown coach'])
@@ -229,7 +371,7 @@ class AdminAttendanceReportController extends BaseAdminFeatureController
 
     private function renderAttendanceReport(string $title, string $subtitle, array $columns, string $emptyText, string $mode, array $rows, CarbonInterface $from, CarbonInterface $to, string $month, string $exportUrl, array $extra = []): Response
     {
-        return Inertia::render('AdminAttendanceReportPage', array_merge([
+        return Inertia::render('admin/AdminAttendanceReportPage', array_merge([
             'mode' => $mode,
             'title' => $title,
             'subtitle' => $subtitle,

@@ -43,4 +43,17 @@ return [
         'secret' => env('CRON_SECRET'),
     ],
 
+    'qris' => [
+        'driver' => env('QRIS_PAYMENT_DRIVER', 'static'),
+    ],
+
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
+        'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOL),
+        'api_base_url' => env('MIDTRANS_API_BASE_URL'),
+        'qris_expiry_minutes' => (int) env('MIDTRANS_QRIS_EXPIRY_MINUTES', 30),
+    ],
+
 ];

@@ -114,10 +114,13 @@ trait BuildsTrainingPayloads
 
     private function groupPayload(Collection $groups, Collection $weeklySchedules)
     {
-        $scheduleByGroup = $weeklySchedules->whereNotNull('group_id')->keyBy('group_id');
+        $schedulesByGroup = $weeklySchedules->whereNotNull('group_id')->groupBy('group_id');
 
-        return $groups->map(function (Group $group) use ($scheduleByGroup): array {
-            $schedule = $scheduleByGroup->get($group->group_id);
+        return $groups->map(function (Group $group) use ($schedulesByGroup): array {
+            $groupSchedules = $schedulesByGroup->get($group->group_id, collect())
+                ->sortBy([['day_of_week', 'asc'], ['start_time', 'asc']])
+                ->values();
+            $schedule = $groupSchedules->first();
             $scheduleMode = $group->schedule_mode ?? 'weekly';
             $singleSessionDate = $group->single_session_date?->format('Y-m-d');
             $privateAthletes = $group->privateAthletes ?? collect();
@@ -125,6 +128,21 @@ trait BuildsTrainingPayloads
             $sessions = $this->classSessionPayload($group);
             $coachIds = $this->classCoachIdsForPayload($group, $group->coach_id);
             $coachNames = $this->classCoachNamesForPayload($group, $group->coach?->user?->name);
+            $weeklyScheduleItems = $groupSchedules->map(fn (WeeklyTrainingSchedule $item): array => [
+                'id' => $item->weekly_training_schedule_id,
+                'uuid' => $item->uuid,
+                'day_of_week' => $item->day_of_week,
+                'day_label' => $this->dayName((int) $item->day_of_week),
+                'start_time' => $item->start_time ? substr((string) $item->start_time, 0, 5) : '',
+                'end_time' => $item->end_time ? substr((string) $item->end_time, 0, 5) : '',
+                'is_active' => (bool) $item->is_active,
+            ])->values();
+
+            $dayLabel = $scheduleMode === 'one_day' && $singleSessionDate
+                ? $this->dayName((int) ($group->day_of_week ?? 1)).' · '.$singleSessionDate
+                : ($weeklyScheduleItems->count() > 1
+                    ? $weeklyScheduleItems->map(fn (array $slot): string => $slot['day_label'].' '.$slot['start_time'].'-'.$slot['end_time'])->join(', ')
+                    : $this->dayName((int) ($group->day_of_week ?? 1)));
 
             return [
                 'id' => $group->group_id,
@@ -144,11 +162,10 @@ trait BuildsTrainingPayloads
                 'dedicated_athlete_ids' => $privateAthletes->pluck('athlete_id')->map(fn ($id) => (string) $id)->values(),
                 'dedicated_athlete' => $privateAthletes->map(fn (Athlete $athlete) => $athlete->user?->name)->filter()->join(', '),
                 'day_of_week' => $group->day_of_week,
-                'day_label' => $scheduleMode === 'one_day' && $singleSessionDate
-                    ? $this->dayName((int) ($group->day_of_week ?? 1)).' · '.$singleSessionDate
-                    : $this->dayName((int) ($group->day_of_week ?? 1)),
+                'day_label' => $dayLabel,
                 'start_time' => $group->start_time ? substr((string) $group->start_time, 0, 5) : '',
                 'end_time' => $group->end_time ? substr((string) $group->end_time, 0, 5) : '',
+                'weekly_schedules' => $weeklyScheduleItems,
                 'min_belt' => $group->min_belt,
                 'min_belt_label' => BeltRank::label($group->min_belt),
                 'description' => $group->description,
@@ -169,7 +186,9 @@ trait BuildsTrainingPayloads
                     ? 'Arsip'
                     : ($scheduleMode === 'one_day'
                         ? 'Sekali jalan'
-                        : ($schedule ? ($schedule->is_active ? 'Aktif' : 'Nonaktif') : 'Belum terhubung')),
+                        : ($groupSchedules->isNotEmpty()
+                            ? ($groupSchedules->contains(fn (WeeklyTrainingSchedule $item): bool => (bool) $item->is_active) ? 'Aktif' : 'Nonaktif')
+                            : 'Belum terhubung')),
             ];
         })->values();
     }

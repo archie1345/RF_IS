@@ -15,6 +15,9 @@ class RecordQrAttendanceRequest extends FormRequest
 
     public function rules(): array
     {
-        return [];
+        return [
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+        ];
     }
 }

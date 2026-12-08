@@ -4,12 +4,12 @@ namespace App\Actions\Profiles;
 
 use App\Models\User;
 use App\Models\UserProfile;
-use App\Support\Profile\ProfileMedia;
+use App\Support\Profile\ProfileMediaStorage;
 use Illuminate\Http\Request;
 
 class UpdateAccountProfile
 {
-    public function __construct(private readonly ProfileMedia $profileMedia) {}
+    public function __construct(private readonly ProfileMediaStorage $profileMedia) {}
 
     public function handle(User $user, array $data, Request $request): void
     {

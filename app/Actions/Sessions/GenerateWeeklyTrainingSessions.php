@@ -3,9 +3,12 @@
 namespace App\Actions\Sessions;
 
 use App\Actions\Attendance\InitializeSessionAttendance;
+use App\Models\TrainingHoliday;
 use App\Models\TrainingSession;
 use App\Models\WeeklyTrainingSchedule;
 use App\Services\SessionVisibilityService;
+use App\Support\Domain\AttendanceStatus;
+use App\Support\Domain\SessionStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Enumerable;
@@ -48,14 +51,48 @@ class GenerateWeeklyTrainingSessions
             ->orderBy('start_time')
             ->get();
 
+        $holidays = Schema::hasTable('training_holidays')
+            ? TrainingHoliday::query()
+                ->where('is_active', true)
+                ->whereDate('holiday_date', '>=', $from->toDateString())
+                ->whereDate('holiday_date', '<=', $to->toDateString())
+                ->get()
+            : collect();
+
         foreach ($schedules as $schedule) {
             $removed += $this->removeFutureSessionsOutsideSchedule($schedule, $from, $to);
 
             foreach ($this->sessionDatesFor($schedule, $from, $to) as $date) {
                 $existing = $this->existingSession($schedule, $date);
 
+                if (TrainingHoliday::matchesDateAndBranch($holidays, $date->toDateString(), (int) $schedule->branch_id)) {
+                    if (
+                        $existing
+                        && ! $existing->trashed()
+                        && $this->isFutureSessionDate($date)
+                        && ! ($existing->is_manually_overridden ?? false)
+                        && ! $this->hasRealAttendance($existing)
+                    ) {
+                        $existing->delete();
+                        $removed++;
+                    }
+
+                    continue;
+                }
+
                 if ($existing) {
                     $skipped++;
+
+                    if ($existing->trashed()) {
+                        continue;
+                    }
+
+                    if (
+                        ($existing->is_manually_overridden ?? false)
+                        || in_array((string) $existing->status, [SessionStatus::CANCELED, SessionStatus::NEEDS_ASSISTANT], true)
+                    ) {
+                        continue;
+                    }
 
                     if ($this->isFutureSessionDate($date)) {
                         DB::transaction(function () use ($existing, $schedule, $date, $attachScheduleCoach, &$updated): void {
@@ -74,7 +111,11 @@ class GenerateWeeklyTrainingSessions
                     );
 
                     $this->syncSessionCoaches($session, $coachIds);
-                    $this->initializeAttendance->handle($session);
+
+                    if ($this->initializeAttendance->shouldPreInitialize($session)) {
+                        $this->initializeAttendance->handle($session);
+                    }
+
                     $created++;
                 });
             }
@@ -123,6 +164,10 @@ class GenerateWeeklyTrainingSessions
             ->where('weekly_training_schedule_id', $schedule->weekly_training_schedule_id)
             ->whereDate('session_date', '>', now()->toDateString())
             ->whereNotIn('session_date', $targetDates)
+            ->when(
+                Schema::hasColumn('training_sessions', 'is_manually_overridden'),
+                fn ($query) => $query->where('is_manually_overridden', false),
+            )
             ->chunkById(100, function (Collection $sessions) use (&$removed): void {
                 foreach ($sessions as $session) {
                     $session->delete();
@@ -182,14 +227,27 @@ class GenerateWeeklyTrainingSessions
 
     private function refreshSessionFromSchedule(TrainingSession $session, WeeklyTrainingSchedule $schedule, CarbonInterface $date, bool $attachScheduleCoach): void
     {
-        if ($session->trashed()) {
-            $session->restore();
-        }
-
         $coachIds = $this->coachIdsFor($schedule, $attachScheduleCoach);
         $session->forceFill($this->sessionPayload($schedule, $date, $coachIds))->save();
         $this->syncSessionCoaches($session, $coachIds);
-        $this->initializeAttendance->handle($session);
+
+        if ($this->initializeAttendance->shouldPreInitialize($session)) {
+            $this->initializeAttendance->handle($session);
+        }
+    }
+
+    private function hasRealAttendance(TrainingSession $session): bool
+    {
+        return $session->attendances()
+            ->where(function ($query): void {
+                $query->where('status', '!=', AttendanceStatus::ABSENT)
+                    ->orWhereNotNull('checked_in_at')
+                    ->orWhere(function ($notesQuery): void {
+                        $notesQuery->whereNotNull('notes')
+                            ->whereRaw("TRIM(notes) != ''");
+                    });
+            })
+            ->exists();
     }
 
     private function sessionPayload(WeeklyTrainingSchedule $schedule, CarbonInterface $date, array $coachIds): array
@@ -231,7 +289,7 @@ class GenerateWeeklyTrainingSessions
             return;
         }
 
-        $session->assignedCoaches()->sync($coachIds);
+        $session->assignedCoaches()->syncWithoutDetaching($coachIds);
     }
 
     private function isFutureSessionDate(CarbonInterface $date): bool

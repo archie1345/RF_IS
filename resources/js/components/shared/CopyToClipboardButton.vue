@@ -16,8 +16,8 @@ const props = withDefaults(
         successResetMs?: number;
     }>(),
     {
-        label: 'Salin / Copy',
-        copiedLabel: 'Tersalin / Copied',
+        label: 'Salin tautan',
+        copiedLabel: 'Tautan tersalin',
         successResetMs: 1800,
     },
 );

@@ -18,7 +18,7 @@ withDefaults(
         class="flex h-14 min-w-0 shrink-0 items-center gap-2 border-b border-sidebar-border/70 px-3 transition-[width,height] ease-linear sm:h-16 sm:px-4"
     >
         <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-            <SidebarTrigger class="-ml-1 shrink-0" />
+            <SidebarTrigger class="-ml-1 size-11 shrink-0 sm:size-9" />
             <Breadcrumbs
                 v-if="breadcrumbs && breadcrumbs.length > 0"
                 class="min-w-0 flex-1"

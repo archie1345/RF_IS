@@ -101,7 +101,7 @@ test('user directory rows include branch and group ids for client-side roster fi
         ->get(route('users.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AthletesPage')
+            ->component('profiles/AthletesPage')
             ->where('rows.0.user_id', $athleteUser->uuid)
             ->where('rows.0.branch_id', (string) $branch->branch_id)
             ->where('rows.0.group_id', (string) $group->group_id));
@@ -187,14 +187,14 @@ test('championship detail and event history expose uuid route keys for athlete p
         ->get(route('championships.show', $event))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('ChampionshipDetailPage')
+            ->component('championships/ChampionshipDetailPage')
             ->where('athleteRows.0.athlete_user_id', $athleteUser->uuid));
 
     $this->actingAs($admin)
         ->get(route('admin.events.history'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('EventHistoryPage')
+            ->component('championships/EventHistoryPage')
             ->where('events.0.id', $event->uuid)
             ->where('events.0.registrations.0.id', $registration->uuid));
 });
@@ -250,7 +250,7 @@ test('admin people compatibility summaries format member and instructor rows acc
         ->get(route('admin.members'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AdminFeaturePage')
+            ->component('admin/AdminFeaturePage')
             ->where('mode', 'members')
             ->where('rows.0.Anggota', "Summary Athlete\n".$athlete->athlete_id)
             ->where('rows.0.Sabuk', 'GEUP 6')
@@ -262,7 +262,7 @@ test('admin people compatibility summaries format member and instructor rows acc
         ->get(route('admin.instructors'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AdminFeaturePage')
+            ->component('admin/AdminFeaturePage')
             ->where('mode', 'instructors')
             ->where('rows.0.Pelatih', "Summary Coach\n".$coach->coach_id)
             ->where('rows.0.Spesialisasi', 'Kyorugi')

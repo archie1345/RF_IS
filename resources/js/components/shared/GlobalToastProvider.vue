@@ -33,8 +33,8 @@ const accentClass: Record<AppToastTone, string> = {
 
 <template>
     <Teleport to="body">
-        <div class="pointer-events-none fixed inset-x-0 bottom-4 z-[210] flex justify-center px-4 sm:justify-end">
-            <TransitionGroup name="toast" tag="div" class="pointer-events-none flex w-full max-w-md flex-col gap-3">
+        <div class="pointer-events-none fixed inset-x-0 top-4 z-[210] flex justify-center px-4 sm:justify-end">
+            <TransitionGroup name="toast" tag="div" class="pointer-events-none flex w-full max-w-sm flex-col gap-2.5">
                 <article
                     v-for="entry in toast.state"
                     :key="entry.id"
@@ -91,6 +91,6 @@ const accentClass: Record<AppToastTone, string> = {
 .toast-enter-from,
 .toast-leave-to {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(-12px) scale(0.98);
 }
 </style>

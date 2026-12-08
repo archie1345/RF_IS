@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { Check, Copy, Eye, MessageCircleMore, RotateCcw } from '@lucide/vue';
+import { Check, Copy, Eye, RotateCcw } from '@lucide/vue';
 import { computed } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import CopyToClipboardButton from '@/components/shared/CopyToClipboardButton.vue';
@@ -91,18 +91,12 @@ async function resetTemplate(): Promise<void> {
                 class="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.75fr)]"
                 @submit.prevent="saveTemplate"
             >
-                <section class="min-w-0 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
-                    <div class="mb-4 flex items-start gap-3">
-                        <span class="rounded-xl bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-300">
-                            <MessageCircleMore class="size-5" />
-                        </span>
-                        <div>
-                            <h2 class="font-semibold">Kontak dan isi pesan</h2>
-                            <p class="text-sm text-muted-foreground">
-                                Nomor kontak dipakai oleh tombol pendaftaran publik, halaman login, dan bubble landing
-                                page.
-                            </p>
-                        </div>
+                <section class="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
+                    <div class="mb-4">
+                        <h2 class="font-semibold">Kontak dan isi pesan</h2>
+                        <p class="mt-0.5 text-sm text-muted-foreground">
+                            Nomor kontak dipakai oleh tombol pendaftaran publik, halaman login, dan bubble landing page.
+                        </p>
                     </div>
 
                     <div class="grid gap-4">
@@ -172,7 +166,7 @@ async function resetTemplate(): Promise<void> {
                 </section>
 
                 <div class="grid content-start gap-5">
-                    <section class="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+                    <section class="rounded-xl border bg-card p-4 sm:p-5">
                         <h2 class="font-semibold">Placeholder</h2>
                         <div class="mt-3 grid gap-2">
                             <CopyToClipboardButton
@@ -210,7 +204,7 @@ async function resetTemplate(): Promise<void> {
                         </div>
                     </section>
 
-                    <section class="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+                    <section class="rounded-xl border bg-card p-4 sm:p-5">
                         <div class="flex items-center gap-2">
                             <Eye class="size-5 text-primary" />
                             <h2 class="font-semibold">Pratinjau</h2>

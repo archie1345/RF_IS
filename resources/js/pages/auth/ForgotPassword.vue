@@ -31,6 +31,7 @@ defineProps<{
                         id="email"
                         type="email"
                         name="email"
+                        required
                         autocomplete="off"
                         autofocus
                         placeholder="email@example.com"

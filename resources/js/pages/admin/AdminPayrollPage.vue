@@ -38,14 +38,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const columns: TableColumn[] = [
     { key: 'invoice_number', label: 'No. slip' },
-    { key: 'coach', label: 'Pelatih' },
-    { key: 'period', label: 'Periode' },
+    { key: 'coach', label: 'Pelatih', mobileVisible: true },
+    { key: 'period', label: 'Periode', mobileVisible: true },
     { key: 'basis', label: 'Dasar hitung' },
     { key: 'base', label: 'Honor dasar', align: 'right' },
     { key: 'bonus', label: 'Bonus', align: 'right' },
-    { key: 'total', label: 'Total dibayar', align: 'right' },
+    { key: 'total', label: 'Total dibayar', align: 'right', mobileVisible: true },
     { key: 'paid_at', label: 'Dibayar' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const basisOptions = [

@@ -7,10 +7,41 @@ use App\Models\Attendance;
 use App\Models\TrainingSession;
 use App\Support\Domain\AttendanceStatus;
 use App\Support\Domain\BeltRank;
+use App\Support\Domain\SessionStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class InitializeSessionAttendance
 {
+    public static function shouldPreInitializeFor(string $status, ?CarbonInterface $sessionDate, ?CarbonInterface $referenceToday = null): bool
+    {
+        if (in_array($status, [SessionStatus::DRAFT, SessionStatus::CANCELED], true) || $sessionDate === null) {
+            return false;
+        }
+
+        $today = ($referenceToday ?? today())->copy()->startOfDay();
+
+        return ! $sessionDate->copy()->startOfDay()->gt($today);
+    }
+
+    public function shouldPreInitialize(TrainingSession $session): bool
+    {
+        return self::shouldPreInitializeFor((string) $session->status, $session->session_date);
+    }
+
+    public function purgeUnrecordedAbsentRows(TrainingSession $session): int
+    {
+        return Attendance::query()
+            ->where('training_session_id', $session->training_session_id)
+            ->where('status', AttendanceStatus::ABSENT)
+            ->whereNull('checked_in_at')
+            ->where(function ($query): void {
+                $query->whereNull('notes')
+                    ->orWhereRaw("TRIM(notes) = ''");
+            })
+            ->delete();
+    }
+
     public function handle(TrainingSession $session): int
     {
         $session->loadMissing('group.trainingGroup', 'group.privateAthletes');

@@ -217,7 +217,7 @@ function removeValue(value: string | number): void {
             </span>
             <span
                 v-else-if="selectedOption"
-                class="inline-flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 font-medium text-primary"
+                class="inline-flex min-w-0 flex-1 items-center gap-2 font-medium text-primary"
             >
                 <span class="min-w-0 flex-1 truncate">{{ selectedOption.label }}</span>
                 <X class="size-3 shrink-0" @click.stop="clearValue" />

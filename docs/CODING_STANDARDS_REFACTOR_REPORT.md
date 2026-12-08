@@ -6,16 +6,16 @@ This pass converts the audit roadmap into source changes without altering UI, ro
 
 ## Tooling baseline
 
-| Concern | Existing tool/configuration | Result |
-|---|---|---|
-| PHP dependencies/scripts | Composer, `composer.json`/`composer.lock` | Available. PHP 8.5-dev needs a local diagnostic install with `--ignore-platform-req=php`; supported environments should use normal `composer install`. |
-| PHP formatting | Laravel Pint, `pint.json` (`laravel` preset) | Available and now passes all 279 checked files. |
-| Type checking | TypeScript strict mode, `vue-tsc`, `tsconfig.json` | Available and now passes. |
-| Vite ambient types | Official `vite/client` types | Now loaded explicitly through `compilerOptions.types`. |
-| Wayfinder | Laravel Wayfinder Artisan generator and Vite plugin | Available; generated routes/actions are ignored and regenerated from PHP source. |
-| Frontend build | Vite, `npm run build` | Available and passes. |
-| Frontend formatting | Prettier, `format`/`format:check` scripts | Available; not applied repository-wide because this batch targets typed route boundaries and PHP style. |
-| Frontend linting | ESLint, `npm run lint` | Available, but the existing script uses `--fix`; it was not run as a check because it could introduce an unrelated broad diff. A non-mutating `lint:check` script is a recommended follow-up. |
+| Concern                  | Existing tool/configuration                         | Result                                                                                                                                                                                        |
+| ------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PHP dependencies/scripts | Composer, `composer.json`/`composer.lock`           | Available. PHP 8.5-dev needs a local diagnostic install with `--ignore-platform-req=php`; supported environments should use normal `composer install`.                                        |
+| PHP formatting           | Laravel Pint, `pint.json` (`laravel` preset)        | Available and now passes all 279 checked files.                                                                                                                                               |
+| Type checking            | TypeScript strict mode, `vue-tsc`, `tsconfig.json`  | Available and now passes.                                                                                                                                                                     |
+| Vite ambient types       | Official `vite/client` types                        | Now loaded explicitly through `compilerOptions.types`.                                                                                                                                        |
+| Wayfinder                | Laravel Wayfinder Artisan generator and Vite plugin | Available; generated routes/actions are ignored and regenerated from PHP source.                                                                                                              |
+| Frontend build           | Vite, `npm run build`                               | Available and passes.                                                                                                                                                                         |
+| Frontend formatting      | Prettier, `format`/`format:check` scripts           | Available; not applied repository-wide because this batch targets typed route boundaries and PHP style.                                                                                       |
+| Frontend linting         | ESLint, `npm run lint`                              | Available, but the existing script uses `--fix`; it was not run as a check because it could introduce an unrelated broad diff. A non-mutating `lint:check` script is a recommended follow-up. |
 
 No formatter or lint dependency was added.
 
@@ -63,15 +63,15 @@ No file was moved. `resources/js/types/wayfinder-route-stub.d.ts` was deleted wi
 
 ## Final validation (2026-07-23)
 
-| Command | Result | Classification |
-|---|---|---|
-| `php artisan optimize:clear` | Failed: `SQLSTATE[HY000] [2002] Connection refused`, MySQL `127.0.0.1:3306`, while deleting database cache. | Environment issue. |
-| `php artisan route:list --except-vendor` | Passed; 169 routes. | Pass. |
-| `php artisan wayfinder:generate --with-form` | Passed; no tracked generated diff. | Pass. |
-| `npm run build` | Passed. | Pass. |
-| `npx vue-tsc --noEmit` | Passed; reduced from 20 baseline errors to zero. | Pass. |
-| `php artisan test` | Passed; 134 tests and 805 assertions. | Pass. The active-child visibility defect was fixed and two stale expectations were aligned with documented private-session and linked-parent rules. |
-| `./vendor/bin/pint --test` | Passed; 279 files. | Pass; reduced from 76 issues to zero. |
+| Command                                      | Result                                                                                                      | Classification                                                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `php artisan optimize:clear`                 | Failed: `SQLSTATE[HY000] [2002] Connection refused`, MySQL `127.0.0.1:3306`, while deleting database cache. | Environment issue.                                                                                                                                  |
+| `php artisan route:list --except-vendor`     | Passed; 169 routes.                                                                                         | Pass.                                                                                                                                               |
+| `php artisan wayfinder:generate --with-form` | Passed; no tracked generated diff.                                                                          | Pass.                                                                                                                                               |
+| `npm run build`                              | Passed.                                                                                                     | Pass.                                                                                                                                               |
+| `npx vue-tsc --noEmit`                       | Passed; reduced from 20 baseline errors to zero.                                                            | Pass.                                                                                                                                               |
+| `php artisan test`                           | Passed; 134 tests and 805 assertions.                                                                       | Pass. The active-child visibility defect was fixed and two stale expectations were aligned with documented private-session and linked-parent rules. |
+| `./vendor/bin/pint --test`                   | Passed; 279 files.                                                                                          | Pass; reduced from 76 issues to zero.                                                                                                               |
 
 ## Refactor-caused failures fixed
 

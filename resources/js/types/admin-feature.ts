@@ -6,6 +6,42 @@ export type AttendanceReportPeriod = {
     exportUrl: string;
 };
 
+export type AttendanceReportSessionBrief = {
+    date: string;
+    title: string;
+};
+
+export type AttendanceReportTimelineItem = {
+    id: string;
+    date: string;
+    session: string;
+    time: string;
+    status: string;
+    status_code: string;
+    notes?: string | null;
+    location_warning?: boolean;
+};
+
+export type AttendanceReportRowDetail = {
+    branch?: string;
+    group?: string;
+    specialization?: string;
+    total: number;
+    present?: number;
+    late?: number;
+    excused?: number;
+    sick?: number;
+    absent?: number;
+    teach?: number;
+    not_teach?: number;
+    rate: number;
+    absent_sessions?: AttendanceReportSessionBrief[];
+    absent_more_count?: number;
+    missed_sessions?: AttendanceReportSessionBrief[];
+    missed_more_count?: number;
+    records: AttendanceReportTimelineItem[];
+};
+
 export type AdminWeeklySession = { title: string; time: string; location: string; date?: string };
 
 export type AdminFeatureWeeklySchedule = {

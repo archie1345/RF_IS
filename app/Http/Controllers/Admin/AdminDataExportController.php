@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\MultiSheetExport;
+use App\Exports\MultiSheetWorkbookExport;
 use App\Http\Controllers\Controller;
 use App\Services\AdminDataExportService;
 use App\Support\ActivityLogger;
@@ -82,7 +82,7 @@ class AdminDataExportController extends Controller
                 $sheets[] = $this->exports->makeExport($datasetKey, $datasetFields, $filters);
             }
 
-            $export = new MultiSheetExport($sheets);
+            $export = new MultiSheetWorkbookExport($sheets);
         }
         $filename = 'System_Data_Export_'.now()->format('Y-m-d_Hi').'.xlsx';
 

@@ -150,7 +150,7 @@ test('admin can partially approve proof and keep receipt history for the next up
         ->get(route('payments.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('rows.0.payment_id', $payment->payment_id)
             ->where('rows.0.proof_status', 'NONE')
             ->where('rows.0.proof_url', null)

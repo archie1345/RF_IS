@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 const isVisible = ref(false);
+let activeVisits = 0;
 let showTimer: number | null = null;
 let hideTimer: number | null = null;
 let removeStart: (() => void) | null = null;
@@ -23,27 +24,53 @@ function clearTimers(): void {
     }
 }
 
-function handleStart(): void {
+function scheduleShow(): void {
     clearTimers();
+    if (isVisible.value) {
+        return;
+    }
     showTimer = window.setTimeout(() => {
-        isVisible.value = true;
+        showTimer = null;
+        if (activeVisits > 0) {
+            isVisible.value = true;
+        }
     }, 120);
 }
 
-function handleFinish(): void {
+function scheduleHide(): void {
     clearTimers();
     hideTimer = window.setTimeout(() => {
+        hideTimer = null;
         isVisible.value = false;
     }, 160);
 }
 
+function handleResetAndHide(): void {
+    activeVisits = 0;
+    scheduleHide();
+}
+
 onMounted(() => {
-    removeStart = router.on('start', handleStart);
-    removeFinish = router.on('finish', handleFinish);
-    removeCancel = router.on('cancel', handleFinish);
-    removeError = router.on('error', handleFinish);
-    removeInvalid = router.on('invalid', handleFinish);
-    removeException = router.on('exception', handleFinish);
+    removeStart = router.on('start', (event) => {
+        if (event.detail.visit.showProgress === false || event.detail.visit.prefetch) {
+            return;
+        }
+        activeVisits += 1;
+        scheduleShow();
+    });
+    removeFinish = router.on('finish', (event) => {
+        if (event.detail.visit.showProgress === false || event.detail.visit.prefetch) {
+            return;
+        }
+        activeVisits = Math.max(0, activeVisits - 1);
+        if (activeVisits === 0) {
+            scheduleHide();
+        }
+    });
+    removeCancel = router.on('cancel', handleResetAndHide);
+    removeError = router.on('error', handleResetAndHide);
+    removeInvalid = router.on('invalid', handleResetAndHide);
+    removeException = router.on('exception', handleResetAndHide);
 });
 
 onBeforeUnmount(() => {
@@ -68,9 +95,9 @@ onBeforeUnmount(() => {
             leave-to-class="opacity-0"
         >
             <div v-if="isVisible" class="pointer-events-none fixed inset-x-0 top-0 z-[240]" aria-hidden="true">
-                <div class="h-1 bg-primary/15">
+                <div class="h-[3px] overflow-hidden bg-primary/10">
                     <div
-                        class="navigation-progress-bar h-full w-1/3 rounded-r-full bg-gradient-to-r from-primary via-primary/80 to-primary/20"
+                        class="navigation-progress-bar h-full w-1/3 rounded-r-full bg-gradient-to-r from-primary via-primary/85 to-primary/25"
                     />
                 </div>
             </div>

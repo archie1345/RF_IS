@@ -40,6 +40,26 @@ export type ClassSessionRecord = {
 
 export type ClassScheduleMode = 'weekly' | 'one_day';
 
+export type ClassWeeklySlot = {
+    id?: number | string | null;
+    uuid?: string;
+    day_of_week: number;
+    day_label?: string;
+    start_time: string;
+    end_time: string;
+    is_active?: boolean;
+};
+
+export type TrainingHolidayRecord = {
+    id: number | string;
+    uuid: string;
+    holiday_date: string;
+    name: string;
+    notes?: string | null;
+    branch_id?: number | null;
+    branch: string;
+};
+
 export type ClassRecord = {
     id: string;
     uuid: string;
@@ -61,6 +81,7 @@ export type ClassRecord = {
     day_label: string;
     start_time: string;
     end_time: string;
+    weekly_schedules?: ClassWeeklySlot[];
     min_belt?: string | null;
     min_belt_label?: string | null;
     description?: string | null;

@@ -4,10 +4,11 @@ import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
 <template>
     <span class="flex w-full min-w-0 items-center justify-center overflow-hidden">
-        <span
-            class="flex h-8 w-full max-w-32 items-center justify-center overflow-hidden group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:w-8"
-        >
-            <AppLogoIcon class-name="block h-full w-full min-w-0 object-contain object-center" />
-        </span>
+        <AppLogoIcon
+            variant="full"
+            decorative
+            class="h-9 w-auto max-w-[10.5rem] group-data-[collapsible=icon]:hidden"
+        />
+        <AppLogoIcon variant="mark" decorative class="hidden size-7 group-data-[collapsible=icon]:block" />
     </span>
 </template>

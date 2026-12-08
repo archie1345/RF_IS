@@ -73,7 +73,7 @@ it('assigns multiple coaches to a class and its generated sessions', function ()
         ->get(route('admin.classes'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AdminClassesPage')
+            ->component('admin/AdminClassesPage')
             ->has('classes', 1)
             ->has('classes.0.coach_ids', 2)
             ->where('classes.0.coach', 'Coach Satu, Coach Dua'));

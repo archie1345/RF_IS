@@ -11,9 +11,8 @@ const props = withDefaults(
         description?: string;
     }>(),
     {
-        title: 'Form Validation / Validasi Form',
-        description:
-            'Please review the fields below and fix the backend validation errors. / Periksa kolom berikut dan perbaiki error validasi backend.',
+        title: 'Validasi formulir',
+        description: 'Periksa kolom berikut dan perbaiki kesalahan validasi.',
     },
 );
 
@@ -33,32 +32,18 @@ const summary = computed(() =>
 </script>
 
 <template>
-    <section
-        v-if="summary.length > 0"
-        class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-50"
-    >
-        <div class="flex items-start gap-3">
-            <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"
-            >
-                <AlertTriangle class="size-5" />
-            </div>
-            <div class="min-w-0 flex-1">
-                <h2 class="text-sm font-bold tracking-tight">{{ title }}</h2>
-                <p class="mt-1 text-sm leading-6 opacity-90">{{ description }}</p>
-
-                <ul class="mt-3 space-y-2 text-sm leading-6">
-                    <li
-                        v-for="item in summary"
-                        :key="`${item.field}:${item.message}`"
-                        class="rounded-xl bg-background/80 px-3 py-2 text-foreground shadow-sm ring-1 ring-border/70 dark:bg-background/10"
-                    >
-                        <span class="font-semibold">{{ item.field }}</span>
-                        <span class="mx-2 text-muted-foreground">-</span>
-                        <span>{{ item.message }}</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
+    <section v-if="summary.length > 0" class="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+        <h2 class="flex items-center gap-2 text-sm font-semibold">
+            <AlertTriangle class="size-4 shrink-0 text-destructive" />
+            {{ title }}
+        </h2>
+        <p class="mt-1 text-sm text-muted-foreground">{{ description }}</p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+            <li v-for="item in summary" :key="`${item.field}:${item.message}`">
+                <span class="font-medium">{{ item.field }}</span>
+                <span class="mx-1.5 text-muted-foreground">—</span>
+                <span>{{ item.message }}</span>
+            </li>
+        </ul>
     </section>
 </template>

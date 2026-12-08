@@ -18,6 +18,9 @@ class GenerateSessionAttendanceQrRequest extends FormRequest
 
     public function rules(): array
     {
-        return [];
+        return [
+            'ttl_minutes' => ['nullable', 'integer', 'min:5', 'max:1440'],
+            'late_after_minutes' => ['nullable', 'integer', 'min:1', 'max:240'],
+        ];
     }
 }

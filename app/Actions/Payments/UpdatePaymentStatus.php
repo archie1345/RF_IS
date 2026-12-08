@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class UpdatePaymentStatus
 {
+    public function __construct(private readonly SyncChampionshipRegistrationStatus $syncChampionshipRegistration) {}
+
     public function handle(Payment $payment, User $actor, string $status): Payment
     {
         return DB::transaction(function () use ($payment, $actor, $status): Payment {
@@ -92,7 +94,10 @@ class UpdatePaymentStatus
                     : $lockedPayment->proof_status,
             ]);
 
-            return $lockedPayment->refresh();
+            $refreshed = $lockedPayment->refresh();
+            $this->syncChampionshipRegistration->handle($refreshed);
+
+            return $refreshed;
         });
     }
 }

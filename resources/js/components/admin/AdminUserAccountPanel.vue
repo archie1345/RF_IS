@@ -92,13 +92,13 @@ const statusLabel: Record<AdminAccountRow['status'], string> = {
 };
 
 const columns: TableColumn[] = [
-    { key: 'name', label: 'Name' },
+    { key: 'name', label: 'Name', mobileVisible: true },
     { key: 'email', label: 'Contact' },
-    { key: 'roleLabel', label: 'Roles' },
+    { key: 'roleLabel', label: 'Roles', mobileVisible: true },
     { key: 'branch', label: 'Branch' },
-    { key: 'statusLabel', label: 'Status' },
-    { key: 'createdAt', label: 'Created' },
-    { key: 'deletedAt', label: 'Deleted At' },
+    { key: 'statusLabel', label: 'Status', mobileVisible: true },
+    { key: 'createdAt', label: 'Created', desktopVisible: false },
+    { key: 'deletedAt', label: 'Deleted At', desktopVisible: false },
 ];
 
 const rows = computed<TableRow[]>(() =>
@@ -314,7 +314,6 @@ function confirmPendingAction(): void {
             eyebrow="Admin panel"
             title="User Management"
             description="Create accounts here and set every non-invited account to Active or Not active. Profile pages remain responsible for role-specific details."
-            create-label="Create user"
             table-title="Account roster"
             table-description="A role-based management table for admins, coaches, and athletes."
             :columns="columns"
@@ -323,7 +322,6 @@ function confirmPendingAction(): void {
             action-label="Action"
             searchable
             search-placeholder="Search users by name, email, role, branch, or status"
-            @create="openCreate"
         >
             <template #actions>
                 <Button type="button" class="gap-2" @click="openCreate">
@@ -336,25 +334,28 @@ function confirmPendingAction(): void {
                 <div class="flex flex-wrap justify-end gap-2">
                     <Button
                         v-if="row.deletedAt === '-'"
+                        size="sm"
                         variant="outline"
                         class="gap-2"
                         aria-label="Edit account"
+                        title="Edit account"
                         @click="openEditByRow(row)"
                     >
                         <PencilLine class="size-4" />
                     </Button>
                     <Button
                         v-if="row.deletedAt === '-' && isInvitedRow(row)"
+                        size="sm"
                         variant="outline"
                         @click="resendInvitation(row)"
                     >
                         Resend invite
                     </Button>
-                    <Button v-if="row.deletedAt === '-'" variant="destructive" @click="deleteAccount(row)"
+                    <Button v-if="row.deletedAt === '-'" size="sm" variant="destructive" @click="deleteAccount(row)"
                         >Delete</Button
                     >
-                    <Button v-else variant="outline" @click="restoreAccount(row)">Restore</Button>
-                    <Button v-if="row.deletedAt !== '-'" variant="destructive" @click="hardDeleteAccount(row)"
+                    <Button v-else size="sm" variant="outline" @click="restoreAccount(row)">Restore</Button>
+                    <Button v-if="row.deletedAt !== '-'" size="sm" variant="destructive" @click="hardDeleteAccount(row)"
                         >Delete</Button
                     >
                 </div>
@@ -370,8 +371,7 @@ function confirmPendingAction(): void {
                     {{ editingId !== null ? 'Edit account' : 'Create user account' }}
                 </DialogTitle>
                 <DialogDescription>
-                    Admin-only account creation. Use multiple roles when the same person is both a coach, athlete, or
-                    admin.
+                    Hanya admin yang dapat membuat akun. Pilih semua peran yang sesuai, seperti pelatih dan atlet.
                 </DialogDescription>
             </DialogHeader>
 

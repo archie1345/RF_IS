@@ -14,12 +14,15 @@ class BillingSetting extends Model
         'invoice_time',
         'default_amount',
         'is_active',
+        'last_generated_period',
+        'last_generated_at',
     ];
 
     protected $casts = [
         'invoice_day' => 'integer',
         'default_amount' => 'decimal:2',
         'is_active' => 'boolean',
+        'last_generated_at' => 'datetime',
     ];
 
     public static function monthlyTuition(): self

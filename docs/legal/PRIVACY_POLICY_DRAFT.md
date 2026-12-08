@@ -27,12 +27,12 @@ Pemrosesan data dilakukan atas dasar:
 
 ## 4. Kategori Data yang Diproses
 
-| Kategori | Apakah Anak | Akses Diperbolehkan | Penyimpanan |
-|----------|-------------|---------------------|-------------|
-| Identitas atlet (nama, DoB) | Ya | Atlet + wali hukum + staf berwenang | Terenkripsi di DB |
-| Kontak darurat | Ya | Wali hukum eksklusif | Terenkripsi di DB |
-| Pembayaran | Tidak | Admin/keuangan + akun terkait | Arsip terpisah dari profil aktif |
-| Foto & video | Ya | Staf berwenang + atlet sendiri (jika ditambahkan persetujuan) | Penyimpanan pribadi, bukan publik |
+| Kategori                    | Apakah Anak | Akses Diperbolehkan                                           | Penyimpanan                       |
+| --------------------------- | ----------- | ------------------------------------------------------------- | --------------------------------- |
+| Identitas atlet (nama, DoB) | Ya          | Atlet + wali hukum + staf berwenang                           | Terenkripsi di DB                 |
+| Kontak darurat              | Ya          | Wali hukum eksklusif                                          | Terenkripsi di DB                 |
+| Pembayaran                  | Tidak       | Admin/keuangan + akun terkait                                 | Arsip terpisah dari profil aktif  |
+| Foto & video                | Ya          | Staf berwenang + atlet sendiri (jika ditambahkan persetujuan) | Penyimpanan pribadi, bukan publik |
 
 ## 5. Hak Data Terganti
 

@@ -35,7 +35,7 @@ const form = ref({
 });
 
 const columns: TableColumn[] = [
-    { key: 'name', label: 'Group' },
+    { key: 'name', label: 'Group', mobileVisible: true },
     { key: 'description', label: 'Description' },
 ];
 
@@ -122,10 +122,7 @@ function submit() {
                         <UserRoundCog class="size-5" />
                         {{ editingId ? 'Edit group' : 'Create group' }}
                     </DialogTitle>
-                    <DialogDescription>
-                        This matches the branch administration flow so future admin modules can stay visually and
-                        structurally consistent.
-                    </DialogDescription>
+                    <DialogDescription> Masukkan nama grup dan deskripsi opsional. </DialogDescription>
                 </DialogHeader>
 
                 <div class="grid gap-4 py-2">

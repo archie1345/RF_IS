@@ -36,7 +36,7 @@ class TrainingGroupController extends Controller
             ])
             ->values();
 
-        return Inertia::render('AdminGroupsPage', [
+        return Inertia::render('admin/AdminGroupsPage', [
             'title' => 'Manajemen Grup',
             'subtitle' => 'Kelola kategori grup atlet. Kelas wajib memilih grup agar presensi hanya diikuti atlet dari kategori yang sama.',
             'groups' => $groups,

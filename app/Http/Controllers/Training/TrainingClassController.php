@@ -68,7 +68,7 @@ class TrainingClassController extends Controller
         }
         $athletes = $athletesQuery->get();
 
-        return Inertia::render('AdminClassesPage', [
+        return Inertia::render('admin/AdminClassesPage', [
             'title' => 'Kelas Latihan',
             'subtitle' => $user?->isCoach()
                 ? 'Coach bisa menambahkan kelas latihan dan memilih satu atau beberapa pelatih. Admin tetap mengelola edit dan hapus kelas.'

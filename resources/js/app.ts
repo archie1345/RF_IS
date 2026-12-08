@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, Fragment, h } from 'vue';
@@ -13,6 +13,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
     title: (title) => (title ? `${translate(title, activeLocale.value)} - ${appName}` : appName),
+    progress: false,
     resolve: (name) =>
         resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
@@ -30,6 +31,15 @@ createInertiaApp({
         vueApp.directive('translate', translationDirective);
         vueApp.mount(el);
     },
+});
+
+router.on('invalid', (event) => {
+    if (event.detail.response.status === 419) {
+        window.location.reload();
+    }
+    if (event.detail.response.status === 401) {
+        window.location.href = '/login';
+    }
 });
 
 // This will set light / dark mode on page load...

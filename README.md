@@ -59,15 +59,15 @@ composer run dev
 
 The default seeder creates local/demo-only accounts. Do not use these credentials in production.
 
-| Roles                      | Email                  | Demo purpose                                      |
-| -------------------------- | ---------------------- | ------------------------------------------------- |
-| Admin                      | `admin@rfis.test`      | Admin dashboard, users, finance, attendance       |
-| Coach                      | `coach@rfis.test`      | Assigned sessions and attendance                  |
-| Athlete                    | `athlete@rfis.test`    | Own profile, payments, attendance, championships  |
-| Coach + Athlete            | `multirole@rfis.test`  | Combined coach and athlete access                 |
-| Admin + Coach              | `admincoach@rfis.test` | Combined admin and coach access                   |
-| Admin + Athlete            | `adminathlete@rfis.test` | Combined admin and athlete access                |
-| Admin + Coach + Athlete    | `allroles@rfis.test`   | Full role-union access                            |
+| Roles                   | Email                    | Demo purpose                                     |
+| ----------------------- | ------------------------ | ------------------------------------------------ |
+| Admin                   | `admin@rfis.test`        | Admin dashboard, users, finance, attendance      |
+| Coach                   | `coach@rfis.test`        | Assigned sessions and attendance                 |
+| Athlete                 | `athlete@rfis.test`      | Own profile, payments, attendance, championships |
+| Coach + Athlete         | `multirole@rfis.test`    | Combined coach and athlete access                |
+| Admin + Coach           | `admincoach@rfis.test`   | Combined admin and coach access                  |
+| Admin + Athlete         | `adminathlete@rfis.test` | Combined admin and athlete access                |
+| Admin + Coach + Athlete | `allroles@rfis.test`     | Full role-union access                           |
 
 All demo users use the development-only password configured in the ignored `.env` setting `RFIS_DEMO_PASSWORD`. The reset script creates a random value if the setting is missing, does not print it, and keeps it out of version control. Do not use it outside this local application.
 
@@ -154,15 +154,15 @@ The project provides isolated Docker environments for development, testing, and 
 
 The development Compose project (`rf-is-dev`) provisions the complete stack with loopback-bound ports:
 
-| Service | Container Name | Port Mapping | Description |
-|---|---|---|---|
-| `server` | `rf-server-dev` | `127.0.0.1:9200:80` | Apache + PHP 8.4 runtime with development INI & hot-reload mounts |
-| `vite` | `rf-vite-dev` | `127.0.0.1:9201:9201` | Vite frontend dev server with Hot Module Replacement (HMR) |
-| `phpmyadmin` | `rf-phpmyadmin-dev` | `127.0.0.1:9202:80` | Web database management for the local MySQL database |
-| `db` | `rf-db-dev` | `127.0.0.1:9203:3306` | MySQL 8.4 database with persistent named volume (`rf_is_dev_db-data`) |
-| `mailpit` | `rf-mailpit-dev` | `127.0.0.1:9204:8025` (Web)<br>`127.0.0.1:1025:1025` (SMTP) | Local email trap for invitations, password resets, and verification |
-| `scheduler` | `rf-scheduler-dev` | _internal_ | Runs `php artisan schedule:work` background scheduler |
-| `test` | _ephemeral_ | _none (isolated network)_ | Offline, read-only container for `composer test` (Pest / SQLite) |
+| Service      | Container Name      | Port Mapping                                                | Description                                                           |
+| ------------ | ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
+| `server`     | `rf-server-dev`     | `127.0.0.1:9200:80`                                         | Apache + PHP 8.4 runtime with development INI & hot-reload mounts     |
+| `vite`       | `rf-vite-dev`       | `127.0.0.1:9201:9201`                                       | Vite frontend dev server with Hot Module Replacement (HMR)            |
+| `phpmyadmin` | `rf-phpmyadmin-dev` | `127.0.0.1:9202:80`                                         | Web database management for the local MySQL database                  |
+| `db`         | `rf-db-dev`         | `127.0.0.1:9203:3306`                                       | MySQL 8.4 database with persistent named volume (`rf_is_dev_db-data`) |
+| `mailpit`    | `rf-mailpit-dev`    | `127.0.0.1:9204:8025` (Web)<br>`127.0.0.1:1025:1025` (SMTP) | Local email trap for invitations, password resets, and verification   |
+| `scheduler`  | `rf-scheduler-dev`  | _internal_                                                  | Runs `php artisan schedule:work` background scheduler                 |
+| `test`       | _ephemeral_         | _none (isolated network)_                                   | Offline, read-only container for `composer test` (Pest / SQLite)      |
 
 #### Common Development Docker Commands
 

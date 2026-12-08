@@ -46,17 +46,43 @@ function dismissToast(id: number): void {
     }
 }
 
+const MAX_VISIBLE_TOASTS = 3;
+
 function pushToast(options: AppToastOptions): number {
+    const normalizedMessage = options.message ?? '';
+    const tone = options.tone ?? 'info';
+    const duration = options.duration ?? 4500;
+
+    const existing = toastState.find(
+        (entry) => entry.tone === tone && entry.title === options.title && entry.message === normalizedMessage,
+    );
+    if (existing) {
+        clearToastTimer(existing.id);
+        if (duration > 0) {
+            toastTimers.set(
+                existing.id,
+                window.setTimeout(() => dismissToast(existing.id), duration),
+            );
+        }
+        return existing.id;
+    }
+
     const id = nextToastId++;
     const toast: ToastEntry = {
         id,
         title: options.title,
-        message: options.message ?? '',
-        tone: options.tone ?? 'info',
-        duration: options.duration ?? 4500,
+        message: normalizedMessage,
+        tone,
+        duration,
     };
 
     toastState.unshift(toast);
+
+    while (toastState.length > MAX_VISIBLE_TOASTS) {
+        const oldest = toastState[toastState.length - 1];
+        if (!oldest) break;
+        dismissToast(oldest.id);
+    }
 
     if (toast.duration > 0) {
         toastTimers.set(

@@ -41,47 +41,27 @@ function reloadPage() {
 </script>
 
 <template>
-    <Head :title="`${status} - ${title}`" />
+    <Head :title="`${status} - ${t(title)}`" />
 
-    <main
-        v-translate
-        class="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground"
-    >
-        <div class="pointer-events-none absolute inset-0 opacity-50">
-            <div class="absolute -top-32 left-1/2 size-96 -translate-x-1/2 rounded-full bg-muted blur-3xl"></div>
-            <div class="absolute -right-32 bottom-0 size-80 rounded-full bg-muted/70 blur-3xl"></div>
-        </div>
-
-        <section
-            class="relative grid w-full max-w-2xl gap-6 rounded-2xl border border-border/70 bg-card/95 p-6 shadow-sm backdrop-blur sm:p-8"
-        >
-            <div class="space-y-4">
-                <div class="flex items-center gap-3">
-                    <div
-                        class="flex size-11 items-center justify-center rounded-xl"
-                        :class="isError ? 'bg-destructive/10 text-destructive' : 'bg-muted text-foreground'"
-                    >
-                        <AlertCircle class="size-6" />
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-                            {{ category }}
-                        </p>
-                        <p class="text-sm font-medium text-muted-foreground">HTTP {{ status }}</p>
-                    </div>
+    <main v-translate class="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground">
+        <section class="grid w-full max-w-2xl gap-6 rounded-xl border bg-card p-6 sm:p-8">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <AlertCircle class="size-4 shrink-0" :class="isError ? 'text-destructive' : 'text-foreground'" />
+                    <span>{{ t(category) }} · HTTP {{ status }}</span>
                 </div>
 
-                <div class="space-y-2">
-                    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ title }}</h1>
-                    <p class="max-w-xl text-base leading-7 text-muted-foreground">{{ message }}</p>
+                <div class="space-y-1.5">
+                    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ t(title) }}</h1>
+                    <p class="max-w-xl text-sm leading-6 text-muted-foreground">{{ t(message) }}</p>
                 </div>
             </div>
 
-            <Alert :variant="isError ? 'destructive' : 'default'" class="shadow-sm">
+            <Alert :variant="isError ? 'destructive' : 'default'">
                 <AlertCircle class="size-4" />
                 <AlertTitle>{{ t(isError ? 'What happened' : 'Response details') }}</AlertTitle>
                 <AlertDescription>
-                    {{ diagnosis }}
+                    {{ t(diagnosis) }}
                 </AlertDescription>
             </Alert>
 
@@ -103,8 +83,11 @@ function reloadPage() {
             </div>
 
             <p class="text-xs leading-5 text-muted-foreground">
-                Keep the HTTP code when reporting an unexpected response to an administrator. Avoid repeatedly
-                submitting the same action while the underlying problem is still occurring.
+                {{
+                    t(
+                        'Keep the HTTP code when reporting an unexpected response to an administrator. Avoid repeatedly submitting the same action while the underlying problem is still occurring.',
+                    )
+                }}
             </p>
         </section>
     </main>

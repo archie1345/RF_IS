@@ -98,21 +98,21 @@ Key shared components are `DataTable`, `ResourceTablePanel`, `FormModal`, `AppAl
 
 ## Active source inventory
 
-| Kind | Location | Notes |
-|---|---|---|
-| Routes | `routes/{web,auth,settings,api,console}.php` | All five are loaded application entry points. |
-| Controllers | `app/Http/Controllers` | Browser, API, admin, profile, training, settings, and auth adapters. |
-| Requests | `app/Http/Requests` | Complex attendance, payment, session, profile, auth, and settings validation. |
-| Actions | `app/Actions` | Mutations for attendance, sessions, payments, profiles, and invitations. |
-| Services | `app/Services` | QR tokens and visibility/access query rules. |
-| Presenters | `app/Presenters` | Attendance, payment, and session table rows. |
-| Models | `app/Models` | Persistence and relationships for all business modules. |
-| Policies | `app/Policies` | Attendance, payment, and session authorization. |
-| Pages | `resources/js/pages` | Inertia pages resolved recursively by `app.ts`; `ErrorPage.vue` is resolved dynamically by the exception renderer. |
-| Components | `resources/js/components`, `resources/js/features` | Shared/primitives plus attendance, payment, and training feature components. |
-| Composables | `resources/js/composables`, page `composables` folders | Shared user/UI state and profile route behavior. |
-| Types | `resources/js/types`, colocated `*.types.ts` | Shared contracts and page/component-local contracts. |
-| Tests | `tests/Feature`, `tests/Unit` | Auth/settings, role/access, attendance/QR, payment, championship, dashboard, schedules, simulation-seeder, and lifecycle coverage. |
+| Kind        | Location                                               | Notes                                                                                                                              |
+| ----------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Routes      | `routes/{web,auth,settings,api,console}.php`           | All five are loaded application entry points.                                                                                      |
+| Controllers | `app/Http/Controllers`                                 | Browser, API, admin, profile, training, settings, and auth adapters.                                                               |
+| Requests    | `app/Http/Requests`                                    | Complex attendance, payment, session, profile, auth, and settings validation.                                                      |
+| Actions     | `app/Actions`                                          | Mutations for attendance, sessions, payments, profiles, and invitations.                                                           |
+| Services    | `app/Services`                                         | QR tokens and visibility/access query rules.                                                                                       |
+| Presenters  | `app/Presenters`                                       | Attendance, payment, and session table rows.                                                                                       |
+| Models      | `app/Models`                                           | Persistence and relationships for all business modules.                                                                            |
+| Policies    | `app/Policies`                                         | Attendance, payment, and session authorization.                                                                                    |
+| Pages       | `resources/js/pages`                                   | Inertia pages resolved recursively by `app.ts`; `ErrorPage.vue` is resolved dynamically by the exception renderer.                 |
+| Components  | `resources/js/components`, `resources/js/features`     | Shared/primitives plus attendance, payment, and training feature components.                                                       |
+| Composables | `resources/js/composables`, page `composables` folders | Shared user/UI state and profile route behavior.                                                                                   |
+| Types       | `resources/js/types`, colocated `*.types.ts`           | Shared contracts and page/component-local contracts.                                                                               |
+| Tests       | `tests/Feature`, `tests/Unit`                          | Auth/settings, role/access, attendance/QR, payment, championship, dashboard, schedules, simulation-seeder, and lifecycle coverage. |
 
 ## Change-impact checklist
 

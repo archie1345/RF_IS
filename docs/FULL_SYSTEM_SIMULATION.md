@@ -18,15 +18,15 @@ Do not point the reset script at another Compose project. Backend tests continue
 
 ## Accounts and role combinations
 
-| Roles | Account |
-|---|---|
-| Admin | `admin@rfis.test` |
-| Coach | `coach@rfis.test` |
-| Athlete | `athlete@rfis.test` |
-| Coach + Athlete | `multirole@rfis.test` |
-| Admin + Coach | `admincoach@rfis.test` |
-| Admin + Athlete | `adminathlete@rfis.test` |
-| Admin + Coach + Athlete | `allroles@rfis.test` |
+| Roles                   | Account                  |
+| ----------------------- | ------------------------ |
+| Admin                   | `admin@rfis.test`        |
+| Coach                   | `coach@rfis.test`        |
+| Athlete                 | `athlete@rfis.test`      |
+| Coach + Athlete         | `multirole@rfis.test`    |
+| Admin + Coach           | `admincoach@rfis.test`   |
+| Admin + Athlete         | `adminathlete@rfis.test` |
+| Admin + Coach + Athlete | `allroles@rfis.test`     |
 
 All accounts use the local-only value in `.env` under `RFIS_DEMO_PASSWORD`. Keep `.env` ignored and do not reuse this credential elsewhere.
 

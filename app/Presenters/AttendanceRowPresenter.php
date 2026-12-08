@@ -3,14 +3,14 @@
 namespace App\Presenters;
 
 use App\Models\Attendance;
-use App\Presenters\Concerns\FormatsPresenterData;
+use App\Presenters\Concerns\FormatsPresenterValues;
 use App\Services\AttendanceVisibilityService;
 use App\Support\Domain\AttendanceStatus;
 use Illuminate\Support\Carbon;
 
 class AttendanceRowPresenter
 {
-    use FormatsPresenterData;
+    use FormatsPresenterValues;
 
     public function __construct(private readonly AttendanceVisibilityService $attendanceVisibility) {}
 
@@ -31,6 +31,9 @@ class AttendanceRowPresenter
             'can_update' => ! $isLocked && $this->attendanceVisibility->userCanUpdate($user, $record),
             'coach' => $record->trainingSession?->primaryCoach?->user?->name ?? 'Unassigned',
             'checkin' => $this->formatTimeHm($record->checked_in_at) ?? '-',
+            'location_warning' => (bool) ($record->location_warning ?? false),
+            'distance_meters' => $record->distance_meters,
+            'location_status' => $record->location_status,
             'status' => $this->attendanceBadge((string) $record->status),
         ];
     }

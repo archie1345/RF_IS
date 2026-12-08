@@ -67,7 +67,7 @@ test('coach athlete account sees tuition and payroll only in their matching acti
         ->get(route('payments.index', ['mode' => 'athlete']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('role', 'athlete')
             ->where('isAdmin', false)
             ->where('canSubmitPaymentProof', true)
@@ -83,7 +83,7 @@ test('coach athlete account sees tuition and payroll only in their matching acti
         ->get(route('payments.index', ['mode' => 'coach']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('CoachPayrollPage')
+            ->component('payments/CoachPayrollPage')
             ->where('role', 'coach')
             ->has('rows', 1)
             ->where('rows.0.payment_id', $payroll->payment_id)
@@ -108,7 +108,7 @@ test('admin payment page keeps management options while non-admin pages receive 
         ->get(route('payments.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('isAdmin', true)
             ->where('canSubmitPaymentProof', false)
             ->has('users', 2)

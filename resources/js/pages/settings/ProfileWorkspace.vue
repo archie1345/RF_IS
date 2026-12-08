@@ -1,21 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import {
-    Camera,
-    CheckCircle2,
-    Dumbbell,
-    Mail,
-    MapPin,
-    PencilLine,
-    Phone,
-    RotateCw,
-    Ruler,
-    Scale,
-    ShieldCheck,
-    UserRound,
-    ZoomIn,
-    ZoomOut,
-} from '@lucide/vue';
+import { CheckCircle2, Mail, MapPin, PencilLine, Phone, RotateCw, Ruler, Scale, ZoomIn, ZoomOut } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { Cropper } from 'vue-advanced-cropper';
 import FormInputField from '@/components/forms/FormInputField.vue';
@@ -250,13 +235,6 @@ function cancelAccount(): void {
     editingAccount.value = false;
 }
 
-function cancelProfile(): void {
-    profileForm.reset();
-    profileForm.clearErrors();
-    clearSelectedImage();
-    editingProfile.value = false;
-}
-
 function cancelAthlete(): void {
     athleteForm.reset();
     athleteForm.clearErrors();
@@ -280,33 +258,25 @@ function editCurrentPhoto(): void {
 
         <SettingsLayout>
             <div class="space-y-6">
-                <section
-                    class="overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6"
-                >
+                <section class="rounded-xl border bg-card p-5">
                     <div class="flex flex-col gap-5 md:flex-row md:items-center">
                         <div class="relative shrink-0">
                             <img
                                 v-if="props.user.profilePictureUrl"
                                 :src="props.user.profilePictureUrl"
                                 :alt="props.user.name"
-                                class="aspect-[3/4] w-28 rounded-2xl border-4 border-background object-cover shadow-md sm:w-32"
+                                class="aspect-[3/4] w-28 rounded-xl border object-cover sm:w-32"
                             />
                             <div
                                 v-else
-                                class="flex aspect-[3/4] w-28 items-center justify-center rounded-2xl border-4 border-background bg-primary/10 text-3xl font-bold text-primary shadow-md sm:w-32"
+                                class="flex aspect-[3/4] w-28 items-center justify-center rounded-xl border bg-muted text-3xl font-semibold text-foreground sm:w-32"
                             >
                                 {{ initials }}
                             </div>
-                            <span
-                                class="absolute -right-2 -bottom-2 rounded-full border-4 border-background bg-primary p-2 text-primary-foreground"
-                            >
-                                <Camera class="size-4" />
-                            </span>
                         </div>
 
                         <div class="min-w-0 flex-1">
-                            <p class="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Profil pengguna</p>
-                            <h1 class="mt-2 text-2xl font-bold tracking-tight break-words sm:text-3xl">
+                            <h1 class="text-xl font-semibold tracking-tight break-words sm:text-2xl">
                                 {{ props.user.name }}
                             </h1>
                             <div
@@ -321,29 +291,29 @@ function editCurrentPhoto(): void {
                                     ><Phone class="size-4" />{{ props.user.phone }}</span
                                 >
                             </div>
-                            <div class="mt-4 flex flex-wrap gap-2">
+                            <div class="mt-3 flex flex-wrap gap-2">
                                 <span
                                     v-for="role in props.user.roles"
                                     :key="role"
-                                    class="rounded-full border bg-background px-3 py-1 text-xs font-semibold"
+                                    class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
                                 >
                                     {{ roleLabels[role] ?? role }}
                                 </span>
                             </div>
                         </div>
 
-                        <div class="w-full rounded-2xl border bg-background/80 p-4 md:w-48">
+                        <div class="w-full rounded-lg border bg-muted/30 p-4 md:w-48">
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-sm font-medium">Kelengkapan</span>
-                                <span class="text-sm font-bold text-primary">{{ profileCompletion }}%</span>
+                                <span class="text-sm font-semibold text-foreground">{{ profileCompletion }}%</span>
                             </div>
-                            <div class="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                            <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted">
                                 <div
                                     class="h-full rounded-full bg-primary transition-all"
                                     :style="{ width: `${profileCompletion}%` }"
                                 />
                             </div>
-                            <p class="mt-3 text-xs text-muted-foreground">
+                            <p class="mt-2.5 text-xs text-muted-foreground">
                                 Lengkapi foto, kontak, dan data peran agar administrasi lebih mudah.
                             </p>
                         </div>
@@ -351,18 +321,13 @@ function editCurrentPhoto(): void {
                 </section>
 
                 <div class="grid gap-6 xl:grid-cols-2">
-                    <section class="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
-                        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="flex items-start gap-3">
-                                <span class="rounded-xl bg-primary/10 p-2 text-primary"
-                                    ><UserRound class="size-5"
-                                /></span>
-                                <div>
-                                    <h2 class="font-semibold">Data akun</h2>
-                                    <p class="text-sm text-muted-foreground">
-                                        Nama, email, tanggal lahir, dan kontak utama.
-                                    </p>
-                                </div>
+                    <section class="rounded-xl border bg-card p-4 sm:p-5">
+                        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <h2 class="font-semibold">Data akun</h2>
+                                <p class="mt-0.5 text-sm text-muted-foreground">
+                                    Nama, email, tanggal lahir, dan kontak utama.
+                                </p>
                             </div>
                             <Button
                                 v-if="!editingAccount"
@@ -426,16 +391,13 @@ function editCurrentPhoto(): void {
                         </form>
                     </section>
 
-                    <section class="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
-                        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="flex items-start gap-3">
-                                <span class="rounded-xl bg-primary/10 p-2 text-primary"><Camera class="size-5" /></span>
-                                <div>
-                                    <h2 class="font-semibold">Foto 3×4 dan bio</h2>
-                                    <p class="text-sm text-muted-foreground">
-                                        Foto disimpan sebagai JPEG 600×800 dan siap untuk kebutuhan event.
-                                    </p>
-                                </div>
+                    <section class="rounded-xl border bg-card p-4 sm:p-5">
+                        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <h2 class="font-semibold">Foto 3×4 dan bio</h2>
+                                <p class="mt-0.5 text-sm text-muted-foreground">
+                                    Foto disimpan sebagai JPEG 600×800 dan siap untuk kebutuhan event.
+                                </p>
                             </div>
                             <Button
                                 v-if="!editingProfile"
@@ -485,7 +447,7 @@ function editCurrentPhoto(): void {
                                     {{ profilePictureError }}
                                 </p>
 
-                                <div v-if="selectedImage" class="grid gap-3 rounded-2xl border bg-muted/20 p-3">
+                                <div v-if="selectedImage" class="grid gap-3 rounded-xl border bg-muted/20 p-3">
                                     <div class="overflow-hidden rounded-xl border bg-muted">
                                         <Cropper
                                             ref="cropperRef"
@@ -551,32 +513,17 @@ function editCurrentPhoto(): void {
                                     </p>
                                 </div>
                             </div>
-
-                            <div v-if="editingProfile" class="grid gap-2 sm:flex sm:justify-end">
-                                <Button type="button" variant="outline" @click="cancelProfile">Batal</Button>
-                                <Button
-                                    type="submit"
-                                    :disabled="profileForm.processing || (!!selectedImage && !cropperReady)"
-                                    >Simpan foto dan bio</Button
-                                >
-                            </div>
                         </form>
                     </section>
                 </div>
 
-                <section
-                    v-if="props.user.roles.includes('athlete')"
-                    class="rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
-                >
-                    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div class="flex items-start gap-3">
-                            <span class="rounded-xl bg-primary/10 p-2 text-primary"><Dumbbell class="size-5" /></span>
-                            <div>
-                                <h2 class="font-semibold">Data atlet</h2>
-                                <p class="text-sm text-muted-foreground">
-                                    Data fisik, sabuk, keanggotaan, dan identitas administratif.
-                                </p>
-                            </div>
+                <section v-if="props.user.roles.includes('athlete')" class="rounded-xl border bg-card p-4 sm:p-5">
+                    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                            <h2 class="font-semibold">Data atlet</h2>
+                            <p class="mt-0.5 text-sm text-muted-foreground">
+                                Data fisik, sabuk, keanggotaan, dan identitas administratif.
+                            </p>
                         </div>
                         <Button
                             v-if="!editingAthlete"
@@ -714,21 +661,13 @@ function editCurrentPhoto(): void {
                 </section>
 
                 <div class="grid gap-6 xl:grid-cols-2">
-                    <section
-                        v-if="props.user.roles.includes('coach')"
-                        class="rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
-                    >
-                        <div class="mb-5 flex items-start justify-between gap-3">
-                            <div class="flex items-start gap-3">
-                                <span class="rounded-xl bg-primary/10 p-2 text-primary"
-                                    ><ShieldCheck class="size-5"
-                                /></span>
-                                <div>
-                                    <h2 class="font-semibold">Data pelatih</h2>
-                                    <p class="text-sm text-muted-foreground">
-                                        Status, spesialisasi, dan profil profesional.
-                                    </p>
-                                </div>
+                    <section v-if="props.user.roles.includes('coach')" class="rounded-xl border bg-card p-4 sm:p-5">
+                        <div class="mb-4 flex items-start justify-between gap-3">
+                            <div>
+                                <h2 class="font-semibold">Data pelatih</h2>
+                                <p class="mt-0.5 text-sm text-muted-foreground">
+                                    Status, spesialisasi, dan profil profesional.
+                                </p>
                             </div>
                             <Button
                                 v-if="!editingCoach"

@@ -20,7 +20,7 @@ class AttendanceQrTokenService
     public function findActiveSessionByToken(string $token): ?TrainingSession
     {
         return TrainingSession::query()
-            ->with(['branch:branch_id,branch_name', 'group:group_id,group_name', 'primaryCoach.user:id,name'])
+            ->with(['branch:branch_id,branch_name,location,latitude,longitude,attendance_radius_meters', 'group:group_id,group_name', 'primaryCoach.user:id,name'])
             ->where('attendance_token_hash', $this->hashToken($token))
             ->whereNull('attendance_qr_revoked_at')
             ->first();

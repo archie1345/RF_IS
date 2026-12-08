@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Users\ResendUserInvitation;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\UserInvitation;
 use App\Services\AdminAccountSafetyService;
 use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class AdminAccountLifecycleController extends Controller
 {
@@ -26,18 +28,37 @@ class AdminAccountLifecycleController extends Controller
                 User::ACCOUNT_STATUS_ACTIVE,
                 User::ACCOUNT_STATUS_SUSPENDED,
             ])],
+            'password' => [
+                $user->isInvited() && $request->input('status') === User::ACCOUNT_STATUS_ACTIVE ? 'required' : 'nullable',
+                'string',
+                'min:12',
+                'confirmed',
+            ],
         ]);
-
-        if ($user->isInvited()) {
-            throw ValidationException::withMessages([
-                'status' => 'Invited accounts become active only after the invitation is accepted.',
-            ]);
-        }
 
         $nextStatus = $validated['status'];
         $this->accountSafety->ensureUpdateIsSafe($actor, $user, $user->assignedRoles(), $nextStatus);
         $previousStatus = $user->account_status;
-        $user->update(['account_status' => $nextStatus]);
+
+        DB::transaction(function () use ($user, $nextStatus, $validated): void {
+            $wasInvited = $user->isInvited();
+            $payload = ['account_status' => $nextStatus];
+
+            if ($wasInvited && $nextStatus === User::ACCOUNT_STATUS_ACTIVE) {
+                $payload['password'] = Hash::make((string) $validated['password']);
+                $payload['email_verified_at'] = $user->email_verified_at ?? now();
+            }
+
+            $user->update($payload);
+
+            if ($wasInvited) {
+                UserInvitation::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('accepted_at')
+                    ->whereNull('invalidated_at')
+                    ->update(['invalidated_at' => now()]);
+            }
+        });
 
         ActivityLogger::log(
             $request,

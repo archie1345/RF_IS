@@ -29,15 +29,15 @@ None. The audit did not establish deletion-grade proof for any candidate. In par
 
 Dependencies were initially absent. `composer install` also rejected PHP 8.5.7-dev because locked PhpSpreadsheet supports PHP below 8.5; dependencies were installed locally with `--ignore-platform-req=php` only to execute diagnostics. Dependency/build folders and lock files were not committed.
 
-| Check | Result | Classification |
-|---|---|---|
-| `php artisan optimize:clear` | Failed: MySQL `127.0.0.1:3306` connection refused while clearing database cache. | Environment/config issue. |
-| `php artisan route:list --except-vendor` | Passed; 169 routes. | Pass. |
-| `php artisan wayfinder:generate --with-form` | Passed; actions/routes regenerated with no tracked diff. | Pass. |
-| `php artisan test` | 131 passed, 3 failed, 803 assertions. Failures: duplicate coach-attendance count; parent attendance group label (`Kelas Junior` vs `Junior`); QR unlinked-parent response expected 403 but got 302. | Pre-existing baseline/uncertain; docs-only cleanup cannot cause them. |
-| `npm run build` | Passed. Vite emitted ignored `public/build` output only. | Pass. |
-| `npx vue-tsc --noEmit` | Failed with 20 errors: missing generated route exports/form methods and missing Vite `ImportMeta.env/glob` types. | Pre-existing baseline; no TS source changed. |
-| `./vendor/bin/pint --test` | Failed: 279 files checked, 76 style issues across existing controllers, migrations, seeders, routes, and tests. | Pre-existing baseline; broad autoformat was intentionally avoided. |
+| Check                                        | Result                                                                                                                                                                                              | Classification                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `php artisan optimize:clear`                 | Failed: MySQL `127.0.0.1:3306` connection refused while clearing database cache.                                                                                                                    | Environment/config issue.                                             |
+| `php artisan route:list --except-vendor`     | Passed; 169 routes.                                                                                                                                                                                 | Pass.                                                                 |
+| `php artisan wayfinder:generate --with-form` | Passed; actions/routes regenerated with no tracked diff.                                                                                                                                            | Pass.                                                                 |
+| `php artisan test`                           | 131 passed, 3 failed, 803 assertions. Failures: duplicate coach-attendance count; parent attendance group label (`Kelas Junior` vs `Junior`); QR unlinked-parent response expected 403 but got 302. | Pre-existing baseline/uncertain; docs-only cleanup cannot cause them. |
+| `npm run build`                              | Passed. Vite emitted ignored `public/build` output only.                                                                                                                                            | Pass.                                                                 |
+| `npx vue-tsc --noEmit`                       | Failed with 20 errors: missing generated route exports/form methods and missing Vite `ImportMeta.env/glob` types.                                                                                   | Pre-existing baseline; no TS source changed.                          |
+| `./vendor/bin/pint --test`                   | Failed: 279 files checked, 76 style issues across existing controllers, migrations, seeders, routes, and tests.                                                                                     | Pre-existing baseline; broad autoformat was intentionally avoided.    |
 
 ## Remaining risks and recommendations
 

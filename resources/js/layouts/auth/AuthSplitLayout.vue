@@ -21,9 +21,13 @@ defineProps<{
     >
         <div class="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex dark:border-r">
             <div class="absolute inset-0 bg-zinc-900" />
-            <Link :href="home()" class="relative z-20 flex items-center text-lg font-medium">
-                <AppLogoIcon class="mr-2 size-8 fill-current text-white" />
-                {{ name }}
+            <Link :href="home()" class="relative z-20 flex items-center gap-2.5 text-lg font-semibold">
+                <AppLogoIcon
+                    variant="mark"
+                    decorative
+                    class="h-8 w-auto drop-shadow-[0_0_1.5px_rgba(255,255,255,0.45)]"
+                />
+                <span>{{ name }}</span>
             </Link>
         </div>
         <div class="lg:p-8">

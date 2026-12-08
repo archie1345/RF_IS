@@ -36,6 +36,9 @@ export type TableColumn = {
     key: string;
     label: string;
     align?: 'left' | 'right';
+    mobileVisible?: boolean;
+    desktopVisible?: boolean;
+    filterable?: boolean;
 };
 
 export type SelectOption = {
@@ -43,7 +46,7 @@ export type SelectOption = {
     label: string;
 };
 
-export type TableFilterType = 'text' | 'select';
+export type TableFilterType = 'text' | 'select' | 'range' | 'date';
 
 export type TableFilterValue = string | string[];
 
@@ -58,7 +61,13 @@ export type TableFilter = {
     placeholder?: string;
     searchPlaceholder?: string;
     options?: SelectOption[];
+    optionGroups?: Array<{ label: string; options: SelectOption[] }>;
     multiple?: boolean;
+    min?: number;
+    max?: number;
+    step?: number;
+    format?: 'number' | 'currency' | 'percent';
+    currency?: string;
     span?: TableFilterSpan;
     accessor?: (row: TableRow) => TableCell | string | number | boolean | null | undefined;
     match?: (row: TableRow, value: TableFilterValue) => boolean;
