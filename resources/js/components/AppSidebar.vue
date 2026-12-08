@@ -22,17 +22,17 @@ const mainNavSections = computed<NavSection[]>(() => getVisibleSections(navigati
 
 <template>
     <Sidebar>
-        <SidebarHeader class="min-w-0 shrink-0 border-b border-sidebar-border/40 p-2">
+        <SidebarHeader class="min-w-0 shrink-0 border-b border-sidebar-border/60 p-3">
             <Link
                 :href="dashboard.url()"
                 aria-label="Rhino Fighter Taekwondo dashboard"
-                class="flex h-12 w-full min-w-0 items-center justify-center rounded-md px-2 transition group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:self-center group-data-[collapsible=icon]:p-0 hover:bg-sidebar-accent"
+                class="flex h-12 w-full min-w-0 items-center justify-center rounded-lg px-2 transition-colors group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:self-center group-data-[collapsible=icon]:p-0 hover:bg-sidebar-accent"
             >
                 <AppLogo />
             </Link>
         </SidebarHeader>
 
-        <SidebarContent class="py-2"><NavMain :sections="mainNavSections" /></SidebarContent>
+        <SidebarContent class="py-3"><NavMain :sections="mainNavSections" /></SidebarContent>
         <SidebarFooter>
             <NavUser />
         </SidebarFooter>

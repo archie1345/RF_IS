@@ -1,6 +1,6 @@
 # projectmem - RF_IS
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-12-08_
 
 ## Project purpose
 RF IS is a Laravel 12 + Inertia + Vue application for managing athlete and guardian contact records, coach sessions and attendance, manual bill/invoice proof review, championships, and administrative data exports.
@@ -29,7 +29,7 @@ RF IS is a Laravel 12 + Inertia + Vue application for managing athlete and guard
 - ...and 10 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
-- No decisions logged yet.
+- Use a persistent sidebar, neutral surfaces, and subtle red accents as the app-wide UI system.
 
 ## Notes
 - Stage (#36)

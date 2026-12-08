@@ -49,7 +49,7 @@ function active(item: (typeof navigation)[number]): boolean {
                 </nav>
             </aside>
 
-            <section class="min-w-0 rounded-xl border bg-card p-4 sm:p-6">
+            <section class="min-w-0">
                 <slot />
             </section>
         </div>

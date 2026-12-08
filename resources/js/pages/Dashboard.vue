@@ -56,7 +56,7 @@ useLiveReload(
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-5 p-4 md:p-6">
-            <DashboardHeroSection :role="activeRole" :roles="dashboardRoles" :metrics="props.metrics" />
+            <DashboardHeroSection :role="activeRole" />
             <DashboardAnnouncementWidget :announcements="props.announcements" />
 
             <section v-for="dashboardRole in dashboardRoles" :key="dashboardRole" class="space-y-3">

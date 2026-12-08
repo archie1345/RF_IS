@@ -94,7 +94,7 @@
 
 :root {
     --background: hsl(210 20% 98%);
-    --foreground: hsl(215 15% 15%);
+    --foreground: hsl(215 18% 16%);
 
     --card: hsl(0 0% 100%);
     --card-foreground: hsl(215 15% 15%);
@@ -107,20 +107,20 @@
     --secondary: hsl(212 76% 60%);
     --secondary-foreground: hsl(0 0% 100%);
 
-    --muted: hsl(214 12% 92%);
-    --muted-foreground: hsl(4 15% 45%);
+    --muted: hsl(210 16% 95%);
+    --muted-foreground: hsl(215 10% 44%);
 
-    --accent: hsl(68 77% 60%);
-    --accent-foreground: hsl(215 15% 15%);
+    --accent: hsl(4 78% 96%);
+    --accent-foreground: hsl(4 68% 42%);
 
     --destructive: hsl(0 84.2% 60.2%);
     --destructive-foreground: hsl(0 0% 98%);
 
-    --border: hsl(214 12% 88%);
-    --input: hsl(214 12% 84%);
+    --border: hsl(214 16% 88%);
+    --input: hsl(214 16% 84%);
     --ring: hsl(4 78% 60%);
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
     --sidebar-background: hsl(0 0% 100%);
     --sidebar-foreground: hsl(215 15% 25%);
@@ -151,8 +151,8 @@
     --muted: hsl(215 12% 20%);
     --muted-foreground: hsl(214 10% 70%);
 
-    --accent: hsl(68 77% 60%);
-    --accent-foreground: hsl(215 15% 10%);
+    --accent: hsl(4 42% 20%);
+    --accent-foreground: hsl(4 75% 82%);
 
     --destructive: hsl(0 84% 60%);
     --destructive-foreground: hsl(0 0% 98%);

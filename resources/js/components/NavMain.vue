@@ -7,6 +7,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useI18n } from '@/composables/useI18n';
@@ -25,6 +26,7 @@ const props = withDefaults(
 
 const { currentUrl } = useCurrentUrl();
 const { t } = useI18n();
+const { isMobile, setOpenMobile } = useSidebar();
 
 const visibleSections = computed<NavSection[]>(() => {
     if (props.sections.length > 0) return props.sections.filter((section) => section.items.length > 0);
@@ -65,11 +67,15 @@ function isItemActive(href: unknown): boolean {
     const path = itemPathname(href);
     return path !== '' && path === activeItemPath.value;
 }
+
+function closeMobileMenu(): void {
+    if (isMobile.value) setOpenMobile(false);
+}
 </script>
 
 <template>
-    <SidebarGroup v-for="section in visibleSections" :key="section.label" class="px-2 py-1">
-        <SidebarGroupLabel class="text-[11px] font-bold tracking-[0.12em] text-muted-foreground/85 uppercase">{{
+    <SidebarGroup v-for="section in visibleSections" :key="section.label" class="px-2 py-1.5">
+        <SidebarGroupLabel class="text-xs font-medium tracking-normal text-muted-foreground">{{
             t(section.label)
         }}</SidebarGroupLabel>
         <SidebarMenu>
@@ -83,7 +89,7 @@ function isItemActive(href: unknown): boolean {
                     :is-active="isItemActive(item.href)"
                     :tooltip="t(item.title)"
                 >
-                    <Link :href="item.href">
+                    <Link :href="item.href" @click="closeMobileMenu">
                         <component :is="item.icon" v-if="item.icon" />
                         <span>{{ t(item.title) }}</span>
                     </Link>
