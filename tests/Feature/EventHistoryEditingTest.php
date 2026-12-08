@@ -66,7 +66,7 @@ test('admin can view past event and UKT results from history', function () {
         ->get(route('admin.events.history'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('EventHistoryPage')
+            ->component('championships/EventHistoryPage')
             ->where('events.0.id', $event->uuid)
             ->where('events.0.results_count', 1)
             ->where('events.0.registrations.0.id', $registration->uuid)

@@ -96,7 +96,7 @@ test('admin creates a paid payroll slip from recorded coach sessions with bonus'
         ->get(route('payments.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('CoachPayrollPage')
+            ->component('payments/CoachPayrollPage')
             ->where('rows.0.payment_id', $payment->payment_id)
             ->where('rows.0.payroll_basis', 'Per sesi')
             ->where('rows.0.payroll_bonus', 'Rp 250.000')

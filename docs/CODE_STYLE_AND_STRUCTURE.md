@@ -19,14 +19,14 @@ These rules are the cleanup target for new work and incremental refactors. They 
 
 ### Choosing an abstraction
 
-| Need | Create |
-|---|---|
-| Request parsing, validation, request authorization | FormRequest |
-| One state-changing use case | Action with `handle()` |
-| Reused domain/query/visibility capability | Service |
-| Authorization decision for a model/resource | Policy |
-| Stable view/table/API display shape | Presenter with `row()`/`rows()` |
-| Shared constants and label/color rules | Typed domain support value/helper |
+| Need                                               | Create                            |
+| -------------------------------------------------- | --------------------------------- |
+| Request parsing, validation, request authorization | FormRequest                       |
+| One state-changing use case                        | Action with `handle()`            |
+| Reused domain/query/visibility capability          | Service                           |
+| Authorization decision for a model/resource        | Policy                            |
+| Stable view/table/API display shape                | Presenter with `row()`/`rows()`   |
+| Shared constants and label/color rules             | Typed domain support value/helper |
 
 ## Frontend conventions
 

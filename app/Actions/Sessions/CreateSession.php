@@ -5,6 +5,7 @@ namespace App\Actions\Sessions;
 use App\Actions\Attendance\InitializeSessionAttendance;
 use App\Models\Athlete;
 use App\Models\Group;
+use App\Models\TrainingHoliday;
 use App\Models\TrainingSession;
 use App\Models\User;
 use App\Services\SessionVisibilityService;
@@ -22,6 +23,15 @@ class CreateSession
 
     public function handle(User $user, array $validated): array
     {
+        if (TrainingHoliday::blocksDateAndBranch(
+            (string) $validated['session_date'],
+            (int) $validated['branch_id'],
+        )) {
+            throw ValidationException::withMessages([
+                'session_date' => 'Sessions cannot be scheduled on a holiday for the selected branch.',
+            ]);
+        }
+
         $requestedCoachIds = collect($validated['coach_ids'] ?? [])
             ->filter()
             ->map(fn ($id): string => (string) $id)

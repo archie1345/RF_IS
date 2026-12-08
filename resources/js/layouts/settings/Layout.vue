@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { KeyRound, LayoutDashboard, Palette, ShieldCheck, UserRound } from '@lucide/vue';
+import { KeyRound, LayoutDashboard, ShieldCheck, UserRound } from '@lucide/vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 
 const navigation = [
@@ -8,7 +8,6 @@ const navigation = [
     { title: 'Profil', href: '/settings/profile', icon: UserRound },
     { title: 'Kata sandi', href: '/settings/password', icon: KeyRound },
     { title: 'Dua faktor', href: '/settings/two-factor', icon: ShieldCheck },
-    { title: 'Tampilan', href: '/settings/appearance', icon: Palette },
 ];
 
 const page = usePage();

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AthletesPage from '@/pages/AthletesPage.vue';
+import AthletesPage from '@/pages/profiles/AthletesPage.vue';
 </script>
 
 <template>

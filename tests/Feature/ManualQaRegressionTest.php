@@ -91,7 +91,7 @@ test('coach attendance page shows assigned sessions instead of athlete rows', fu
         ->get(route('attendance.index', ['mode' => 'coach']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AttendancePage')
+            ->component('attendance/AttendancePage')
             ->where('role', 'coach')
             ->has('rows', 0)
             ->has('coachSessions', 1)

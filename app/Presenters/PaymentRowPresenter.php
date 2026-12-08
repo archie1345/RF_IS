@@ -4,14 +4,14 @@ namespace App\Presenters;
 
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
-use App\Presenters\Concerns\FormatsPresenterData;
+use App\Presenters\Concerns\FormatsPresenterValues;
 use App\Services\PaymentReminderTemplate;
 use App\Support\Domain\PaymentStatus;
 use Illuminate\Support\Str;
 
 class PaymentRowPresenter
 {
-    use FormatsPresenterData;
+    use FormatsPresenterValues;
 
     public function __construct(private readonly PaymentReminderTemplate $reminderTemplate) {}
 

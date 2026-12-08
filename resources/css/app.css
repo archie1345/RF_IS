@@ -93,47 +93,51 @@
 }
 
 :root {
-    --background: hsl(210 20% 98%);
-    --foreground: hsl(215 18% 16%);
+    color-scheme: light;
+
+    --background: #f8fafc;
+    --foreground: #1f2937;
 
     --card: hsl(0 0% 100%);
-    --card-foreground: hsl(215 15% 15%);
+    --card-foreground: #1f2937;
     --popover: hsl(0 0% 100%);
     --popover-foreground: hsl(215 15% 15%);
 
-    --primary: hsl(4 78% 60%);
+    --primary: #b42318;
     --primary-foreground: hsl(0 0% 100%);
 
     --secondary: hsl(212 76% 60%);
     --secondary-foreground: hsl(0 0% 100%);
 
     --muted: hsl(210 16% 95%);
-    --muted-foreground: hsl(215 10% 44%);
+    --muted-foreground: #4b5563;
 
-    --accent: hsl(4 78% 96%);
-    --accent-foreground: hsl(4 68% 42%);
+    --accent: #fff1f0;
+    --accent-foreground: #8f1d15;
 
     --destructive: hsl(0 84.2% 60.2%);
     --destructive-foreground: hsl(0 0% 98%);
 
     --border: hsl(214 16% 88%);
     --input: hsl(214 16% 84%);
-    --ring: hsl(4 78% 60%);
+    --ring: #b42318;
 
     --radius: 0.625rem;
 
     --sidebar-background: hsl(0 0% 100%);
     --sidebar-foreground: hsl(215 15% 25%);
-    --sidebar-primary: hsl(4 78% 60%);
+    --sidebar-primary: #b42318;
     --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(4 78% 96%);
-    --sidebar-accent-foreground: hsl(4 78% 48%);
+    --sidebar-accent: #fff1f0;
+    --sidebar-accent-foreground: #8f1d15;
     --sidebar-border: hsl(214 12% 90%);
-    --sidebar-ring: hsl(4 78% 60%);
+    --sidebar-ring: #b42318;
     --sidebar: hsl(0 0% 100%);
 }
 
 .dark {
+    color-scheme: dark;
+
     --background: hsl(215 12% 15%);
     --foreground: hsl(210 20% 98%);
 
@@ -184,7 +188,7 @@
     input[type='time'],
     input[type='datetime-local'],
     input[type='month'] {
-        color-scheme: light;
+        color-scheme: inherit;
         min-height: 2.5rem;
         border-radius: var(--radius);
         border: 1px solid var(--input);

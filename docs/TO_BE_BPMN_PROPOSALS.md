@@ -9,29 +9,29 @@ This document defines **selectable To-Be BPMN redesign proposals** derived from 
 
 ## Master Approval Matrix (All 21 Proposals)
 
-| ID | Area | To-Be Change Summary | Policy Options | Priority | Effort | Status |
-|---|---|---|---|---|---|---|
-| `TB-SC-01` | Session Creation | Unified session payload & 1-to-many weekly schedules per Class | **Option A (Rec):** Multi-slot builder in Class + Schedule sync / **Option B:** Decouple Class roster from Schedule slots | P0 | Medium | **Approved (Option A)** |
-| `TB-SC-02` | Session Creation | Admin coach picker (`coach_id` / `coach_ids`) & Coach ad-hoc approval policy | **Option A (Rec):** Coach ad-hoc creates `CONFIRMED` / **Option B:** Coach ad-hoc starts as `DRAFT` for Admin approval | P0 | Low | **Approved (Option A)** |
-| `TB-SC-03` | Session Cron | Override-safe `00:15` generator & branch/global Holiday Blackout Calendar | None (protects deleted/canceled/edited sessions & volunteer coaches) | P0 | Medium | **Approved** |
-| `TB-SC-04` | Scheduling | Interval time-overlap conflict check on schedules & sessions | **Option A (Rec):** Block coach/class overlap, warn on same-branch multi-mat / **Option B:** Hard-block same-branch overlap | P1 | Low | **Approved (Option A)** |
-| `TB-SC-05` | Attendance Init | Just-in-time attendance init & lock session edits only on real check-in history | None (removes instant edit lock, picks up mid-week athletes, cleans canceled `ABSENT`) | P0 | Medium | **Approved** |
-| `TB-SC-06` | Session Coverage | Split `NEEDS_ASSISTANT` (co-coach join -> `CONFIRMED`) vs Substitute primary transfer | None (adds explicit substitute vs assistant coverage flow) | P1 | Low | **Approved** |
-| `TB-SC-07` | Athlete Visibility | Scoped Athlete dated-session calendar & cancellation/reschedule notifications | None (exposes one-day/canceled/time-changed sessions to eligible athletes) | P1 | Medium | **Approved (Email + In-App)** |
-| `TB-AT-01` | QR Attendance | Enforce Branch GPS geofence (`attendance_radius_meters`) during QR scan | **Option A:** Hard-block outside radius / **Option B (Rec):** Soft-flag for coach review | P0 | Medium | **Approved (Option B)** |
-| `TB-AT-02` | QR Attendance | Configurable QR auto-expiry (`attendance_closes_at` TTL) & auto-`LATE` threshold | None (prevents stale QRs & late scans marked `PRESENT`) | P0 | Low | **Approved** |
-| `TB-AT-03` | Attendance | Athlete self-service `EXCUSED` (`Izin`/`Sakit`) request & Coach approval workflow | None (replaces out-of-band chat messages) | P2 | Medium | **Approved** |
-| `TB-PR-01` | Coach Attendance | Configurable check-in grace window (`+24h`) & 1-click prompt on sheet/QR open | None (prevents missed payroll from midnight cutoff) | P1 | Low | **Approved** |
-| `TB-PR-02` | Coach Payroll | Coach contract rate card + `DRAFT -> APPROVED -> PAID` payroll with payout proof | None (replaces single-step immutable receipt) | P1 | Medium | **Approved** |
-| `TB-FN-01` | Tuition Cron | Resilient catch-up scheduler (`now >= scheduledAt` + `last_generated_period` + CLI audit log) | None (fixes missed-minute monthly billing failure) | P0 | Low | **Approved** |
-| `TB-FN-02` | Payments | Multi-invoice settlement & faster verification | **Option A:** Multi-bill batch receipt upload / **Option B:** Dynamic QRIS / VA gateway webhook | P1 | Med/High | **Approved (Option A)** |
-| `TB-FN-03` | Billing Alerts | Automated Email / In-App / WhatsApp alerts on invoice issue, due date & proof rejection | None (notifies Athlete + Guardian contact) | P1 | Medium | **Approved (Email + In-App)** |
-| `TB-CH-01` | Championships | Auto-promote `EventRegistration.status` to `CONFIRMED` on full fee settlement | None (fixes paid participants stuck in `PENDING`) | P0 | Low | **Approved** |
-| `TB-CH-02` | Achievements | Auto-record `UserAchievement` only for `GOLD` / `SILVER` / `BRONZE` (exclude `NONE`) | None (removes non-medal clutter) | P0 | Low | **Approved** |
-| `TB-CH-03` | Championships | Allow multi-category entries `(event_id, athlete_id, category)` & default `create_payment = true` | None (fixes single-category block & unpaid managed entries) | P1 | Low | **Approved** |
-| `TB-ID-01` | Accounts | Auto-create `Athlete` profile on `athlete` role sync & allow Admin manual activation of `invited` | None (unblocks QR & events for new athletes) | P0 | Low | **Approved** |
-| `TB-ID-02` | Onboarding | Single-transaction Athlete Onboarding Wizard (Account + Profile + Branch/Group + Guardian) | None (replaces 4 separate forms) | P2 | Medium | **Approved** |
-| `TB-ID-03` | Architecture | Consolidate scattered routes, unify `TrainingGroup` vs `TrainingClass` naming & queue heavy exports | None (improves maintainability & request reliability) | P2 | Medium | **Approved** |
+| ID         | Area               | To-Be Change Summary                                                                                | Policy Options                                                                                                              | Priority | Effort   | Status                        |
+| ---------- | ------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------- | -------- | ----------------------------- |
+| `TB-SC-01` | Session Creation   | Unified session payload & 1-to-many weekly schedules per Class                                      | **Option A (Rec):** Multi-slot builder in Class + Schedule sync / **Option B:** Decouple Class roster from Schedule slots   | P0       | Medium   | **Approved (Option A)**       |
+| `TB-SC-02` | Session Creation   | Admin coach picker (`coach_id` / `coach_ids`) & Coach ad-hoc approval policy                        | **Option A (Rec):** Coach ad-hoc creates `CONFIRMED` / **Option B:** Coach ad-hoc starts as `DRAFT` for Admin approval      | P0       | Low      | **Approved (Option A)**       |
+| `TB-SC-03` | Session Cron       | Override-safe `00:15` generator & branch/global Holiday Blackout Calendar                           | None (protects deleted/canceled/edited sessions & volunteer coaches)                                                        | P0       | Medium   | **Approved**                  |
+| `TB-SC-04` | Scheduling         | Interval time-overlap conflict check on schedules & sessions                                        | **Option A (Rec):** Block coach/class overlap, warn on same-branch multi-mat / **Option B:** Hard-block same-branch overlap | P1       | Low      | **Approved (Option A)**       |
+| `TB-SC-05` | Attendance Init    | Just-in-time attendance init & lock session edits only on real check-in history                     | None (removes instant edit lock, picks up mid-week athletes, cleans canceled `ABSENT`)                                      | P0       | Medium   | **Approved**                  |
+| `TB-SC-06` | Session Coverage   | Split `NEEDS_ASSISTANT` (co-coach join -> `CONFIRMED`) vs Substitute primary transfer               | None (adds explicit substitute vs assistant coverage flow)                                                                  | P1       | Low      | **Approved**                  |
+| `TB-SC-07` | Athlete Visibility | Scoped Athlete dated-session calendar & cancellation/reschedule notifications                       | None (exposes one-day/canceled/time-changed sessions to eligible athletes)                                                  | P1       | Medium   | **Approved (Email + In-App)** |
+| `TB-AT-01` | QR Attendance      | Enforce Branch GPS geofence (`attendance_radius_meters`) during QR scan                             | **Option A:** Hard-block outside radius / **Option B (Rec):** Soft-flag for coach review                                    | P0       | Medium   | **Approved (Option B)**       |
+| `TB-AT-02` | QR Attendance      | Configurable QR auto-expiry (`attendance_closes_at` TTL) & auto-`LATE` threshold                    | None (prevents stale QRs & late scans marked `PRESENT`)                                                                     | P0       | Low      | **Approved**                  |
+| `TB-AT-03` | Attendance         | Athlete self-service `EXCUSED` (`Izin`/`Sakit`) request & Coach approval workflow                   | None (replaces out-of-band chat messages)                                                                                   | P2       | Medium   | **Approved**                  |
+| `TB-PR-01` | Coach Attendance   | Configurable check-in grace window (`+24h`) & 1-click prompt on sheet/QR open                       | None (prevents missed payroll from midnight cutoff)                                                                         | P1       | Low      | **Approved**                  |
+| `TB-PR-02` | Coach Payroll      | Coach contract rate card + `DRAFT -> APPROVED -> PAID` payroll with payout proof                    | None (replaces single-step immutable receipt)                                                                               | P1       | Medium   | **Approved**                  |
+| `TB-FN-01` | Tuition Cron       | Resilient catch-up scheduler (`now >= scheduledAt` + `last_generated_period` + CLI audit log)       | None (fixes missed-minute monthly billing failure)                                                                          | P0       | Low      | **Approved**                  |
+| `TB-FN-02` | Payments           | Multi-invoice settlement & faster verification                                                      | **Option A:** Multi-bill batch receipt upload / **Option B:** Dynamic QRIS / VA gateway webhook                             | P1       | Med/High | **Approved (Option A)**       |
+| `TB-FN-03` | Billing Alerts     | Automated Email / In-App / WhatsApp alerts on invoice issue, due date & proof rejection             | None (notifies Athlete + Guardian contact)                                                                                  | P1       | Medium   | **Approved (Email + In-App)** |
+| `TB-CH-01` | Championships      | Auto-promote `EventRegistration.status` to `CONFIRMED` on full fee settlement                       | None (fixes paid participants stuck in `PENDING`)                                                                           | P0       | Low      | **Approved**                  |
+| `TB-CH-02` | Achievements       | Auto-record `UserAchievement` only for `GOLD` / `SILVER` / `BRONZE` (exclude `NONE`)                | None (removes non-medal clutter)                                                                                            | P0       | Low      | **Approved**                  |
+| `TB-CH-03` | Championships      | Allow multi-category entries `(event_id, athlete_id, category)` & default `create_payment = true`   | None (fixes single-category block & unpaid managed entries)                                                                 | P1       | Low      | **Approved**                  |
+| `TB-ID-01` | Accounts           | Auto-create `Athlete` profile on `athlete` role sync & allow Admin manual activation of `invited`   | None (unblocks QR & events for new athletes)                                                                                | P0       | Low      | **Approved**                  |
+| `TB-ID-02` | Onboarding         | Single-transaction Athlete Onboarding Wizard (Account + Profile + Branch/Group + Guardian)          | None (replaces 4 separate forms)                                                                                            | P2       | Medium   | **Approved**                  |
+| `TB-ID-03` | Architecture       | Consolidate scattered routes, unify `TrainingGroup` vs `TrainingClass` naming & queue heavy exports | None (improves maintainability & request reliability)                                                                       | P2       | Medium   | **Approved**                  |
 
 ---
 
@@ -42,9 +42,9 @@ This document defines **selectable To-Be BPMN redesign proposals** derived from 
 1. **Pure Admin Blocked & No Coach Picker on Ad-Hoc Sessions**: [CreateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/CreateSession.php#L20-L26) resolves the creator via `resolveSessionCoachId($user, null)` and [SessionMutationRules.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Requests/Sessions/Concerns/SessionMutationRules.php#L10-L22) omits `coach_id`, `coach_ids`, `session_type`, and `dedicated_athlete_id`. Any pure Admin (without a `coach` role) hits `422 Coach is required for attendance session`, and Admins cannot assign or reassign coaches in [UpdateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/UpdateSession.php#L30-L37).
 2. **3 Competing Creation Paths & 1-to-1 Class Schedule Overwrite**: Sessions originate from Class CRUD ([GroupController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Admin/GroupController.php#L375-L503)), Weekly Schedule CRUD ([WeeklyScheduleController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Training/WeeklyScheduleController.php)), or Ad-Hoc Session CRUD ([SessionController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/SessionController.php#L130-L148)). `GroupController::syncWeeklySchedule()` ([lines 400, 425-426](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Admin/GroupController.php#L400-L426)) calls `updateOrCreate(['group_id' => $group->group_id])`, forcing a 1-to-1 relationship per Class even though `/training-schedule` supports multiple weekly days per Class.
 3. **`00:15` Nightly Cron Clobbers Deletions, Cancellations & Volunteer Coaches**: [GenerateWeeklyTrainingSessions.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/GenerateWeeklyTrainingSessions.php#L60-L65) calls `refreshSessionFromSchedule()` ([lines 183-235](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/GenerateWeeklyTrainingSessions.php#L183-L235)) on every future session, which:
-   - restores soft-deleted future sessions (`$session->restore()`), resurrecting deleted holiday dates;
-   - overwrites `'status' => 'CONFIRMED'`, reverting `CANCELED` or `NEEDS_ASSISTANT` sessions back to `CONFIRMED`;
-   - calls `$session->assignedCoaches()->sync($coachIds)`, detaching volunteer coaches who joined via `POST /sessions/{session}/join`.
+    - restores soft-deleted future sessions (`$session->restore()`), resurrecting deleted holiday dates;
+    - overwrites `'status' => 'CONFIRMED'`, reverting `CANCELED` or `NEEDS_ASSISTANT` sessions back to `CONFIRMED`;
+    - calls `$session->assignedCoaches()->sync($coachIds)`, detaching volunteer coaches who joined via `POST /sessions/{session}/join`.
 4. **Immediate Edit Lock Caused by Pre-Initialized `ABSENT` Rows**: [CreateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/CreateSession.php#L44) and [GenerateWeeklyTrainingSessions.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/GenerateWeeklyTrainingSessions.php#L77) invoke [InitializeSessionAttendance.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Attendance/InitializeSessionAttendance.php#L14-L56) at creation time (even 14 days ahead or on `DRAFT` sessions). [UpdateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/UpdateSession.php#L50-L96) then checks `$session->attendances()->exists()`, which is immediately `true`, locking `branch_id`, `group_id`, `session_date`, `start_time`, and `end_time` against typo fixes or reschedules before any check-in occurs. Mid-week new athletes are also omitted from pre-generated sheets, and `CANCELED` sessions retain `ABSENT` rows.
 5. **No Interval Overlap Conflict Detection & No Holiday Blackouts**: `WeeklyScheduleController::scheduleWindowExists()` ([lines 332-352](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Training/WeeklyScheduleController.php#L332-L352)) only rejects exact `start_time` + `end_time` matches; `CreateSession` has no overlap check; no holiday blackout table exists.
 6. **Incomplete `NEEDS_ASSISTANT` Transitions & Zero Athlete Visibility**: `POST /sessions/{session}/join` leaves `status = NEEDS_ASSISTANT` unchanged, and `/sessions` is blocked for athletes ([web.php](file:///home/arch13/code/laravel/RF_IS/routes/web.php#L74)).
@@ -120,8 +120,8 @@ stateDiagram-v2
 
 - **Problem Solved**: Eliminates conflicting rules across Class creation, Weekly Schedules, and Ad-hoc sessions, and fixes the 1-to-1 `updateOrCreate(['group_id' => ...])` overwrite in [GroupController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Admin/GroupController.php#L425-L426).
 - **Policy Options**:
-  - **Option A (Recommended)**: Allow a Class to manage **multiple** `WeeklyTrainingSchedule` slots (e.g., Tuesday + Friday) directly from the Class modal/page, synchronized cleanly with `/training-schedule`.
-  - **Option B**: Decouple Class setup (`/admin/classes`: roster, belt, coaches) completely from Schedule creation (`/training-schedule`: days & times) so sessions only originate from `/training-schedule` or `/sessions`.
+    - **Option A (Recommended)**: Allow a Class to manage **multiple** `WeeklyTrainingSchedule` slots (e.g., Tuesday + Friday) directly from the Class modal/page, synchronized cleanly with `/training-schedule`.
+    - **Option B**: Decouple Class setup (`/admin/classes`: roster, belt, coaches) completely from Schedule creation (`/training-schedule`: days & times) so sessions only originate from `/training-schedule` or `/sessions`.
 - **Impacted Files**: [GroupController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Admin/GroupController.php), [WeeklyScheduleController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Training/WeeklyScheduleController.php), [CreateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/CreateSession.php).
 
 ```mermaid
@@ -145,8 +145,8 @@ flowchart LR
 
 - **Problem Solved**: Pure Admins are blocked from creating ad-hoc sessions (`CreateSession.php:22-26`), cannot pick or change `coach_id` / `coach_ids[]`, and cannot create ad-hoc `private` sessions.
 - **Policy Options**:
-  - **Option A (Recommended — Direct Confirm)**: Admin picks any active `coach_id` + optional `coach_ids[]`; Coach creates ad-hoc sessions for their own assigned classes/athletes directly as `CONFIRMED`.
-  - **Option B (Maker-Checker Approval)**: Coach ad-hoc extra sessions start as `DRAFT` and require Admin approval before appearing to Athletes or opening QR check-in.
+    - **Option A (Recommended — Direct Confirm)**: Admin picks any active `coach_id` + optional `coach_ids[]`; Coach creates ad-hoc sessions for their own assigned classes/athletes directly as `CONFIRMED`.
+    - **Option B (Maker-Checker Approval)**: Coach ad-hoc extra sessions start as `DRAFT` and require Admin approval before appearing to Athletes or opening QR check-in.
 - **Impacted Files**: [SessionMutationRules.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Requests/Sessions/Concerns/SessionMutationRules.php), [CreateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/CreateSession.php), [UpdateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/UpdateSession.php), [SessionController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/SessionController.php).
 
 ```mermaid
@@ -205,8 +205,8 @@ flowchart TD
 
 - **Problem Solved**: Replaces exact-match-only duplicate checks (`WeeklyScheduleController:332-352`) with real interval overlap detection (`existing.start_time < new.end_time AND existing.end_time > new.start_time`, ignoring `CANCELED` and soft-deleted rows).
 - **Policy Options**:
-  - **Option A (Recommended)**: Hard-block overlapping sessions for the **same Coach** or **same Class / Dedicated Athlete**, while allowing concurrent sessions at the **same Branch** (multi-mat dojo) with a non-blocking UI warning.
-  - **Option B**: Hard-block any overlapping time slot at the **same Branch** regardless of coach or class.
+    - **Option A (Recommended)**: Hard-block overlapping sessions for the **same Coach** or **same Class / Dedicated Athlete**, while allowing concurrent sessions at the **same Branch** (multi-mat dojo) with a non-blocking UI warning.
+    - **Option B**: Hard-block any overlapping time slot at the **same Branch** regardless of coach or class.
 - **Impacted Files**: [WeeklyScheduleController.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Controllers/Training/WeeklyScheduleController.php), [CreateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/CreateSession.php), [UpdateSession.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Sessions/UpdateSession.php).
 
 ```mermaid
@@ -307,8 +307,8 @@ flowchart TD
 ## 2.1 Attendance & QR Check-In (`TB-AT-01`, `TB-AT-02`, `TB-AT-03`)
 
 - **`TB-AT-01` (Branch GPS Geofence Validation)**: Enforce Branch `latitude`, `longitude`, and `attendance_radius_meters` on QR scan ([RecordQrAttendanceRequest.php](file:///home/arch13/code/laravel/RF_IS/app/Http/Requests/Attendance/RecordQrAttendanceRequest.php)).
-  - **Option A**: Hard-block check-in if distance exceeds radius (or GPS permission denied).
-  - **Option B (Recommended)**: Allow check-in with `location_warning = true` + recorded distance when outside radius/GPS unavailable, flagging the row for Coach review.
+    - **Option A**: Hard-block check-in if distance exceeds radius (or GPS permission denied).
+    - **Option B (Recommended)**: Allow check-in with `location_warning = true` + recorded distance when outside radius/GPS unavailable, flagging the row for Coach review.
 - **`TB-AT-02` (QR Auto-Expiry & Auto-`LATE` Threshold)**: Set `attendance_closes_at` TTL when generating QR ([GenerateSessionAttendanceQr.php](file:///home/arch13/code/laravel/RF_IS/app/Actions/Attendance/GenerateSessionAttendanceQr.php#L22)); mark scans after `start_time + grace_minutes` as `LATE` instead of `PRESENT`.
 - **`TB-AT-03` (Athlete Excuse Request Flow)**: Athletes submit `EXCUSED` (`Izin`/`Sakit`) requests before/on session date for Coach approval.
 
@@ -376,8 +376,8 @@ flowchart TD
 
 - **`TB-FN-01` (Resilient Monthly Tuition Cron)**: Replace the fragile exact-minute `$now->format('H:i') === $scheduledTime` check ([GenerateMonthlyTuitionBills.php](file:///home/arch13/code/laravel/RF_IS/app/Console/Commands/GenerateMonthlyTuitionBills.php#L37)) with `now >= scheduledAt` + `last_generated_period` guard and write an `ActivityLog` entry for CLI runs.
 - **`TB-FN-02` (Multi-Invoice Settlement)**:
-  - **Option A**: Allow Athlete to select multiple open bills and upload one combined transfer receipt (`batch_id`), letting Admin approve/allocate across the batch in one click.
-  - **Option B**: Integrate a Payment Gateway (Dynamic QRIS / Virtual Account) with signed webhook auto-settlement.
+    - **Option A**: Allow Athlete to select multiple open bills and upload one combined transfer receipt (`batch_id`), letting Admin approve/allocate across the batch in one click.
+    - **Option B**: Integrate a Payment Gateway (Dynamic QRIS / Virtual Account) with signed webhook auto-settlement.
 - **`TB-FN-03` (Automated Billing & Proof Notifications)**: Trigger Email / In-App / WhatsApp notifications to Athlete & Guardian contact when invoices are issued, approaching due date, or when proof is approved/rejected.
 
 ```mermaid

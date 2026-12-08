@@ -3058,14 +3058,16 @@ test('ID-07: admin edits another user avatar, invalid MIME is rejected, and the 
     const photoInput = page.locator('#profile-picture');
     await photoInput.setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') });
     await expect(page.getByText('Selected file must be an image.')).toBeVisible();
-    const invalidUpload = await page.context().request.post(new URL(`${new URL(page.url()).pathname}/profile`, page.url()).toString(), {
-        failOnStatusCode: false,
-        headers: await xsrfHeaders(page),
-        multipart: {
-            bio: 'Invalid avatar MIME must not persist.',
-            profile_picture: { name: 'invalid-avatar.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') },
-        },
-    });
+    const invalidUpload = await page
+        .context()
+        .request.post(new URL(`${new URL(page.url()).pathname}/profile`, page.url()).toString(), {
+            failOnStatusCode: false,
+            headers: await xsrfHeaders(page),
+            multipart: {
+                bio: 'Invalid avatar MIME must not persist.',
+                profile_picture: { name: 'invalid-avatar.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') },
+            },
+        });
     expect(invalidUpload.status(), 'Server rejects invalid avatar MIME').toBe(422);
 
     const pngDataUrl = await page.evaluate(() => {
@@ -3277,9 +3279,7 @@ test('RP-04 and UI-01: admin members and instructors summaries render formatted 
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     }
     await page.goto('/training-schedule');
-    await expect(
-        page.getByRole('button', { name: /^(Card|Cards|Kartu)$/ }),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /^(Card|Cards|Kartu)$/ })).toBeVisible();
     await page.goto('/locale/id');
 
     await logout(page);

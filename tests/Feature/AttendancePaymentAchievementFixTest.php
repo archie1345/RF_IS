@@ -88,7 +88,7 @@ test('athlete can see and upload proof for a tuition bill issued to their user a
         ->get(route('payments.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('rows.0.payment_id', $payment->payment_id));
 
     $this->actingAs($athleteUser)
@@ -129,7 +129,7 @@ test('achievement upload is linked and visible on the achievements page', functi
         ->get(route('achievements.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AchievementsPage')
+            ->component('profiles/AchievementsPage')
             ->where('achievements.0.file_name', 'result.pdf')
             ->where('achievements.0.file_url', route('user-files.download', $achievement->file)));
 });

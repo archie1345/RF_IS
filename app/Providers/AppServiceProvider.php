@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Models\TrainingSession;
-use App\Policies\SessionPolicy;
+use App\Policies\TrainingSessionPolicy;
 use App\Services\PublicContactSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureRateLimiting();
 
-        Gate::policy(TrainingSession::class, SessionPolicy::class);
+        Gate::policy(TrainingSession::class, TrainingSessionPolicy::class);
         Route::model('session', TrainingSession::class);
         if (app()->environment(['production', 'staging']) || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

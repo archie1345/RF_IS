@@ -94,7 +94,7 @@ it('resolves a session UUID to its own attendance sheet and preserves numeric ID
         ->get(route('sessions.attendance', $target->uuid))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('SessionAttendancePage')
+            ->component('attendance/SessionAttendancePage')
             ->where('session.id', $target->training_session_id)
             ->where('session.title', 'Target Session'));
 
@@ -120,7 +120,7 @@ it('shows coaches only managed sessions and open sessions needing assistance', f
         ->get(route('sessions.index', ['visibility' => 'all']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('SessionsPage')
+            ->component('training/TrainingSessionsPage')
             ->has('rows', 2)
             ->where('rows.0.session_id', $managed->training_session_id)
             ->where('rows.0.can_manage', true)

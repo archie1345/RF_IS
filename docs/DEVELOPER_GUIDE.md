@@ -12,17 +12,17 @@ Controllers coordinate requests and responses. Form Requests validate inputs. Ac
 
 ## Main modules
 
-| Workflow | Backend entry points | Frontend entry points |
-| --- | --- | --- |
-| Authentication and invitations | Fortify provider/actions; `routes/auth.php`; account lifecycle controllers | `resources/js/pages/auth` |
-| Dashboard and navigation | `DashboardController`; `HandleInertiaRequests` | `Dashboard.vue`; `AppHeader.vue`; `AppSidebar.vue` |
-| People, profiles, and accounts | `UserDirectoryController`; `ProfileAccessController`; `Settings/ProfileController`; profile requests/actions | `AthletesPage.vue`; `profiles/`; settings pages |
-| Training schedules and sessions | `WeeklyScheduleController`; `SessionController`; `GenerateWeeklyTrainingSessions` | `WeeklySchedulePage.vue`; `SessionsPage.vue`; session components |
-| Attendance and QR | `AttendanceController`; `AttendanceScanController`; `SessionAttendanceQrController`; `AttendanceVisibilityService`; `SessionEligibilityService` | `AttendancePage.vue`; `AttendanceScanPage.vue`; `SessionAttendancePage.vue` |
-| Billing, payments, and payroll | `PaymentController`; `BillingSettingsController`; `PaymentVisibilityService`; `BillingInvoiceGenerator`; admin feature controllers | `PaymentsPage.vue`; billing/admin feature pages |
-| Championships and results | `ChampionshipController`; championship page/export/payment controllers | `ChampionshipsPage.vue`; `ChampionshipDetailPage.vue`; `EventHistoryPage.vue` |
-| Files and privacy | `UserFileController`; `PaymentProofFileController`; `UserFile` and `Payment` storage helpers | profile, achievement, payment, and file-upload components |
-| Announcements and activity | `AnnouncementController`; `ActivityLogController` | `AnnouncementsPage.vue`; activity-log admin page |
+| Workflow                        | Backend entry points                                                                                                                            | Frontend entry points                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Authentication and invitations  | Fortify provider/actions; `routes/auth.php`; account lifecycle controllers                                                                      | `resources/js/pages/auth`                                                     |
+| Dashboard and navigation        | `DashboardController`; `HandleInertiaRequests`                                                                                                  | `Dashboard.vue`; `AppHeader.vue`; `AppSidebar.vue`                            |
+| People, profiles, and accounts  | `UserDirectoryController`; `ProfileAccessController`; `Settings/ProfileController`; profile requests/actions                                    | `AthletesPage.vue`; `profiles/`; settings pages                               |
+| Training schedules and sessions | `WeeklyScheduleController`; `SessionController`; `GenerateWeeklyTrainingSessions`                                                               | `WeeklySchedulePage.vue`; `SessionsPage.vue`; session components              |
+| Attendance and QR               | `AttendanceController`; `AttendanceScanController`; `SessionAttendanceQrController`; `AttendanceVisibilityService`; `SessionEligibilityService` | `AttendancePage.vue`; `AttendanceScanPage.vue`; `SessionAttendancePage.vue`   |
+| Billing, payments, and payroll  | `PaymentController`; `BillingSettingsController`; `PaymentVisibilityService`; `BillingInvoiceGenerator`; admin feature controllers              | `PaymentsPage.vue`; billing/admin feature pages                               |
+| Championships and results       | `ChampionshipController`; championship page/export/payment controllers                                                                          | `ChampionshipsPage.vue`; `ChampionshipDetailPage.vue`; `EventHistoryPage.vue` |
+| Files and privacy               | `UserFileController`; `PaymentProofFileController`; `UserFile` and `Payment` storage helpers                                                    | profile, achievement, payment, and file-upload components                     |
+| Announcements and activity      | `AnnouncementController`; `ActivityLogController`                                                                                               | `AnnouncementsPage.vue`; activity-log admin page                              |
 
 API routes are in `routes/api.php`. Settings and profile routes are in `routes/settings.php`. Console commands and scheduled tasks are in `routes/console.php`.
 

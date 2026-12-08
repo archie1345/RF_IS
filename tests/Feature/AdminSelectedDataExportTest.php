@@ -1,6 +1,6 @@
 <?php
 
-use App\Exports\MultiSheetExport;
+use App\Exports\MultiSheetWorkbookExport;
 use App\Models\User;
 use App\Services\AdminDataExportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +60,7 @@ test('admin can choose the exact Excel columns to export', function () {
         ]))
         ->assertOk();
 
-    Excel::assertDownloaded('System_Data_Export_2026-07-28_1030.xlsx', function (MultiSheetExport $export): bool {
+    Excel::assertDownloaded('System_Data_Export_2026-07-28_1030.xlsx', function (MultiSheetWorkbookExport $export): bool {
         $sheets = $export->sheets();
 
         return count($sheets) === 1 && $sheets[0]->headings() === ['Name', 'Email', 'Account Status'];

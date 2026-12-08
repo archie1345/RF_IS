@@ -154,7 +154,7 @@ it('shows a valid scan confirmation page for an eligible athlete', function () {
         ->get(route('attendance.scan.show', $token))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AttendanceScanPage')
+            ->component('attendance/AttendanceScanPage')
             ->where('session.id', $session->training_session_id)
             ->where('athlete.athlete_id', $athlete->athlete_id)
             ->where('canSubmit', true));
@@ -172,7 +172,7 @@ it('allows an eligible athlete to view and submit QR attendance from a desktop b
         ->get(route('attendance.scan.show', $token))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AttendanceScanPage')
+            ->component('attendance/AttendanceScanPage')
             ->where('canSubmit', true));
 
     $this->actingAs($athleteUser)
@@ -339,7 +339,7 @@ it('lets athletes view their resulting attendance on the attendance page', funct
         ->get(route('attendance.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AttendancePage')
+            ->component('attendance/AttendancePage')
             ->where('rows.0.athlete_id', $athlete->athlete_id)
             ->where('rows.0.status_value', AttendanceStatus::PRESENT));
 });

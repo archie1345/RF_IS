@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings, Globe } from '@lucide/vue';
+import { LogOut, Settings, Globe, Monitor, Moon, Sun } from '@lucide/vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -10,14 +10,24 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
     DropdownMenuPortal,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import UserInfo from '@/components/UserInfo.vue';
 
+import { useAppearance } from '@/composables/useAppearance';
 import { useI18n } from '@/composables/useI18n';
 import { logout } from '@/routes';
 import type { Props } from './UserMenuContent.types';
 
 const { t } = useI18n();
+const { appearance, updateAppearance } = useAppearance();
+
+const setAppearance = (value: unknown) => {
+    if (value === 'light' || value === 'dark' || value === 'system') {
+        updateAppearance(value);
+    }
+};
 
 const handleLogout = () => {
     router.flushAll();
@@ -48,6 +58,30 @@ defineProps<Props>();
                 <DropdownMenuItem as="a" href="/locale/en" class="cursor-pointer">
                     {{ t('English') }}
                 </DropdownMenuItem>
+            </DropdownMenuSubContent>
+        </DropdownMenuPortal>
+    </DropdownMenuSub>
+
+    <DropdownMenuSub>
+        <DropdownMenuSubTrigger class="cursor-pointer">
+            <Sun v-if="appearance === 'light'" class="mr-2 h-4 w-4" />
+            <Moon v-else-if="appearance === 'dark'" class="mr-2 h-4 w-4" />
+            <Monitor v-else class="mr-2 h-4 w-4" />
+            {{ t('Tema') }}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup :model-value="appearance" @update:model-value="setAppearance">
+                    <DropdownMenuRadioItem value="light" class="cursor-pointer">
+                        <Sun class="mr-2 h-4 w-4" />{{ t('Light') }}
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="dark" class="cursor-pointer">
+                        <Moon class="mr-2 h-4 w-4" />{{ t('Dark') }}
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="system" class="cursor-pointer">
+                        <Monitor class="mr-2 h-4 w-4" />{{ t('System') }}
+                    </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
         </DropdownMenuPortal>
     </DropdownMenuSub>

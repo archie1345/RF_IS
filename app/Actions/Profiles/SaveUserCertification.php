@@ -4,7 +4,7 @@ namespace App\Actions\Profiles;
 
 use App\Models\User;
 use App\Models\UserCertification;
-use App\Support\Profile\ProfileMedia;
+use App\Support\Profile\ProfileMediaStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -12,7 +12,7 @@ use Throwable;
 
 class SaveUserCertification
 {
-    public function __construct(private readonly ProfileMedia $profileMedia) {}
+    public function __construct(private readonly ProfileMediaStorage $profileMedia) {}
 
     public function store(User $user, array $data, Request $request): UserCertification
     {

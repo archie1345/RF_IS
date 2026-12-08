@@ -159,6 +159,26 @@ it('respects training holidays and manual session overrides during weekly genera
         'session_title' => 'Wednesday Class',
         'is_active' => true,
     ]);
+    $manualSession = TrainingSession::query()->create([
+        'branch_id' => $branch->branch_id,
+        'group_id' => $group->group_id,
+        'coach_id' => $coach->coach_id,
+        'title' => 'Manual Tuesday Session',
+        'session_date' => '2026-12-08',
+        'start_time' => '18:00:00',
+        'end_time' => '19:00:00',
+        'status' => SessionStatus::CONFIRMED,
+    ]);
+    $otherBranch = Branch::query()->create(['branch_name' => 'Other Holiday Branch', 'location' => 'Malang', 'is_active' => true]);
+    $otherBranchSession = TrainingSession::query()->create([
+        'branch_id' => $otherBranch->branch_id,
+        'coach_id' => $coach->coach_id,
+        'title' => 'Other Branch Tuesday Session',
+        'session_date' => '2026-12-08',
+        'start_time' => '18:00:00',
+        'end_time' => '19:00:00',
+        'status' => SessionStatus::CONFIRMED,
+    ]);
 
     $this->actingAs($admin)
         ->post(route('admin.training-holidays.store'), [
@@ -169,11 +189,39 @@ it('respects training holidays and manual session overrides during weekly genera
         ->assertRedirect();
 
     expect(TrainingHoliday::query()->whereDate('holiday_date', '2026-12-08')->count())->toBe(1);
+    expect(TrainingSession::withTrashed()->find($manualSession->training_session_id)?->trashed())->toBeTrue()
+        ->and(TrainingSession::query()->find($otherBranchSession->training_session_id))->not->toBeNull();
+
+    $this->post(route('sessions.store'), [
+        'branch_id' => $branch->branch_id,
+        'group_id' => $group->group_id,
+        'coach_id' => $coach->coach_id,
+        'title' => 'Blocked Tuesday Session',
+        'session_date' => '2026-12-08',
+        'start_time' => '17:00',
+        'end_time' => '18:00',
+        'status' => SessionStatus::CONFIRMED,
+        'session_type' => 'regular',
+    ])->assertSessionHasErrors('session_date');
 
     app(GenerateWeeklyTrainingSessions::class)->handle(Carbon::parse('2026-12-07'), Carbon::parse('2026-12-13'));
 
     expect(TrainingSession::query()->where('weekly_training_schedule_id', $tuesdaySchedule->id)->count())->toBe(0);
     $wedSession = TrainingSession::query()->where('weekly_training_schedule_id', $wednesdaySchedule->id)->firstOrFail();
+
+    $this->actingAs($admin)
+        ->put(route('sessions.update', $wedSession), [
+            'branch_id' => $branch->branch_id,
+            'group_id' => $group->group_id,
+            'coach_id' => $coach->coach_id,
+            'title' => 'Blocked Holiday Session',
+            'session_date' => '2026-12-08',
+            'start_time' => '17:00',
+            'end_time' => '18:30',
+            'status' => SessionStatus::CONFIRMED,
+            'session_type' => 'regular',
+        ])
+        ->assertSessionHasErrors('session_date');
 
     $this->actingAs($admin)
         ->put(route('sessions.update', $wedSession), [

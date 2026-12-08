@@ -96,49 +96,31 @@ async function closeQr(): Promise<void> {
 </script>
 
 <template>
-    <section
-        class="overflow-hidden rounded-2xl border border-l-4 shadow-sm"
-        :class="
-            props.qr.is_active
-                ? 'border-emerald-300 border-l-emerald-500 bg-emerald-50/25 ring-1 ring-emerald-500/15 dark:border-emerald-800 dark:border-l-emerald-400 dark:bg-emerald-950/15'
-                : 'border-border border-l-brand-blue bg-card'
-        "
-    >
+    <section class="overflow-hidden rounded-xl border bg-card">
         <div class="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
-            <div class="flex min-w-0 items-start gap-3">
-                <div
-                    class="flex size-11 shrink-0 items-center justify-center rounded-xl"
-                    :class="
-                        props.qr.is_active
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                            : 'bg-sky-50 text-brand-blue dark:bg-sky-950/60 dark:text-sky-300'
-                    "
-                >
-                    <QrCode class="size-6" />
-                </div>
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="font-semibold">QR attendance atlet</h2>
-                        <span
-                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-                            :class="
-                                props.qr.is_active
-                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
-                                    : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                            "
-                        >
-                            <span v-if="props.qr.is_active" class="size-2 animate-pulse rounded-full bg-emerald-500" />
-                            {{ props.qr.is_active ? 'Terbuka' : 'Tertutup' }}
-                        </span>
-                    </div>
-                    <p class="mt-1 text-sm leading-6 text-muted-foreground">
-                        {{
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <QrCode class="size-4 shrink-0 text-muted-foreground" />
+                    <h2 class="font-semibold">QR attendance atlet</h2>
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        :class="
                             props.qr.is_active
-                                ? 'QR tetap aktif sampai admin atau pelatih menekan Tutup QR.'
-                                : 'Tekan Buka QR saat atlet sudah siap melakukan check-in.'
-                        }}
-                    </p>
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-muted text-muted-foreground'
+                        "
+                    >
+                        <span v-if="props.qr.is_active" class="size-2 animate-pulse rounded-full bg-emerald-500" />
+                        {{ props.qr.is_active ? 'Terbuka' : 'Tertutup' }}
+                    </span>
                 </div>
+                <p class="mt-1 text-sm leading-6 text-muted-foreground">
+                    {{
+                        props.qr.is_active
+                            ? 'QR tetap aktif sampai admin atau pelatih menekan Tutup QR.'
+                            : 'Tekan Buka QR saat atlet sudah siap melakukan check-in.'
+                    }}
+                </p>
             </div>
 
             <div v-if="!props.qr.is_active" class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -182,7 +164,7 @@ async function closeQr(): Promise<void> {
         </div>
 
         <div v-if="props.qr.is_active" class="grid gap-5 p-4 md:grid-cols-[minmax(16rem,22rem)_1fr] md:p-5">
-            <div class="flex items-center justify-center rounded-2xl border bg-white p-4">
+            <div class="flex items-center justify-center rounded-xl border bg-white p-4">
                 <img
                     v-if="qrDataUrl"
                     :src="qrDataUrl"

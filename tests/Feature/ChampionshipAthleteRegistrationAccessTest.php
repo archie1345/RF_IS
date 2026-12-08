@@ -71,7 +71,7 @@ test('athlete sees every participant but can edit only their own championship en
         ->get(route('championships.show', $event))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('ChampionshipDetailPage')
+            ->component('championships/ChampionshipDetailPage')
             ->where('event.registration_open', true)
             ->has('athleteRows', 2)
             ->where('athleteRows.0.registration_id', $ownRegistration->evrid)
@@ -100,7 +100,7 @@ test('registered athlete receives edit state instead of another registration act
         ->get(route('championships.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('ChampionshipsPage')
+            ->component('championships/ChampionshipsPage')
             ->where('rows.0.registration_open', true)
             ->where('rows.0.can_edit_registration', true)
             ->where('rows.0.my_registration.registration_id', $registration->evrid)

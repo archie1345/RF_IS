@@ -92,13 +92,13 @@ const statusLabel: Record<AdminAccountRow['status'], string> = {
 };
 
 const columns: TableColumn[] = [
-    { key: 'name', label: 'Name' },
+    { key: 'name', label: 'Name', mobileVisible: true },
     { key: 'email', label: 'Contact' },
-    { key: 'roleLabel', label: 'Roles' },
+    { key: 'roleLabel', label: 'Roles', mobileVisible: true },
     { key: 'branch', label: 'Branch' },
-    { key: 'statusLabel', label: 'Status' },
-    { key: 'createdAt', label: 'Created' },
-    { key: 'deletedAt', label: 'Deleted At' },
+    { key: 'statusLabel', label: 'Status', mobileVisible: true },
+    { key: 'createdAt', label: 'Created', desktopVisible: false },
+    { key: 'deletedAt', label: 'Deleted At', desktopVisible: false },
 ];
 
 const rows = computed<TableRow[]>(() =>
@@ -371,8 +371,7 @@ function confirmPendingAction(): void {
                     {{ editingId !== null ? 'Edit account' : 'Create user account' }}
                 </DialogTitle>
                 <DialogDescription>
-                    Admin-only account creation. Use multiple roles when the same person is both a coach, athlete, or
-                    admin.
+                    Hanya admin yang dapat membuat akun. Pilih semua peran yang sesuai, seperti pelatih dan atlet.
                 </DialogDescription>
             </DialogHeader>
 

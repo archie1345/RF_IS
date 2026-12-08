@@ -35,7 +35,7 @@ const form = ref({
 });
 
 const columns: TableColumn[] = [
-    { key: 'name', label: 'Branch' },
+    { key: 'name', label: 'Branch', mobileVisible: true },
     { key: 'location', label: 'Location' },
 ];
 
@@ -121,10 +121,7 @@ function submit() {
                         <UserRoundCog class="size-5" />
                         {{ editingId ? 'Edit branch' : 'Create branch' }}
                     </DialogTitle>
-                    <DialogDescription>
-                        This dialog is intentionally parallel to the account flow so branch and group management can
-                        expand without duplicating table markup.
-                    </DialogDescription>
+                    <DialogDescription> Masukkan nama dan lokasi cabang. </DialogDescription>
                 </DialogHeader>
 
                 <div class="grid gap-4 py-2">

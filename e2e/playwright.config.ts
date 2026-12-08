@@ -51,17 +51,17 @@ export default defineConfig({
     projects: [
         {
             name: 'desktop-chromium',
-            testMatch: /(?:smoke|role-workflows)\.test\.ts/,
+            testMatch: /(?:smoke|role-workflows|data-table-filters)\.test\.ts/,
             use: { ...devices['Desktop Chrome'] },
         },
         {
             name: 'mobile-small-chromium',
-            testMatch: /mobile-workflows\.test\.ts/,
+            testMatch: /(?:mobile-workflows|data-table-filters)\.test\.ts/,
             use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } },
         },
         {
             name: 'mobile-large-chromium',
-            testMatch: /mobile-workflows\.test\.ts/,
+            testMatch: /(?:mobile-workflows|data-table-filters)\.test\.ts/,
             use: { ...devices['Pixel 7'], viewport: { width: 412, height: 915 } },
         },
     ],

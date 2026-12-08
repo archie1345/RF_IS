@@ -71,7 +71,7 @@ it('shows coaches schedules from multi-coach class assignments and hides unrelat
         ->get(route('training-schedule.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('WeeklySchedulePage')
+            ->component('training/WeeklySchedulePage')
             ->has('weeklySchedules', 1)
             ->where('weeklySchedules.0.title', 'Visible Multi Coach Schedule')
             ->where('canManageSchedule', true));

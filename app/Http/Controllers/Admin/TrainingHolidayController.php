@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class TrainingHolidayController extends Controller
@@ -41,24 +40,23 @@ class TrainingHolidayController extends Controller
 
             $removed = 0;
 
-            if ($date > now()->toDateString()) {
+            if ($date >= now()->toDateString()) {
                 TrainingSession::query()
                     ->whereDate('session_date', $date)
-                    ->whereNotNull('weekly_training_schedule_id')
                     ->when(
                         $holiday->branch_id !== null,
                         fn ($query) => $query->where('branch_id', $holiday->branch_id),
                     )
-                    ->when(
-                        Schema::hasColumn('training_sessions', 'is_manually_overridden'),
-                        fn ($query) => $query->where('is_manually_overridden', false),
-                    )
+                    ->when($date === now()->toDateString(), fn ($query) => $query->where('start_time', '>', now()->format('H:i:s')))
                     ->get()
                     ->each(function (TrainingSession $session) use (&$removed): void {
                         $hasHistory = $session->attendances()
                             ->where(function ($query): void {
                                 $query->where('status', '!=', AttendanceStatus::ABSENT)
-                                    ->orWhereNotNull('checked_in_at');
+                                    ->orWhereNotNull('checked_in_at')
+                                    ->orWhere(function ($notesQuery): void {
+                                        $notesQuery->whereNotNull('notes')->whereRaw("TRIM(notes) != ''");
+                                    });
                             })
                             ->exists();
 

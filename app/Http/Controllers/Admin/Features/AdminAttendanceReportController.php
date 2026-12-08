@@ -371,7 +371,7 @@ class AdminAttendanceReportController extends BaseAdminFeatureController
 
     private function renderAttendanceReport(string $title, string $subtitle, array $columns, string $emptyText, string $mode, array $rows, CarbonInterface $from, CarbonInterface $to, string $month, string $exportUrl, array $extra = []): Response
     {
-        return Inertia::render('AdminAttendanceReportPage', array_merge([
+        return Inertia::render('admin/AdminAttendanceReportPage', array_merge([
             'mode' => $mode,
             'title' => $title,
             'subtitle' => $subtitle,

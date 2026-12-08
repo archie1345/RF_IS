@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { CheckSquare2, Download, FileSpreadsheet, Square } from '@lucide/vue';
+import { CheckSquare2, Download, Square } from '@lucide/vue';
 import { computed, ref, watch, reactive } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
@@ -205,17 +205,12 @@ watch(datasetKeys, resetDatasetSelection, { immediate: true });
             </PageSection>
 
             <div class="grid min-w-0 gap-5 xl:grid-cols-[minmax(18rem,0.72fr)_minmax(0,1.28fr)]">
-                <section class="grid content-start gap-5 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
-                    <div class="flex items-start gap-3">
-                        <span class="rounded-xl bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-300">
-                            <FileSpreadsheet class="size-5" />
-                        </span>
-                        <div>
-                            <h2 class="font-semibold">Dataset and filters</h2>
-                            <p class="text-sm leading-5 text-muted-foreground">
-                                Filters apply before the workbook is generated.
-                            </p>
-                        </div>
+                <section class="grid content-start gap-5 rounded-xl border bg-card p-4 sm:p-5">
+                    <div>
+                        <h2 class="font-semibold">Dataset and filters</h2>
+                        <p class="mt-0.5 text-sm leading-5 text-muted-foreground">
+                            Filters apply before the workbook is generated.
+                        </p>
                     </div>
 
                     <FormSelectField
@@ -329,7 +324,7 @@ watch(datasetKeys, resetDatasetSelection, { immediate: true });
                     </div>
                 </section>
 
-                <section class="min-w-0 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+                <section class="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
                         <div>
                             <h2 class="font-semibold">Columns</h2>

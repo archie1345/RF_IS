@@ -18,7 +18,7 @@ use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\UserAchievement;
 use App\Models\UserCertification;
 use App\Models\UserFile;
-use App\Support\Profile\ProfilePageData;
+use App\Support\Profile\ProfileViewDataBuilder;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +30,7 @@ use Inertia\Response;
 class ProfileController extends Controller
 {
     public function __construct(
-        private readonly ProfilePageData $profilePageData,
+        private readonly ProfileViewDataBuilder $profilePageData,
     ) {}
 
     public function edit(Request $request): Response

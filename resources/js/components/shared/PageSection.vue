@@ -18,7 +18,7 @@ defineProps<{
             class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
             <div class="min-w-0 space-y-1">
-                <h2 v-if="title" class="text-xl font-semibold tracking-tight break-words text-foreground sm:text-2xl">
+                <h2 v-if="title" class="text-2xl font-semibold tracking-tight break-words text-foreground">
                     {{ t(title) }}
                 </h2>
                 <p v-if="description" class="max-w-3xl text-sm leading-6 break-words text-muted-foreground">

@@ -239,7 +239,7 @@ it('shows athletes their active group schedules and dedicated private schedules 
         ->get(route('training-schedule.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('WeeklySchedulePage')
+            ->component('training/WeeklySchedulePage')
             ->has('weeklySchedules', 2)
             ->where('weeklySchedules.0.title', 'Own Group')
             ->where('weeklySchedules.1.title', 'Own Private'));

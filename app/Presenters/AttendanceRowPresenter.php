@@ -3,14 +3,14 @@
 namespace App\Presenters;
 
 use App\Models\Attendance;
-use App\Presenters\Concerns\FormatsPresenterData;
+use App\Presenters\Concerns\FormatsPresenterValues;
 use App\Services\AttendanceVisibilityService;
 use App\Support\Domain\AttendanceStatus;
 use Illuminate\Support\Carbon;
 
 class AttendanceRowPresenter
 {
-    use FormatsPresenterData;
+    use FormatsPresenterValues;
 
     public function __construct(private readonly AttendanceVisibilityService $attendanceVisibility) {}
 

@@ -11,9 +11,8 @@ const props = withDefaults(
         description?: string;
     }>(),
     {
-        title: 'Form Validation / Validasi Form',
-        description:
-            'Please review the fields below and fix the backend validation errors. / Periksa kolom berikut dan perbaiki error validasi backend.',
+        title: 'Validasi formulir',
+        description: 'Periksa kolom berikut dan perbaiki kesalahan validasi.',
     },
 );
 
