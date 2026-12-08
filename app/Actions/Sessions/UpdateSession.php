@@ -5,6 +5,7 @@ namespace App\Actions\Sessions;
 use App\Actions\Attendance\InitializeSessionAttendance;
 use App\Models\Attendance;
 use App\Models\CoachAttendance;
+use App\Models\TrainingHoliday;
 use App\Models\TrainingSession;
 use App\Models\User;
 use App\Services\SessionVisibilityService;
@@ -41,6 +42,15 @@ class UpdateSession
                 $user->isAdmin() || $this->sessionVisibility->coachCanAccessSession($user, $lockedSession),
                 403,
             );
+
+            if (TrainingHoliday::blocksDateAndBranch(
+                Carbon::parse((string) ($validated['session_date'] ?? $lockedSession->session_date))->toDateString(),
+                (int) ($validated['branch_id'] ?? $lockedSession->branch_id),
+            )) {
+                throw ValidationException::withMessages([
+                    'session_date' => 'Sessions cannot be scheduled on a holiday for the selected branch.',
+                ]);
+            }
 
             $this->assertHistoricalIdentityIsUnchanged($lockedSession, $validated);
 

@@ -1,8 +1,8 @@
 import type { TableColumn } from '@/types/resource-table';
 
 export const athleteRosterBaseColumns: TableColumn[] = [
-    { key: 'member_number', label: 'Nomor Anggota' },
-    { key: 'athlete', label: 'Atlet' },
+    { key: 'member_number', label: 'Nomor Anggota', mobileVisible: true },
+    { key: 'athlete', label: 'Atlet', mobileVisible: true },
     { key: 'account_email', label: 'Email' },
     { key: 'branch', label: 'Lokasi' },
     { key: 'group', label: 'Kelas' },
@@ -11,13 +11,13 @@ export const athleteRosterBaseColumns: TableColumn[] = [
 export const athleteRosterTrailingColumns: TableColumn[] = [
     { key: 'joined_at', label: 'Tanggal Bergabung' },
     { key: 'geup', label: 'Geup' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 export const coachRosterColumns: TableColumn[] = [
-    { key: 'name', label: 'Name' },
+    { key: 'name', label: 'Name', mobileVisible: true },
     { key: 'email', label: 'Email' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
     { key: 'specialization', label: 'Specialization' },
 ];
 

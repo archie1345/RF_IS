@@ -44,7 +44,7 @@ const configured = computed(() => Boolean(props.imageUrl));
                 aria-label="Placeholder QRIS belum dikonfigurasi"
             >
                 <QrCode class="size-20" aria-hidden="true" />
-                <span class="text-xs font-semibold tracking-wider uppercase">QRIS placeholder</span>
+                <span class="text-xs font-semibold tracking-wider uppercase">QRIS belum dikonfigurasi</span>
             </div>
         </div>
 

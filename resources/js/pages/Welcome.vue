@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
                         <a
                             href="#club"
                             class="group inline-flex shrink-0 items-center gap-3 text-xs font-bold tracking-[0.18em] uppercase"
-                            >Tentang club
+                            >Tentang klub
                             <span
                                 class="flex size-9 items-center justify-center rounded-full border border-white/35 transition group-hover:border-[#d0e848] group-hover:bg-[#d0e848] group-hover:text-[#0d0e10]"
                                 ><ArrowUpRight class="size-4" aria-hidden="true" /></span
@@ -318,9 +318,7 @@ onBeforeUnmount(() => {
         <section id="club" class="relative mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div data-reveal class="mb-12 grid gap-8 lg:grid-cols-[0.65fr_1fr] lg:items-end">
                 <div>
-                    <p class="text-[11px] font-bold tracking-[0.22em] text-[#4892e8] uppercase">
-                        /// Rhino Fighter club
-                    </p>
+                    <p class="text-[11px] font-bold tracking-[0.22em] text-[#4892e8] uppercase">Rhino Fighter Club</p>
                     <h2
                         class="mt-4 max-w-xl text-4xl leading-[0.95] font-black tracking-[-0.06em] uppercase sm:text-6xl"
                     >
@@ -507,7 +505,7 @@ onBeforeUnmount(() => {
                 <span>Rhino Fighter Taekwondo Club</span> </span
             ><span class="text-[#d0e848]">Train hard. Move sharp.</span
             ><a :href="instagramUrl" target="_blank" rel="noopener noreferrer" class="transition hover:text-white"
-                >@taekwondo_rhino_fighter ↗</a
+                >Instagram: @taekwondo_rhino_fighter</a
             >
         </footer>
         <a

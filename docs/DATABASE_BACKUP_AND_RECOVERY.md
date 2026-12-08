@@ -60,11 +60,9 @@ The final production-mode browser run used only a unique disposable schema and u
 
 The expanded 70-case production-mode rerun completed with 68 passed and two Mailpit-only skips. The post-run source query still returned `rf_is:43 tables:1 user:77 migrations:batch 3`; no temporary E2E schema or user remained. The final guarded development full run completed with 66 passed and four persistent-storage cases skipped, restored the 42-table/13-user/79-migration seed state, and retained the named volume. Subsequent focused billing desktop/mobile and account-lifecycle runs also completed their guarded restore. The latest verified pre-reset dump is `/home/arch13/.local/state/rf-is/mysql/pre-reset-20261027T201548Z.VYg1Vg.sql` (mode 0600, SHA-256 `64a34aa71ff831f7432689cf0d2c8e9a2254bbcf94351f762540d2005bd1f3ae`). The focused production-mode billing and account-lifecycle runs used disposable schemas; the source schema remained `43 tables / 1 user / 77 migrations / batch 3` and the temporary app, proxy, schema, and user were removed. The development lifecycle regression created and permanently deleted only a uniquely named synthetic account during the guarded browser run; post-test reset restored 42 tables, 13 users, 79 migrations in batch 1, and the named volume remained intact.
 
-
 ### Final guarded E2E backup — 2026-10-28
 
 The final development browser runner created and restore-verified /home/arch13/.local/state/rf-is/mysql/pre-reset-20261027T234258Z.ktAyRM.sql (SHA-256 b783358a777a7fbbcb6757d0711cd351da2fa494bdf715688696f1ba50012d34). The test cleanup restored the deterministic development seed state: 42 tables, 13 synthetic users, 79 migrations in batch 1, five groups, 18 sessions, 22 payments, and four events. The existing named volume was retained. The final production-mode browser suite used only a temporary schema/user and tmpfs storage; its source-schema checks remained unchanged and cleanup removed those temporary database objects.
-
 
 ### Final full-suite restore verification — 2026-10-28
 
@@ -83,4 +81,3 @@ Docker Engine 29.9.2 is reachable. `rf-db` was already running healthy after Doc
 The interrupted run's disposable schema/user `rfis_e2e_20261028114219_66972`, exited app/proxy containers `rfis-production-audit-20261028114219_66972` and `rfis-production-audit-proxy-20261028114219_66972`, and `/tmp/rfis-production-audit-proxy.8vrmkm/Caddyfile` remain. The later guarded audits removed their own temporary schema/user, app/proxy containers, and proxy directory. The interrupted resources were left untouched under the explicit no-destructive-database instruction.
 
 The current development schema was queried read-only and remains at `42 tables / 13 users / 79 migrations in batch 1 / 5 training groups / 18 sessions / 22 payments / 4 events`. The development-role runner was not run: its verified backup helper then performs `migrate:fresh --seed` against persistent `laravel`, which does not restore the original row set. Use a disposable clone for Mailpit-backed development workflows.
-

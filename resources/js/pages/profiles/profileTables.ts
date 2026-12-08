@@ -2,7 +2,7 @@ import type { ProfileAchievement, ProfileCertification } from '@/pages/profiles/
 import type { TableColumn, TableRow } from '@/types/resource-table';
 
 export const certificationColumns: TableColumn[] = [
-    { key: 'cert_type', label: 'Type' },
+    { key: 'cert_type', label: 'Type', mobileVisible: true },
     { key: 'title', label: 'Title' },
     { key: 'issuer', label: 'Issuer' },
     { key: 'certified_at', label: 'Certified' },
@@ -12,8 +12,8 @@ export const certificationColumns: TableColumn[] = [
 ];
 
 export const achievementColumns: TableColumn[] = [
-    { key: 'championship_name', label: 'Championship' },
-    { key: 'medal', label: 'Medal' },
+    { key: 'championship_name', label: 'Championship', mobileVisible: true },
+    { key: 'medal', label: 'Medal', mobileVisible: true },
     { key: 'location', label: 'Location' },
     { key: 'event_date', label: 'Date' },
     { key: 'class_name', label: 'Class' },

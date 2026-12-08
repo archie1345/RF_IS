@@ -185,7 +185,7 @@ async function removeAnnouncement(row: TableRow): Promise<void> {
                     />
                 </div>
 
-                <div v-else class="rounded-2xl border border-dashed p-10 text-center">
+                <div v-else class="rounded-xl border border-dashed p-10 text-center">
                     <Megaphone class="mx-auto size-9 text-muted-foreground" />
                     <p class="mt-3 font-semibold">Tidak ada pengumuman yang cocok</p>
                     <p class="mt-1 text-sm text-muted-foreground">

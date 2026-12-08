@@ -49,6 +49,15 @@ class TrainingHoliday extends Model
         return ['uuid'];
     }
 
+    public static function blocksDateAndBranch(string $isoDate, ?int $branchId): bool
+    {
+        return self::query()
+            ->where('is_active', true)
+            ->whereDate('holiday_date', $isoDate)
+            ->where(fn ($query) => $query->whereNull('branch_id')->orWhere('branch_id', $branchId))
+            ->exists();
+    }
+
     public function getRouteKeyName(): string
     {
         return 'uuid';
