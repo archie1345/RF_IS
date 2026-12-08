@@ -25,7 +25,19 @@ return [
     ))),
 
     'allowed_origins_patterns' => array_values(array_filter(array_map(
-        'trim',
+        static function (string $pattern): string {
+            $pattern = trim($pattern);
+
+            if ($pattern === '') {
+                return '';
+            }
+
+            if (@preg_match($pattern, '') !== false) {
+                return $pattern;
+            }
+
+            return '#'.str_replace('#', '\#', $pattern).'#';
+        },
         explode(',', (string) env('CORS_ALLOWED_ORIGIN_PATTERNS', '')),
     ))),
 
