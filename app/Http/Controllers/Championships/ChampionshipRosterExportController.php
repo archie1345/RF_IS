@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Championships;
 
+use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\EventAccessService;
 use App\Support\ActivityLogger;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class ChampionshipExportController extends Controller
+class ChampionshipRosterExportController extends Controller
 {
     public function __construct(private readonly EventAccessService $eventAccess) {}
 

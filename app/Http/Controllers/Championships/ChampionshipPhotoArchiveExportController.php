@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Championships;
 
+use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Support\ActivityLogger;
 use App\Support\CsvCell;
@@ -13,7 +14,7 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use ZipArchive;
 
-class EventAthletePhotoExportController extends Controller
+class ChampionshipPhotoArchiveExportController extends Controller
 {
     public function __invoke(Request $request, Event $event): BinaryFileResponse
     {

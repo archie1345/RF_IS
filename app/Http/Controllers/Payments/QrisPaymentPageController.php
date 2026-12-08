@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Payments;
 
+use App\Http\Controllers\Controller;
 use App\Models\InvoiceTemplate;
 use App\Models\Payment;
 use App\Presenters\PaymentRowPresenter;

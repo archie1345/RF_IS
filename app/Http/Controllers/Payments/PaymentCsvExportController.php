@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Payments;
 
+use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
 use App\Presenters\PaymentRowPresenter;
@@ -10,7 +11,7 @@ use App\Support\CsvCell;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class PaymentExportController extends Controller
+class PaymentCsvExportController extends Controller
 {
     public function __construct(private readonly PaymentRowPresenter $paymentRows) {}
 

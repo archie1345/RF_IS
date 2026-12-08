@@ -1,15 +1,16 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Championships;
 
 use App\Actions\Payments\RecordManualPayment;
+use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-class ChampionshipPaymentController extends Controller
+class ChampionshipPaymentSettlementController extends Controller
 {
     public function __construct(private readonly RecordManualPayment $recordManualPayment) {}
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Payments;
 
 use App\Actions\Payments\CreatePayment;
 use App\Actions\Payments\RecordManualPayment;
@@ -8,6 +8,7 @@ use App\Actions\Payments\ReviewPaymentProof;
 use App\Actions\Payments\SubmitPaymentProof;
 use App\Actions\Payments\UpdatePayment;
 use App\Actions\Payments\UpdatePaymentStatus;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Payments\RecordManualPaymentRequest;
 use App\Http\Requests\Payments\ReviewPaymentProofRequest;
 use App\Http\Requests\Payments\StorePaymentRequest;

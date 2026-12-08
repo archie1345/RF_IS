@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Championships;
 
+use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Coach;
 use App\Models\Event;

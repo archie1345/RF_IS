@@ -18,16 +18,17 @@ use App\Http\Controllers\Admin\TrainingHolidayController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceScanController;
-use App\Http\Controllers\ChampionshipController;
-use App\Http\Controllers\ChampionshipExportController;
-use App\Http\Controllers\ChampionshipPageController;
-use App\Http\Controllers\ChampionshipPaymentController;
+use App\Http\Controllers\Championships\ChampionshipController;
+use App\Http\Controllers\Championships\ChampionshipIndexPageController;
+use App\Http\Controllers\Championships\ChampionshipPaymentSettlementController;
+use App\Http\Controllers\Championships\ChampionshipPhotoArchiveExportController;
+use App\Http\Controllers\Championships\ChampionshipRosterExportController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EventAthletePhotoExportController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PaymentExportController;
-use App\Http\Controllers\PaymentPageController;
-use App\Http\Controllers\PaymentProofFileController;
+use App\Http\Controllers\Payments\PaymentController;
+use App\Http\Controllers\Payments\PaymentCsvExportController;
+use App\Http\Controllers\Payments\PaymentIndexPageController;
+use App\Http\Controllers\Payments\PaymentProofFileController;
+use App\Http\Controllers\Payments\QrisPaymentPageController;
 use App\Http\Controllers\Profiles\CoachProfileController;
 use App\Http\Controllers\Profiles\ProfileAchievementController;
 use App\Http\Controllers\Profiles\ProfileCertificationController;
@@ -35,7 +36,6 @@ use App\Http\Controllers\Profiles\SelfAchievementController;
 use App\Http\Controllers\Profiles\UserDirectoryController;
 use App\Http\Controllers\Profiles\UserFileDownloadController;
 use App\Http\Controllers\Profiles\UserProfileController;
-use App\Http\Controllers\QrisPaymentPageController;
 use App\Http\Controllers\SessionAttendanceQrController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\Training\TrainingClassController;
@@ -134,15 +134,15 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::prefix('championships')->name('championships.')->group(function (): void {
-        Route::get('/', ChampionshipPageController::class)->name('index');
+        Route::get('/', ChampionshipIndexPageController::class)->name('index');
         Route::get('{event}', [ChampionshipController::class, 'show'])->name('show');
 
         Route::middleware('role:admin')->group(function (): void {
             Route::post('events', [ChampionshipController::class, 'storeEvent'])->name('events.store');
             Route::put('events/{event}', [ChampionshipController::class, 'updateEvent'])->name('events.update');
             Route::delete('events/{event}', [ChampionshipController::class, 'destroyEvent'])->name('events.destroy');
-            Route::post('payments/{payment}/settle', ChampionshipPaymentController::class)->name('payments.settle');
-            Route::get('{event}/photos', EventAthletePhotoExportController::class)->name('photos');
+            Route::post('payments/{payment}/settle', ChampionshipPaymentSettlementController::class)->name('payments.settle');
+            Route::get('{event}/photos', ChampionshipPhotoArchiveExportController::class)->name('photos');
         });
 
         Route::middleware('role:admin,athlete')->group(function (): void {
@@ -154,7 +154,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
             ->name('registrations.update');
 
         Route::middleware('role:admin,coach')->group(function (): void {
-            Route::get('{event}/export', ChampionshipExportController::class)->name('export');
+            Route::get('{event}/export', ChampionshipRosterExportController::class)->name('export');
             Route::delete('registrations/{registration}', [ChampionshipController::class, 'destroyRegistration'])->name('registrations.destroy');
             Route::post('{event}/coaches', [ChampionshipController::class, 'storeCoachRegistration'])->name('coaches.store');
             Route::delete('coaches/{coachRegistration}', [ChampionshipController::class, 'destroyCoachRegistration'])->name('coaches.destroy');
@@ -228,7 +228,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::prefix('payments')->name('payments.')->group(function (): void {
-        Route::get('/', PaymentPageController::class)->name('index');
+        Route::get('/', PaymentIndexPageController::class)->name('index');
         Route::get('qris', QrisPaymentPageController::class)->name('qris');
         Route::post('{payment}/proof', [PaymentController::class, 'submitProof'])
             ->middleware('role:athlete')
@@ -239,7 +239,7 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::get('{payment}/export', [PaymentController::class, 'exportInvoice'])->name('export');
 
         Route::middleware('role:admin')->group(function (): void {
-            Route::get('export', PaymentExportController::class)->name('export.csv');
+            Route::get('export', PaymentCsvExportController::class)->name('export.csv');
             Route::post('/', [PaymentController::class, 'store'])->name('store');
             Route::put('{payment}', [PaymentController::class, 'update'])->name('update');
             Route::delete('{payment}', [PaymentController::class, 'destroy'])->name('destroy');

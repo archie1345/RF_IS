@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Championships;
 
+use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Event;
 use App\Models\EventRegistration;
@@ -12,7 +13,7 @@ use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ChampionshipPageController extends Controller
+class ChampionshipIndexPageController extends Controller
 {
     public function __invoke(Request $request): Response
     {
@@ -66,6 +67,7 @@ class ChampionshipPageController extends Controller
                     'my_registration' => $myRegistration ? [
                         'registration_id' => $myRegistration->evrid,
                         'registration_uuid' => $myRegistration->uuid,
+                        'status' => $myRegistration->status,
                         'category' => $myRegistration->category,
                         'classification' => $myRegistration->classification ?? '',
                         'class_name' => $myRegistration->class_name ?? '',

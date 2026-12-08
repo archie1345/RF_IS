@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Payments;
 
 use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\InvoiceTemplate;
 use App\Models\Payment;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class PaymentPageController extends Controller
+class PaymentIndexPageController extends Controller
 {
     use FormatsPresentationData;
 
