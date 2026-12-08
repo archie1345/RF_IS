@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\FormatsDisplayValues;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,6 +35,8 @@ class AdminActivityLogController extends Controller
                     $inner->where('action', 'like', "%{$term}%")
                         ->orWhere('context', 'like', "%{$term}%")
                         ->orWhere('description', 'like', "%{$term}%")
+                        ->orWhere('subject_type', 'like', "%{$term}%")
+                        ->orWhere('subject_id', 'like', "%{$term}%")
                         ->orWhere('ip_address', 'like', "%{$term}%")
                         ->orWhereHas('actor', fn ($actorQuery) => $actorQuery
                             ->where('name', 'like', "%{$term}%")
@@ -56,6 +59,16 @@ class AdminActivityLogController extends Controller
                 'action' => $log->action,
                 'context' => $log->context,
                 'description' => $log->description,
+                'subject' => $log->subject_type
+                    ? class_basename($log->subject_type).' #'.$log->subject_id
+                    : '-',
+                'details' => collect($log->properties ?? [])
+                    ->map(fn (mixed $value, string $key): string => Str::headline($key).': '.(
+                        is_scalar($value)
+                            ? (string) $value
+                            : (json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '')
+                    ))
+                    ->implode(' · ') ?: '-',
                 'ip' => $log->ip_address ?? '-',
             ]);
 

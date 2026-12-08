@@ -125,6 +125,7 @@ class AdminDataExportService
                     'phone' => ['label' => 'Phone', 'value' => fn (User $user): string => (string) ($user->phone ?? '')],
                     'gender' => ['label' => 'Gender', 'value' => fn (User $user): string => (string) ($user->gender ?? '')],
                     'birthday' => ['label' => 'Birthday', 'value' => fn (User $user): mixed => $user->bday],
+                    'nik' => ['label' => 'NIK', 'value' => fn (User $user): string => (string) ($user->profile?->displayNik() ?? '')],
                     'roles' => ['label' => 'Roles', 'value' => fn (User $user): string => implode(', ', $user->assignedRoles())],
                     'status' => ['label' => 'Account Status', 'value' => fn (User $user): string => $this->accountStatusLabel($user->account_status)],
                     'branch_name' => ['label' => 'Branch', 'value' => fn (User $user): string => $this->accountBranch($user)],
@@ -149,6 +150,7 @@ class AdminDataExportService
                     'phone' => ['label' => 'Phone', 'value' => fn (Athlete $athlete): string => (string) ($athlete->user?->phone ?? '')],
                     'gender' => ['label' => 'Gender', 'value' => fn (Athlete $athlete): string => (string) ($athlete->user?->gender ?? '')],
                     'birthday' => ['label' => 'Birthday', 'value' => fn (Athlete $athlete): mixed => $athlete->user?->bday],
+                    'nik' => ['label' => 'NIK', 'value' => fn (Athlete $athlete): string => (string) ($athlete->user?->profile?->displayNik() ?? '')],
                     'account_status' => ['label' => 'Account Status', 'value' => fn (Athlete $athlete): string => $this->accountStatusLabel($athlete->user?->account_status)],
                     'branch_name' => ['label' => 'Branch', 'value' => fn (Athlete $athlete): string => (string) ($athlete->branch?->branch_name ?? '')],
                     'group_name' => ['label' => 'Group', 'value' => fn (Athlete $athlete): string => (string) ($athlete->group?->group_name ?? '')],
@@ -416,6 +418,7 @@ class AdminDataExportService
         $query = User::query()
             ->with([
                 'roleAssignments:id,user_id,role',
+                'profile:id,user_id,nik_hash,nik_ciphertext',
                 'athleteProfile:athlete_id,id,branch_id',
                 'athleteProfile.branch:branch_id,branch_name',
                 'coachProfile:coach_id,id,status,specialization',
@@ -441,7 +444,7 @@ class AdminDataExportService
     {
         $query = Athlete::query()->with([
             'user:id,name,email,phone,gender,bday,account_status',
-            'user.profile:id,user_id,address',
+            'user.profile:id,user_id,address,nik_hash,nik_ciphertext',
             'branch:branch_id,branch_name',
             'group:group_id,group_name',
         ]);

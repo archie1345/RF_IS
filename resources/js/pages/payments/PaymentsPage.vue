@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { Download, MessageCircle, PencilLine, Trash2 } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Download, MessageCircle, PencilLine, QrCode, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormFileField from '@/components/forms/FormFileField.vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
@@ -12,11 +12,13 @@ import PageSection from '@/components/shared/PageSection.vue';
 import { Button } from '@/components/ui/button';
 import { useAppPopup } from '@/composables/useAppPopup';
 import PaymentTransactionHistory from '@/features/payments/components/PaymentTransactionHistory.vue';
+import QrisPaymentPanel from '@/features/payments/components/QrisPaymentPanel.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import {
     destroy as paymentDestroy,
     index as paymentsIndex,
+    qris as paymentQris,
     store as paymentStore,
     update as paymentUpdate,
 } from '@/routes/payments';
@@ -53,6 +55,13 @@ const props = withDefaults(
             footer_text: string | null;
             payment_notes: string | null;
         } | null;
+        qris?: {
+            enabled: boolean;
+            label: string;
+            instructions: string;
+            imageUrl: string | null;
+            configured: boolean;
+        } | null;
         paymentInstructions: string;
         paginate?: boolean;
         initialLimit?: number;
@@ -69,6 +78,7 @@ const props = withDefaults(
         filters: () => [],
         filterable: false,
         financeAttention: null,
+        qris: null,
     },
 );
 const popup = useAppPopup();
@@ -527,6 +537,17 @@ function switchPaymentMode(mode: AppRole): void {
                             </Button>
                         </template>
                         <Button
+                            v-if="props.isAdmin || props.qris?.enabled !== false"
+                            as-child
+                            type="button"
+                            variant="outline"
+                        >
+                            <Link :href="paymentQris.url()">
+                                <QrCode class="mr-2 size-4" />
+                                {{ props.isAdmin ? 'QRIS' : 'Bayar via QRIS' }}
+                            </Link>
+                        </Button>
+                        <Button
                             v-if="props.isAdmin"
                             type="button"
                             variant="ghost"
@@ -907,6 +928,14 @@ function switchPaymentMode(mode: AppRole): void {
                     </p>
                     <p class="leading-6 text-muted-foreground">{{ props.paymentInstructions }}</p>
                 </div>
+                <QrisPaymentPanel
+                    v-if="props.qris?.enabled"
+                    :enabled="props.qris.enabled"
+                    :image-url="props.qris.imageUrl"
+                    :label="props.qris.label"
+                    :instructions="props.qris.instructions"
+                    compact
+                />
                 <PaymentTransactionHistory
                     :entries="paymentHistory(activeProofRow)"
                     title="Riwayat pembayaran"

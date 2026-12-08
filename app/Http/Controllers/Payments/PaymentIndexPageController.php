@@ -82,6 +82,14 @@ class PaymentIndexPageController extends Controller
             'users' => $isAdmin ? $this->userOptions() : [],
             'coaches' => $isAdmin ? $this->coachOptions() : [],
             'invoiceTemplate' => $isAdmin ? $invoiceTemplate : null,
+            'qris' => [
+                'enabled' => $invoiceTemplate?->qris_enabled ?? true,
+                'label' => $invoiceTemplate?->qris_label ?? 'Pembayaran QRIS',
+                'instructions' => $invoiceTemplate?->qris_instructions
+                    ?: 'Pindai QRIS, bayar sesuai sisa tagihan, lalu unggah bukti pembayaran untuk direview admin.',
+                'imageUrl' => $invoiceTemplate?->qris_image_url,
+                'configured' => filled($invoiceTemplate?->qris_image_url),
+            ],
             'paymentInstructions' => $invoiceTemplate?->payment_notes
                 ?: 'Please pay using the method agreed with the admin, then upload a clear receipt or transfer screenshot here.',
         ]);

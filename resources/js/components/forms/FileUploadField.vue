@@ -34,14 +34,17 @@ function onFileChange(event: Event) {
         >
             {{ t('Current file') }}: {{ props.currentFileName ?? t('Open file') }}
         </a>
-        <input
-            :id="props.id"
-            type="file"
-            :accept="props.accept"
-            class="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-            :aria-invalid="Boolean(props.error)"
-            @change="onFileChange"
-        />
+        <label :for="props.id" class="grid cursor-pointer gap-2">
+            <span class="text-xs font-medium text-muted-foreground">{{ t('Click here to choose a file') }}</span>
+            <input
+                :id="props.id"
+                type="file"
+                :accept="props.accept"
+                class="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.99]"
+                :aria-invalid="Boolean(props.error)"
+                @change="onFileChange"
+            />
+        </label>
         <InputError :message="props.error" />
     </div>
 </template>

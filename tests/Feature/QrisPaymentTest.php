@@ -106,3 +106,30 @@ it('forbids non-admin users from editing QRIS settings', function () {
         ])
         ->assertForbidden();
 });
+
+it('exposes configured QRIS details on the payments page for athletes', function () {
+    Storage::fake('public');
+    $athlete = User::factory()->create(['role' => 'athlete']);
+    $path = UploadedFile::fake()->image('official-qris.png', 600, 600)->store('payment-qris', 'public');
+
+    InvoiceTemplate::query()->create([
+        'name' => 'default',
+        'company_name' => 'RF IS',
+        'qris_enabled' => true,
+        'qris_label' => 'QRIS Resmi Klub',
+        'qris_instructions' => 'Pindai dan unggah bukti.',
+        'qris_image_path' => $path,
+    ]);
+
+    $this->actingAs($athlete)
+        ->get(route('payments.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('payments/PaymentsPage')
+            ->where('qris.enabled', true)
+            ->where('qris.label', 'QRIS Resmi Klub')
+            ->where('qris.instructions', 'Pindai dan unggah bukti.')
+            ->where('qris.configured', true)
+            ->where('qris.imageUrl', Storage::disk('public')->url($path))
+        );
+});

@@ -85,7 +85,6 @@ const scheduleModeOptions: Array<{ value: ClassScheduleMode; label: string; deta
 
 const classTableColumns: TableColumn[] = [
     { key: 'class', label: 'Kelas', mobileVisible: true },
-    { key: 'branch', label: 'Lokasi', mobileVisible: true },
     { key: 'coach', label: 'Pelatih' },
     { key: 'schedule', label: 'Jadwal' },
     { key: 'participants', label: 'Peserta' },
@@ -175,26 +174,7 @@ const activationHint = computed(() => {
 
 const classTableRows = computed<TableRow[]>(() =>
     props.classes.map((item) => {
-        const minBeltLabel: Record<string, string> = {
-            GEUP_1: 'Geup 1',
-            GEUP_2: 'Geup 2',
-            GEUP_3: 'Geup 3',
-            GEUP_4: 'Geup 4',
-            GEUP_5: 'Geup 5',
-            GEUP_6: 'Geup 6',
-            GEUP_7: 'Geup 7',
-            GEUP_8: 'Geup 8',
-            GEUP_9: 'Geup 9',
-            GEUP_10: 'Geup 10',
-            DAN: 'Dan',
-        };
-        const typeLabel = classTypeLabel(item.class_type);
-        const minBelt = minBeltLabel[item.min_belt ?? ''] ?? '-';
         const privateAthlete = privateAthleteLabel(item);
-        const classMeta =
-            normalizeClassType(item.class_type) === 'private'
-                ? `${typeLabel} · ${privateAthlete}`
-                : `${typeLabel} · Minimum Geup: ${minBelt}`;
         const coachNames = item.coaches?.length
             ? item.coaches
             : item.coach && item.coach !== 'Belum ada coach'
@@ -205,8 +185,6 @@ const classTableRows = computed<TableRow[]>(() =>
             id: String(item.id),
             class_id: item.id,
             class: item.name,
-            class_meta: classMeta,
-            class_type_label: typeLabel,
             category:
                 normalizeClassType(item.class_type) === 'private' ? '-' : item.training_group || 'Belum ada kategori',
             private_athlete: privateAthlete,
@@ -276,11 +254,6 @@ function normalizeClassType(value?: string | null): string {
 
 function normalizeScheduleMode(value?: string | null): ClassScheduleMode {
     return value === 'one_day' ? 'one_day' : 'weekly';
-}
-
-function classTypeLabel(value?: string | null): string {
-    const option = classTypeOptions.find((item) => item.value === normalizeClassType(value));
-    return option?.label ?? '-';
 }
 
 function privateAthleteLabel(item: ClassRecord): string {
@@ -531,9 +504,19 @@ watch(
                     </Button>
                 </template>
                 <template #cell="{ row, column, value }">
-                    <div v-if="column.key === 'class'" class="grid gap-0.5">
-                        <span class="font-bold text-foreground">{{ value }}</span>
-                        <span class="text-xs font-normal text-muted-foreground">{{ row.class_meta }}</span>
+                    <div v-if="column.key === 'class'" class="grid min-w-0 gap-1">
+                        <span class="break-words font-bold text-foreground">{{ value }}</span>
+                        <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+                            <span
+                                v-if="row.category && row.category !== '-'"
+                                class="inline-flex max-w-full rounded-full bg-muted px-2 py-0.5 font-medium whitespace-normal break-words text-foreground"
+                            >
+                                {{ row.category }}
+                            </span>
+                            <span v-if="row.branch && row.branch !== '-'" class="min-w-0 break-words text-muted-foreground">
+                                {{ row.branch }}
+                            </span>
+                        </div>
                     </div>
                     <div v-else-if="column.key === 'coach'" class="flex flex-wrap gap-1.5">
                         <span

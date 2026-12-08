@@ -140,14 +140,14 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                             @click="openSchedule(schedule)"
                         >
                             <div class="mb-2.5 border-b pb-2.5">
-                                <h3 class="truncate text-sm font-semibold text-card-foreground">
+                                <h3 class="break-words text-sm font-semibold text-card-foreground">
                                     {{
                                         schedule.session_type === 'private' && schedule.dedicated_athlete
                                             ? schedule.dedicated_athlete
                                             : schedule.title
                                     }}
                                 </h3>
-                                <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                                <p class="mt-0.5 break-words text-xs text-muted-foreground">
                                     {{
                                         schedule.group && schedule.group !== 'All groups'
                                             ? schedule.group
@@ -165,7 +165,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                                     <Clock3 class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                                     <div class="min-w-0">
                                         <p class="text-muted-foreground">{{ t('Waktu') }}</p>
-                                        <p class="truncate text-sm text-foreground">
+                                        <p class="break-words text-sm text-foreground">
                                             {{ schedule.start_time || '--:--' }} - {{ schedule.end_time || '--:--' }}
                                         </p>
                                     </div>
@@ -174,7 +174,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                                     <MapPin class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                                     <div class="min-w-0">
                                         <p class="text-muted-foreground">{{ t('Lokasi') }}</p>
-                                        <p class="truncate text-sm text-foreground">
+                                        <p class="break-words text-sm text-foreground">
                                             {{ schedule.location || schedule.branch || 'Rhino Fighter' }}
                                         </p>
                                     </div>
@@ -240,14 +240,14 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                         @click="openSchedule(schedule)"
                     >
                         <div class="mb-2.5 border-b pb-2.5">
-                            <h3 class="truncate text-sm font-semibold text-card-foreground">
+                            <h3 class="break-words text-sm font-semibold text-card-foreground">
                                 {{
                                     schedule.session_type === 'private' && schedule.dedicated_athlete
                                         ? schedule.dedicated_athlete
                                         : schedule.title
                                 }}
                             </h3>
-                            <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                            <p class="mt-0.5 break-words text-xs text-muted-foreground">
                                 {{
                                     schedule.group && schedule.group !== 'All groups'
                                         ? schedule.group
@@ -265,7 +265,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                                 <Clock3 class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                                 <div class="min-w-0">
                                     <p class="text-muted-foreground">{{ t('Waktu') }}</p>
-                                    <p class="truncate text-sm text-foreground">
+                                    <p class="break-words text-sm text-foreground">
                                         {{ schedule.start_time || '--:--' }} - {{ schedule.end_time || '--:--' }}
                                     </p>
                                 </div>
@@ -274,7 +274,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                                 <MapPin class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                                 <div class="min-w-0">
                                     <p class="text-muted-foreground">{{ t('Lokasi') }}</p>
-                                    <p class="truncate text-sm text-foreground">
+                                    <p class="break-words text-sm text-foreground">
                                         {{ schedule.location || schedule.branch || 'Rhino Fighter' }}
                                     </p>
                                 </div>

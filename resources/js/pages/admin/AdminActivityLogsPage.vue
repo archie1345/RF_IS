@@ -41,6 +41,8 @@ const columns: TableColumn[] = [
     { key: 'action', label: 'Action', mobileVisible: true },
     { key: 'context', label: 'Context', desktopVisible: false },
     { key: 'description', label: 'Description' },
+    { key: 'subject', label: 'Affected record', desktopVisible: false },
+    { key: 'details', label: 'Event details', desktopVisible: false },
     { key: 'ip', label: 'IP Address', desktopVisible: false },
 ];
 
@@ -102,7 +104,7 @@ function resetFilters() {
             <PageSection
                 eyebrow="Admin"
                 title="Users activity log"
-                description="Search, filter, and paginate account, attendance, payment, session, and event activities."
+                description="Filter activity records. Select a row to inspect affected records and event details."
             />
 
             <div class="grid gap-4 md:grid-cols-3">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { AlertTriangle, ArrowLeft, CheckCircle2, ImageUp } from '@lucide/vue';
+import { ArrowLeft, ImageUp } from '@lucide/vue';
 import FormFileField from '@/components/forms/FormFileField.vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import PageSection from '@/components/shared/PageSection.vue';
@@ -73,7 +73,10 @@ function saveQrisSettings(): void {
             >
                 <template #actions>
                     <Button as-child type="button" variant="outline">
-                        <Link :href="paymentsIndex.url()"> <ArrowLeft class="mr-2 size-4" /> Kembali ke keuangan </Link>
+                        <Link :href="paymentsIndex.url()">
+                            <ArrowLeft class="mr-2 size-4" />
+                            Kembali ke Keuangan
+                        </Link>
                     </Button>
                 </template>
 
@@ -90,42 +93,6 @@ function saveQrisSettings(): void {
                 >
                     Kanal QRIS sedang dinonaktifkan oleh admin. Gunakan metode pembayaran lain yang tercantum pada
                     tagihan.
-                </div>
-            </PageSection>
-
-            <PageSection
-                title="Tagihan yang masih terbuka"
-                description="Bayar sesuai nilai sisa pada tagihan, kemudian kembali ke halaman keuangan untuk mengunggah bukti."
-            >
-                <div v-if="props.outstandingPayments.length" class="grid gap-3">
-                    <article
-                        v-for="payment in props.outstandingPayments"
-                        :key="payment.payment_id"
-                        class="grid gap-3 rounded-xl border border-border bg-card p-4 md:grid-cols-[1fr_auto] md:items-center"
-                    >
-                        <div class="grid gap-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-semibold">{{ payment.invoice_number }}</p>
-                                <span
-                                    v-if="payment.is_overdue"
-                                    class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
-                                >
-                                    <AlertTriangle class="size-3" /> Jatuh tempo
-                                </span>
-                            </div>
-                            <p class="text-sm text-muted-foreground">
-                                {{ payment.recipient }} · {{ payment.category }} · Jatuh tempo {{ payment.due || '-' }}
-                            </p>
-                        </div>
-                        <div class="text-left md:text-right">
-                            <p class="text-xs tracking-wide text-muted-foreground uppercase">Sisa pembayaran</p>
-                            <p class="font-semibold">{{ payment.balance }}</p>
-                        </div>
-                    </article>
-                </div>
-                <div v-else class="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-                    <CheckCircle2 class="size-5 text-muted-foreground" />
-                    <p class="text-sm">Tidak ada tagihan terbuka pada konteks peran yang sedang aktif.</p>
                 </div>
             </PageSection>
 

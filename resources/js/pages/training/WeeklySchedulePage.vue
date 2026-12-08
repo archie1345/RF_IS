@@ -139,16 +139,16 @@ const scheduleTableRows = computed<TableRow[]>(() => [
     <Head :title="t(props.title)" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-[960px] min-w-0 flex-1 flex-col gap-5 p-3 sm:p-4 md:p-6">
-            <FormSelectField
-                v-if="props.canManageSchedule"
-                id="schedule-branch-filter"
-                :model-value="selectedBranch"
-                :label="t('Pilih dojang')"
-                :options="[{ value: '', label: t('Semua dojang') }, ...props.branchOptions]"
-                @update:model-value="filterBranch"
-            />
-            <div v-if="props.canManageSchedule" class="flex justify-end">
+        <div class="flex w-full min-w-0 flex-1 flex-col gap-5 py-3 sm:py-4 md:py-6">
+            <div v-if="props.canManageSchedule" class="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-end">
+                <FormSelectField
+                    id="schedule-branch-filter"
+                    class="min-w-0 flex-1"
+                    :model-value="selectedBranch"
+                    :label="t('Pilih dojang')"
+                    :options="[{ value: '', label: t('Semua dojang') }, ...props.branchOptions]"
+                    @update:model-value="filterBranch"
+                />
                 <div class="inline-flex rounded-lg border bg-muted/50 p-1">
                     <button
                         type="button"
@@ -175,6 +175,16 @@ const scheduleTableRows = computed<TableRow[]>(() => [
                         {{ t('Tabel') }}
                     </button>
                 </div>
+                <Button
+                    v-if="props.isAdmin"
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    class="w-full lg:w-auto"
+                    @click="openHolidayModal"
+                >
+                    <Plus class="mr-1 size-4" /> {{ t('Tambah Hari Libur') }}
+                </Button>
             </div>
 
             <WeeklyScheduleBoard
@@ -214,11 +224,6 @@ const scheduleTableRows = computed<TableRow[]>(() => [
                 </template>
             </DataTable>
 
-            <div v-if="props.isAdmin" class="flex justify-end">
-                <Button type="button" size="sm" variant="outline" @click="openHolidayModal">
-                    <Plus class="mr-1 size-4" /> {{ t('Tambah Hari Libur') }}
-                </Button>
-            </div>
         </div>
 
         <FormModal :open="showHolidayModal" max-width-class="max-w-lg" @close="showHolidayModal = false">
