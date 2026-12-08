@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { ShieldCheck } from '@lucide/vue';
+import { Award, Calendar, Mail, MapPin, Phone, Ruler, Scale, ShieldCheck } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { Cropper } from 'vue-advanced-cropper';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
-import PageSection from '@/components/shared/PageSection.vue';
 import { Button } from '@/components/ui/button';
 import { useProfilePictureCropper } from '@/composables/useProfilePictureCropper';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -89,6 +88,33 @@ const isCoach = computed(() => props.user.roles.includes('coach'));
 const hasRoleDetails = computed(() => isAthlete.value || isCoach.value);
 const shouldShowMilestones = computed(() => isAthlete.value || isCoach.value);
 const canManageMilestones = computed(() => shouldShowMilestones.value);
+
+const roleLabels: Record<string, string> = {
+    admin: 'Admin',
+    coach: 'Pelatih',
+    athlete: 'Atlet',
+};
+
+const roleBadgeClasses: Record<string, string> = {
+    admin: 'border-primary/25 bg-primary/10 text-primary',
+    coach: 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    athlete: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+};
+
+const beltLabel = computed(() => {
+    const geup = props.user.athleteProfile?.geup;
+    if (!geup) return '-';
+    return geupOptions.find((option) => option.value === geup)?.label ?? geup;
+});
+
+const initials = computed(() =>
+    props.user.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join(''),
+);
 
 const isEditingProfile = ref(false);
 const isEditingAccount = ref(false);
@@ -263,10 +289,125 @@ function editDisplayedProfilePicture() {
     <AppLayout :breadcrumbs="breadcrumbs">
         <component :is="pageShell" :class="pageShellClass">
             <div :key="$page.url" :class="pageContentClass">
-                <PageSection
-                    :title="`${user.name}'s Profile`"
-                    :description="`View detailed information for ${user.name}`"
-                />
+                <section class="overflow-hidden rounded-2xl border bg-card shadow-xs">
+                    <div
+                        class="border-b border-border/60 bg-gradient-to-r from-primary/12 via-primary/5 to-transparent px-5 py-6 sm:px-6"
+                    >
+                        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                            <div class="shrink-0">
+                                <img
+                                    v-if="user.profilePictureUrl"
+                                    :src="user.profilePictureUrl"
+                                    :alt="user.name"
+                                    class="aspect-[3/4] w-24 rounded-xl border border-border/80 object-cover shadow-sm ring-2 ring-background sm:w-28"
+                                />
+                                <div
+                                    v-else
+                                    class="flex aspect-[3/4] w-24 items-center justify-center rounded-xl border border-border/80 bg-muted text-2xl font-semibold text-foreground shadow-sm ring-2 ring-background sm:w-28"
+                                >
+                                    {{ initials }}
+                                </div>
+                            </div>
+
+                            <div class="min-w-0 flex-1 space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span
+                                        v-for="role in user.roles"
+                                        :key="role"
+                                        class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                                        :class="roleBadgeClasses[role] ?? 'border-border bg-muted text-muted-foreground'"
+                                    >
+                                        <ShieldCheck class="size-3" />
+                                        {{ roleLabels[role] ?? role }}
+                                    </span>
+                                    <span
+                                        v-if="isAthlete && user.athleteProfile?.geup"
+                                        class="inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-0.5 text-xs font-medium text-foreground"
+                                    >
+                                        <Award class="size-3 text-primary" />
+                                        {{ beltLabel }}
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h1 class="text-2xl font-bold tracking-tight break-words sm:text-3xl">
+                                        {{ user.name }}
+                                    </h1>
+                                    <p
+                                        v-if="user.bio"
+                                        class="mt-1 line-clamp-2 max-w-2xl text-sm leading-relaxed text-muted-foreground"
+                                    >
+                                        {{ user.bio }}
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+                                    <span class="inline-flex min-w-0 items-center gap-1.5">
+                                        <Mail class="size-4 shrink-0 text-muted-foreground/80" />
+                                        <span class="break-all">{{ user.email }}</span>
+                                    </span>
+                                    <span v-if="user.phone" class="inline-flex items-center gap-1.5">
+                                        <Phone class="size-4 shrink-0 text-muted-foreground/80" />
+                                        {{ user.phone }}
+                                    </span>
+                                    <span v-if="user.bday" class="inline-flex items-center gap-1.5">
+                                        <Calendar class="size-4 shrink-0 text-muted-foreground/80" />
+                                        {{ user.bday }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="isAthlete"
+                        class="grid grid-cols-2 divide-y divide-border/60 bg-muted/20 sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+                    >
+                        <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Ruler class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Tinggi</p>
+                                <p class="truncate text-sm font-semibold">
+                                    {{ user.athleteProfile?.height_cm ? `${user.athleteProfile.height_cm} cm` : '-' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Scale class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Berat</p>
+                                <p class="truncate text-sm font-semibold">
+                                    {{ user.athleteProfile?.weight_kg ? `${user.athleteProfile.weight_kg} kg` : '-' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Award class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Sabuk</p>
+                                <p class="truncate text-sm font-semibold">{{ beltLabel }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <MapPin class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Cabang / kelas</p>
+                                <p class="truncate text-sm font-semibold">
+                                    {{ user.athleteProfile?.branch?.branch_name ?? '-' }} ·
+                                    {{ user.athleteProfile?.group?.group_name ?? '-' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <ProfileSaveErrorAlert
                     v-if="saveError"

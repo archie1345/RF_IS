@@ -1,6 +1,24 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { CheckCircle2, Mail, MapPin, PencilLine, Phone, RotateCw, Ruler, Scale, ZoomIn, ZoomOut } from '@lucide/vue';
+import {
+    Award,
+    Briefcase,
+    Calendar,
+    Camera,
+    CheckCircle2,
+    Dumbbell,
+    Mail,
+    MapPin,
+    PencilLine,
+    Phone,
+    RotateCw,
+    Ruler,
+    Scale,
+    ShieldCheck,
+    UserRound,
+    ZoomIn,
+    ZoomOut,
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { Cropper } from 'vue-advanced-cropper';
 import FormInputField from '@/components/forms/FormInputField.vue';
@@ -99,6 +117,7 @@ const editingAccount = ref(false);
 const editingProfile = ref(false);
 const editingAthlete = ref(false);
 const editingCoach = ref(false);
+const photoSectionRef = ref<HTMLElement | null>(null);
 
 const {
     selectedImage,
@@ -130,6 +149,22 @@ const roleLabels: Record<string, string> = {
     athlete: 'Atlet',
 };
 
+const roleBadgeClasses: Record<string, string> = {
+    admin: 'border-primary/25 bg-primary/10 text-primary',
+    coach: 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    athlete: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+};
+
+const isAthlete = computed(() => props.user.roles.includes('athlete'));
+const isCoach = computed(() => props.user.roles.includes('coach'));
+const hasMilestones = computed(() => isAthlete.value || isCoach.value);
+
+const beltLabel = computed(() => {
+    const geup = props.user.athleteProfile?.geup;
+    if (!geup) return '-';
+    return geupOptions.find((option) => option.value === geup)?.label ?? geup;
+});
+
 const profileCompletion = computed(() => {
     const values = [
         props.user.name,
@@ -141,7 +176,7 @@ const profileCompletion = computed(() => {
         props.user.profilePictureUrl,
     ];
 
-    if (props.user.roles.includes('athlete')) {
+    if (isAthlete.value) {
         values.push(
             props.user.athleteProfile?.height_cm,
             props.user.athleteProfile?.weight_kg,
@@ -174,6 +209,25 @@ const filteredGroups = computed(() => {
         const option = group as ProfileSelectOption & { branch_id?: string | number | null };
         return option.branch_id === undefined || String(option.branch_id ?? '') === String(athleteForm.branch_id);
     });
+});
+
+const sectionLinks = computed(() => {
+    const links: Array<{ id: string; label: string }> = [
+        { id: 'section-account', label: 'Data akun' },
+        { id: 'section-photo-bio', label: 'Foto 3×4 & bio' },
+    ];
+
+    if (isAthlete.value) {
+        links.push({ id: 'section-athlete', label: 'Data atlet' });
+    }
+    if (isCoach.value) {
+        links.push({ id: 'section-coach', label: 'Data pelatih' });
+    }
+    if (hasMilestones.value) {
+        links.push({ id: 'section-milestones', label: 'Sertifikat & prestasi' });
+    }
+
+    return links;
 });
 
 function showErrors(title: string, errors: Record<string, string>): void {
@@ -235,6 +289,13 @@ function cancelAccount(): void {
     editingAccount.value = false;
 }
 
+function cancelProfile(): void {
+    profileForm.reset();
+    profileForm.clearErrors();
+    clearSelectedImage();
+    editingProfile.value = false;
+}
+
 function cancelAthlete(): void {
     athleteForm.reset();
     athleteForm.clearErrors();
@@ -250,6 +311,11 @@ function cancelCoach(): void {
 function editCurrentPhoto(): void {
     editCurrentProfilePicture(props.user.profilePictureUrl);
 }
+
+function jumpToPhotoEditor(): void {
+    editingProfile.value = true;
+    photoSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 </script>
 
 <template>
@@ -258,86 +324,214 @@ function editCurrentPhoto(): void {
 
         <SettingsLayout>
             <div class="space-y-6">
-                <section class="rounded-xl border bg-card p-5">
-                    <div class="flex flex-col gap-5 md:flex-row md:items-center">
-                        <div class="relative shrink-0">
-                            <img
-                                v-if="props.user.profilePictureUrl"
-                                :src="props.user.profilePictureUrl"
-                                :alt="props.user.name"
-                                class="aspect-[3/4] w-28 rounded-xl border object-cover sm:w-32"
-                            />
-                            <div
-                                v-else
-                                class="flex aspect-[3/4] w-28 items-center justify-center rounded-xl border bg-muted text-3xl font-semibold text-foreground sm:w-32"
-                            >
-                                {{ initials }}
-                            </div>
-                        </div>
-
-                        <div class="min-w-0 flex-1">
-                            <h1 class="text-xl font-semibold tracking-tight break-words sm:text-2xl">
-                                {{ props.user.name }}
-                            </h1>
-                            <div
-                                class="mt-2 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-5"
-                            >
-                                <span class="inline-flex min-w-0 items-center gap-2"
-                                    ><Mail class="size-4 shrink-0" /><span class="break-all">{{
-                                        props.user.email
-                                    }}</span></span
-                                >
-                                <span v-if="props.user.phone" class="inline-flex items-center gap-2"
-                                    ><Phone class="size-4" />{{ props.user.phone }}</span
-                                >
-                            </div>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <span
-                                    v-for="role in props.user.roles"
-                                    :key="role"
-                                    class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
-                                >
-                                    {{ roleLabels[role] ?? role }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="w-full rounded-lg border bg-muted/30 p-4 md:w-48">
-                            <div class="flex items-center justify-between gap-3">
-                                <span class="text-sm font-medium">Kelengkapan</span>
-                                <span class="text-sm font-semibold text-foreground">{{ profileCompletion }}%</span>
-                            </div>
-                            <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                                <div
-                                    class="h-full rounded-full bg-primary transition-all"
-                                    :style="{ width: `${profileCompletion}%` }"
+                <!-- Profile Hero Card -->
+                <section class="overflow-hidden rounded-2xl border bg-card shadow-xs">
+                    <div
+                        class="border-b border-border/60 bg-gradient-to-r from-primary/12 via-primary/5 to-transparent px-5 py-6 sm:px-6"
+                    >
+                        <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
+                            <div class="relative w-fit shrink-0">
+                                <img
+                                    v-if="props.user.profilePictureUrl"
+                                    :src="props.user.profilePictureUrl"
+                                    :alt="props.user.name"
+                                    class="aspect-[3/4] w-28 rounded-xl border border-border/80 object-cover shadow-sm ring-2 ring-background sm:w-32"
                                 />
+                                <div
+                                    v-else
+                                    class="flex aspect-[3/4] w-28 items-center justify-center rounded-xl border border-border/80 bg-muted text-3xl font-semibold text-foreground shadow-sm ring-2 ring-background sm:w-32"
+                                >
+                                    {{ initials }}
+                                </div>
+                                <button
+                                    type="button"
+                                    title="Ubah foto 3×4"
+                                    class="absolute -right-2 -bottom-2 inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-sm transition hover:bg-accent"
+                                    @click="jumpToPhotoEditor"
+                                >
+                                    <Camera class="size-4" />
+                                </button>
                             </div>
-                            <p class="mt-2.5 text-xs text-muted-foreground">
-                                Lengkapi foto, kontak, dan data peran agar administrasi lebih mudah.
-                            </p>
+
+                            <div class="min-w-0 flex-1 space-y-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span
+                                        v-for="role in props.user.roles"
+                                        :key="role"
+                                        class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                                        :class="roleBadgeClasses[role] ?? 'border-border bg-muted text-muted-foreground'"
+                                    >
+                                        <ShieldCheck class="size-3" />
+                                        {{ roleLabels[role] ?? role }}
+                                    </span>
+                                    <span
+                                        v-if="isAthlete && props.user.athleteProfile?.geup"
+                                        class="inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-0.5 text-xs font-medium text-foreground"
+                                    >
+                                        <Award class="size-3 text-primary" />
+                                        {{ beltLabel }}
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h1 class="text-2xl font-bold tracking-tight break-words sm:text-3xl">
+                                        {{ props.user.name }}
+                                    </h1>
+                                    <p
+                                        v-if="props.user.bio"
+                                        class="mt-1.5 line-clamp-2 max-w-2xl text-sm leading-relaxed text-muted-foreground"
+                                    >
+                                        {{ props.user.bio }}
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+                                    <span class="inline-flex min-w-0 items-center gap-1.5">
+                                        <Mail class="size-4 shrink-0 text-muted-foreground/80" />
+                                        <span class="break-all">{{ props.user.email }}</span>
+                                    </span>
+                                    <span v-if="props.user.phone" class="inline-flex items-center gap-1.5">
+                                        <Phone class="size-4 shrink-0 text-muted-foreground/80" />
+                                        {{ props.user.phone }}
+                                    </span>
+                                    <span v-if="props.user.bday" class="inline-flex items-center gap-1.5">
+                                        <Calendar class="size-4 shrink-0 text-muted-foreground/80" />
+                                        {{ props.user.bday }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="w-full rounded-xl border border-border/70 bg-background/80 p-4 backdrop-blur-xs lg:w-56">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                        Kelengkapan
+                                    </span>
+                                    <span
+                                        class="text-sm font-bold"
+                                        :class="profileCompletion === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'"
+                                    >
+                                        {{ profileCompletion }}%
+                                    </span>
+                                </div>
+                                <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-muted">
+                                    <div
+                                        class="h-full rounded-full transition-all duration-300"
+                                        :class="profileCompletion === 100 ? 'bg-emerald-500' : 'bg-primary'"
+                                        :style="{ width: `${profileCompletion}%` }"
+                                    />
+                                </div>
+                                <p class="mt-2 text-xs leading-relaxed text-muted-foreground">
+                                    {{
+                                        profileCompletion === 100
+                                            ? 'Profil lengkap dan siap untuk administrasi & kejuaraan.'
+                                            : 'Lengkapi foto, kontak, dan data peran agar administrasi lebih mudah.'
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Athlete Quick Stats Strip -->
+                    <div
+                        v-if="isAthlete"
+                        class="grid grid-cols-2 divide-y divide-border/60 bg-muted/20 sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+                    >
+                        <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Ruler class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Tinggi</p>
+                                <p class="truncate text-sm font-semibold">
+                                    {{ props.user.athleteProfile?.height_cm ? `${props.user.athleteProfile.height_cm} cm` : '-' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Scale class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Berat</p>
+                                <p class="truncate text-sm font-semibold">
+                                    {{ props.user.athleteProfile?.weight_kg ? `${props.user.athleteProfile.weight_kg} kg` : '-' }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Award class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Sabuk</p>
+                                <p class="truncate text-sm font-semibold">{{ beltLabel }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <MapPin class="size-4" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs text-muted-foreground">Cabang / kelas</p>
+                                <p class="truncate text-sm font-semibold">
+                                    {{ props.user.athleteProfile?.branch?.branch_name ?? '-' }} ·
+                                    {{ props.user.athleteProfile?.group?.group_name ?? '-' }}
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </section>
 
+                <!-- Quick Section Jump Bar -->
+                <nav
+                    aria-label="Bagian profil"
+                    class="flex items-center gap-2 overflow-x-auto pb-1"
+                >
+                    <a
+                        v-for="link in sectionLinks"
+                        :key="link.id"
+                        :href="`#${link.id}`"
+                        class="shrink-0 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/40 hover:bg-accent hover:text-foreground"
+                    >
+                        {{ link.label }}
+                    </a>
+                </nav>
+
+                <!-- Account & Photo/Bio Grid -->
                 <div class="grid gap-6 xl:grid-cols-2">
-                    <section class="rounded-xl border bg-card p-4 sm:p-5">
-                        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div>
-                                <h2 class="font-semibold">Data akun</h2>
-                                <p class="mt-0.5 text-sm text-muted-foreground">
-                                    Nama, email, tanggal lahir, dan kontak utama.
-                                </p>
+                    <section
+                        id="section-account"
+                        class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
+                        :class="editingAccount ? 'border-primary/40 ring-1 ring-primary/20' : ''"
+                    >
+                        <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-start gap-3">
+                                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+                                    <UserRound class="size-4" />
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold">Data akun</h2>
+                                    <p class="mt-0.5 text-xs text-muted-foreground">
+                                        Nama, email, tanggal lahir, dan kontak utama.
+                                    </p>
+                                </div>
                             </div>
                             <Button
                                 v-if="!editingAccount"
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                class="gap-2"
+                                class="w-fit"
                                 @click="editingAccount = true"
-                                ><PencilLine class="size-4" /> Ubah</Button
                             >
+                                <PencilLine class="size-4" /> Ubah
+                            </Button>
+                            <span
+                                v-else
+                                class="w-fit rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                            >
+                                Sedang diubah
+                            </span>
                         </div>
 
                         <form class="grid gap-4" @submit.prevent="saveAccount">
@@ -384,30 +578,50 @@ function editCurrentPhoto(): void {
                                 :disabled="!editingAccount"
                                 :error="accountForm.errors.phone"
                             />
-                            <div v-if="editingAccount" class="grid gap-2 sm:flex sm:justify-end">
+                            <div
+                                v-if="editingAccount"
+                                class="grid gap-2 border-t border-border/60 pt-4 sm:flex sm:justify-end"
+                            >
                                 <Button type="button" variant="outline" @click="cancelAccount">Batal</Button>
                                 <Button type="submit" :disabled="accountForm.processing">Simpan data akun</Button>
                             </div>
                         </form>
                     </section>
 
-                    <section class="rounded-xl border bg-card p-4 sm:p-5">
-                        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div>
-                                <h2 class="font-semibold">Foto 3×4 dan bio</h2>
-                                <p class="mt-0.5 text-sm text-muted-foreground">
-                                    Foto disimpan sebagai JPEG 600×800 dan siap untuk kebutuhan event.
-                                </p>
+                    <section
+                        id="section-photo-bio"
+                        ref="photoSectionRef"
+                        class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
+                        :class="editingProfile ? 'border-primary/40 ring-1 ring-primary/20' : ''"
+                    >
+                        <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-start gap-3">
+                                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+                                    <Camera class="size-4" />
+                                </div>
+                                <div>
+                                    <h2 class="font-semibold">Foto 3×4 dan bio</h2>
+                                    <p class="mt-0.5 text-xs text-muted-foreground">
+                                        Foto disimpan sebagai JPEG 600×800 dan siap untuk kebutuhan event.
+                                    </p>
+                                </div>
                             </div>
                             <Button
                                 v-if="!editingProfile"
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                class="gap-2"
+                                class="w-fit"
                                 @click="editingProfile = true"
-                                ><PencilLine class="size-4" /> Ubah</Button
                             >
+                                <PencilLine class="size-4" /> Ubah
+                            </Button>
+                            <span
+                                v-else
+                                class="w-fit rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                            >
+                                Sedang diubah
+                            </span>
                         </div>
 
                         <form class="grid gap-4" @submit.prevent="saveProfile">
@@ -417,6 +631,7 @@ function editCurrentPhoto(): void {
                                     id="profile-bio"
                                     v-model="profileForm.bio"
                                     rows="4"
+                                    placeholder="Ceritakan singkat pengalaman latihan atau target Anda..."
                                     :disabled="!editingProfile"
                                     class="rounded-xl border border-input bg-background px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                                 />
@@ -439,10 +654,12 @@ function editCurrentPhoto(): void {
                                     v-if="props.user.profilePictureUrl"
                                     type="button"
                                     variant="outline"
+                                    size="sm"
                                     class="w-full sm:w-fit"
                                     @click="editCurrentPhoto"
-                                    >Atur ulang foto saat ini</Button
                                 >
+                                    Atur ulang foto saat ini
+                                </Button>
                                 <p v-if="profilePictureError" class="text-sm text-destructive">
                                     {{ profilePictureError }}
                                 </p>
@@ -465,220 +682,293 @@ function editCurrentPhoto(): void {
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            class="gap-2"
                                             :disabled="!cropperReady"
                                             @click="zoomCrop(1.1)"
-                                            ><ZoomIn class="size-4" /> Perbesar</Button
                                         >
+                                            <ZoomIn class="size-4" /> Perbesar
+                                        </Button>
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            class="gap-2"
                                             :disabled="!cropperReady"
                                             @click="zoomCrop(0.9)"
-                                            ><ZoomOut class="size-4" /> Perkecil</Button
                                         >
+                                            <ZoomOut class="size-4" /> Perkecil
+                                        </Button>
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            class="gap-2"
                                             :disabled="!cropperReady"
                                             @click="rotateCrop"
-                                            ><RotateCw class="size-4" /> Putar</Button
                                         >
+                                            <RotateCw class="size-4" /> Putar
+                                        </Button>
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
                                             :disabled="!cropperReady"
                                             @click="resetCrop"
-                                            >Reset</Button
                                         >
+                                            Reset
+                                        </Button>
                                         <Button
                                             type="button"
                                             size="sm"
-                                            class="col-span-2 gap-2"
+                                            class="col-span-2"
                                             :disabled="!cropperReady"
                                             @click="applyCrop"
-                                            ><CheckCircle2 class="size-4" /> Gunakan crop 3×4</Button
                                         >
+                                            <CheckCircle2 class="size-4" /> Gunakan crop 3×4
+                                        </Button>
                                     </div>
                                     <p
                                         v-if="profilePictureReady"
-                                        class="inline-flex items-center gap-2 text-sm font-medium text-emerald-600"
+                                        class="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400"
                                     >
                                         <CheckCircle2 class="size-4" /> Foto 3×4 siap disimpan.
                                     </p>
+                                </div>
+
+                                <div class="grid gap-2 border-t border-border/60 pt-4 sm:flex sm:justify-end">
+                                    <Button type="button" variant="outline" @click="cancelProfile">Batal</Button>
+                                    <Button
+                                        type="submit"
+                                        :disabled="profileForm.processing || (!!selectedImage && !cropperReady)"
+                                    >
+                                        Simpan foto dan bio
+                                    </Button>
                                 </div>
                             </div>
                         </form>
                     </section>
                 </div>
 
-                <section v-if="props.user.roles.includes('athlete')" class="rounded-xl border bg-card p-4 sm:p-5">
-                    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                            <h2 class="font-semibold">Data atlet</h2>
-                            <p class="mt-0.5 text-sm text-muted-foreground">
-                                Data fisik, sabuk, keanggotaan, dan identitas administratif.
-                            </p>
+                <!-- Athlete Section -->
+                <section
+                    v-if="isAthlete"
+                    id="section-athlete"
+                    class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
+                    :class="editingAthlete ? 'border-primary/40 ring-1 ring-primary/20' : ''"
+                >
+                    <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-start gap-3">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                <Dumbbell class="size-4" />
+                            </div>
+                            <div>
+                                <h2 class="font-semibold">Data atlet</h2>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    Data fisik, sabuk, keanggotaan, dan identitas administratif.
+                                </p>
+                            </div>
                         </div>
                         <Button
                             v-if="!editingAthlete"
                             type="button"
                             variant="outline"
                             size="sm"
-                            class="gap-2"
+                            class="w-fit"
                             @click="editingAthlete = true"
-                            ><PencilLine class="size-4" /> Ubah</Button
                         >
+                            <PencilLine class="size-4" /> Ubah
+                        </Button>
+                        <span
+                            v-else
+                            class="w-fit rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                        >
+                            Sedang diubah
+                        </span>
                     </div>
 
-                    <form class="grid gap-4" @submit.prevent="saveAthlete">
-                        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <form class="space-y-6" @submit.prevent="saveAthlete">
+                        <div class="space-y-3">
+                            <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Fisik & Sabuk
+                            </p>
+                            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                <FormInputField
+                                    id="profile-athlete-height"
+                                    v-model="athleteForm.height_cm"
+                                    label="Tinggi (cm)"
+                                    type="number"
+                                    min="1"
+                                    step="0.1"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.height_cm"
+                                />
+                                <FormInputField
+                                    id="profile-athlete-weight"
+                                    v-model="athleteForm.weight_kg"
+                                    label="Berat (kg)"
+                                    type="number"
+                                    min="1"
+                                    step="0.1"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.weight_kg"
+                                />
+                                <FormSelectField
+                                    id="profile-athlete-geup"
+                                    v-model="athleteForm.geup"
+                                    label="Sabuk / Geup"
+                                    :options="geupOptions"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.geup"
+                                />
+                                <FormSelectField
+                                    id="profile-athlete-gender"
+                                    v-model="athleteForm.gender"
+                                    label="Jenis kelamin"
+                                    :options="genderOptions"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.gender"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 border-t border-border/60 pt-5">
+                            <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Keanggotaan & Identitas
+                            </p>
+                            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                <FormSelectField
+                                    id="profile-athlete-branch"
+                                    v-model="athleteForm.branch_id"
+                                    label="Cabang"
+                                    :options="props.branches"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.branch_id"
+                                />
+                                <FormSelectField
+                                    id="profile-athlete-group"
+                                    v-model="athleteForm.group_id"
+                                    label="Kelas latihan"
+                                    :options="filteredGroups"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.group_id"
+                                />
+                                <FormInputField
+                                    id="profile-athlete-bday"
+                                    v-model="athleteForm.bday"
+                                    label="Tanggal lahir"
+                                    type="date"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.bday"
+                                />
+                                <FormInputField
+                                    id="profile-athlete-phone"
+                                    v-model="athleteForm.phone"
+                                    label="Nomor telepon"
+                                    type="tel"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.phone"
+                                />
+                                <FormInputField
+                                    id="profile-athlete-nik"
+                                    v-model="athleteForm.nik"
+                                    label="NIK"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.nik"
+                                />
+                                <FormInputField
+                                    id="profile-athlete-bpjs"
+                                    v-model="athleteForm.bpjs"
+                                    label="BPJS"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.bpjs"
+                                />
+                            </div>
                             <FormInputField
-                                id="profile-athlete-height"
-                                v-model="athleteForm.height_cm"
-                                label="Tinggi (cm)"
-                                type="number"
-                                min="1"
-                                step="0.1"
+                                id="profile-athlete-address"
+                                v-model="athleteForm.alamat"
+                                label="Alamat"
                                 :disabled="!editingAthlete"
-                                :error="athleteForm.errors.height_cm"
-                            />
-                            <FormInputField
-                                id="profile-athlete-weight"
-                                v-model="athleteForm.weight_kg"
-                                label="Berat (kg)"
-                                type="number"
-                                min="1"
-                                step="0.1"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.weight_kg"
-                            />
-                            <FormSelectField
-                                id="profile-athlete-geup"
-                                v-model="athleteForm.geup"
-                                label="Sabuk / Geup"
-                                :options="geupOptions"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.geup"
-                            />
-                            <FormSelectField
-                                id="profile-athlete-gender"
-                                v-model="athleteForm.gender"
-                                label="Jenis kelamin"
-                                :options="genderOptions"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.gender"
-                            />
-                            <FormSelectField
-                                id="profile-athlete-branch"
-                                v-model="athleteForm.branch_id"
-                                label="Cabang"
-                                :options="props.branches"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.branch_id"
-                            />
-                            <FormSelectField
-                                id="profile-athlete-group"
-                                v-model="athleteForm.group_id"
-                                label="Kelas latihan"
-                                :options="filteredGroups"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.group_id"
-                            />
-                            <FormInputField
-                                id="profile-athlete-bday"
-                                v-model="athleteForm.bday"
-                                label="Tanggal lahir"
-                                type="date"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.bday"
-                            />
-                            <FormInputField
-                                id="profile-athlete-phone"
-                                v-model="athleteForm.phone"
-                                label="Nomor telepon"
-                                type="tel"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.phone"
-                            />
-                            <FormInputField
-                                id="profile-athlete-nik"
-                                v-model="athleteForm.nik"
-                                label="NIK"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.nik"
-                            />
-                            <FormInputField
-                                id="profile-athlete-bpjs"
-                                v-model="athleteForm.bpjs"
-                                label="BPJS"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.bpjs"
+                                :error="athleteForm.errors.alamat"
                             />
                         </div>
-                        <FormInputField
-                            id="profile-athlete-address"
-                            v-model="athleteForm.alamat"
-                            label="Alamat"
-                            :disabled="!editingAthlete"
-                            :error="athleteForm.errors.alamat"
-                        />
-                        <div class="grid gap-4 sm:grid-cols-3">
-                            <FormInputField
-                                id="profile-athlete-guardian-name"
-                                v-model="athleteForm.guardian_name"
-                                label="Nama orang tua / wali"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.guardian_name"
-                            />
-                            <FormInputField
-                                id="profile-athlete-guardian-phone"
-                                v-model="athleteForm.guardian_phone"
-                                label="Telepon wali (WhatsApp)"
-                                type="tel"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.guardian_phone"
-                            />
-                            <FormSelectField
-                                id="profile-athlete-guardian-relation"
-                                v-model="athleteForm.guardian_relation"
-                                label="Hubungan wali"
-                                :options="guardianRelationOptions"
-                                :disabled="!editingAthlete"
-                                :error="athleteForm.errors.guardian_relation"
-                            />
+
+                        <div class="space-y-3 border-t border-border/60 pt-5">
+                            <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Kontak Orang Tua / Wali
+                            </p>
+                            <div class="grid gap-4 sm:grid-cols-3">
+                                <FormInputField
+                                    id="profile-athlete-guardian-name"
+                                    v-model="athleteForm.guardian_name"
+                                    label="Nama orang tua / wali"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.guardian_name"
+                                />
+                                <FormInputField
+                                    id="profile-athlete-guardian-phone"
+                                    v-model="athleteForm.guardian_phone"
+                                    label="Telepon wali (WhatsApp)"
+                                    type="tel"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.guardian_phone"
+                                />
+                                <FormSelectField
+                                    id="profile-athlete-guardian-relation"
+                                    v-model="athleteForm.guardian_relation"
+                                    label="Hubungan wali"
+                                    :options="guardianRelationOptions"
+                                    :disabled="!editingAthlete"
+                                    :error="athleteForm.errors.guardian_relation"
+                                />
+                            </div>
                         </div>
-                        <div v-if="editingAthlete" class="grid gap-2 sm:flex sm:justify-end">
-                            <Button type="button" variant="outline" @click="cancelAthlete">Batal</Button
-                            ><Button type="submit" :disabled="athleteForm.processing">Simpan data atlet</Button>
+
+                        <div
+                            v-if="editingAthlete"
+                            class="grid gap-2 border-t border-border/60 pt-4 sm:flex sm:justify-end"
+                        >
+                            <Button type="button" variant="outline" @click="cancelAthlete">Batal</Button>
+                            <Button type="submit" :disabled="athleteForm.processing">Simpan data atlet</Button>
                         </div>
                     </form>
                 </section>
 
-                <div class="grid gap-6 xl:grid-cols-2">
-                    <section v-if="props.user.roles.includes('coach')" class="rounded-xl border bg-card p-4 sm:p-5">
-                        <div class="mb-4 flex items-start justify-between gap-3">
+                <!-- Coach Section -->
+                <section
+                    v-if="isCoach"
+                    id="section-coach"
+                    class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
+                    :class="editingCoach ? 'border-primary/40 ring-1 ring-primary/20' : ''"
+                >
+                    <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex items-start gap-3">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                                <Briefcase class="size-4" />
+                            </div>
                             <div>
                                 <h2 class="font-semibold">Data pelatih</h2>
-                                <p class="mt-0.5 text-sm text-muted-foreground">
+                                <p class="mt-0.5 text-xs text-muted-foreground">
                                     Status, spesialisasi, dan profil profesional.
                                 </p>
                             </div>
-                            <Button
-                                v-if="!editingCoach"
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                @click="editingCoach = true"
-                                >Ubah</Button
-                            >
                         </div>
-                        <form class="grid gap-4" @submit.prevent="saveCoach">
+                        <Button
+                            v-if="!editingCoach"
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            class="w-fit"
+                            @click="editingCoach = true"
+                        >
+                            <PencilLine class="size-4" /> Ubah
+                        </Button>
+                        <span
+                            v-else
+                            class="w-fit rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                        >
+                            Sedang diubah
+                        </span>
+                    </div>
+
+                    <form class="grid gap-4" @submit.prevent="saveCoach">
+                        <div class="grid gap-4 sm:grid-cols-2">
                             <FormSelectField
                                 id="profile-coach-status"
                                 v-model="coachForm.status"
@@ -694,63 +984,46 @@ function editCurrentPhoto(): void {
                                 :disabled="!editingCoach"
                                 :error="coachForm.errors.specialization"
                             />
-                            <div class="grid gap-2">
-                                <label for="profile-coach-bio" class="text-sm font-medium">Bio pelatih</label
-                                ><textarea
-                                    id="profile-coach-bio"
-                                    v-model="coachForm.bio"
-                                    rows="4"
-                                    :disabled="!editingCoach"
-                                    class="rounded-xl border border-input bg-background px-3 py-2 text-sm disabled:opacity-60"
-                                />
-                                <p v-if="coachForm.errors.bio" class="text-sm text-destructive">
-                                    {{ coachForm.errors.bio }}
-                                </p>
-                            </div>
-                            <div v-if="editingCoach" class="grid gap-2 sm:flex sm:justify-end">
-                                <Button type="button" variant="outline" @click="cancelCoach">Batal</Button
-                                ><Button type="submit" :disabled="coachForm.processing">Simpan data pelatih</Button>
-                            </div>
-                        </form>
-                    </section>
+                        </div>
+                        <div class="grid gap-2">
+                            <label for="profile-coach-bio" class="text-sm font-medium">Bio pelatih</label>
+                            <textarea
+                                id="profile-coach-bio"
+                                v-model="coachForm.bio"
+                                rows="4"
+                                :disabled="!editingCoach"
+                                class="rounded-xl border border-input bg-background px-3 py-2 text-sm disabled:opacity-60"
+                            />
+                            <p v-if="coachForm.errors.bio" class="text-sm text-destructive">
+                                {{ coachForm.errors.bio }}
+                            </p>
+                        </div>
+                        <div
+                            v-if="editingCoach"
+                            class="grid gap-2 border-t border-border/60 pt-4 sm:flex sm:justify-end"
+                        >
+                            <Button type="button" variant="outline" @click="cancelCoach">Batal</Button>
+                            <Button type="submit" :disabled="coachForm.processing">Simpan data pelatih</Button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Certifications & Achievements -->
+                <div v-if="hasMilestones" id="section-milestones" class="scroll-mt-6 space-y-6">
+                    <ProfileCertificationsSection
+                        :certifications="props.user.certifications"
+                        :can-manage="true"
+                        :store-url="props.certificationStoreUrl"
+                        :update-url="certificationUpdateUrl"
+                    />
+
+                    <ProfileAchievementsSection
+                        :achievements="props.user.achievements"
+                        :can-manage="true"
+                        :store-url="props.achievementStoreUrl"
+                        :update-url="achievementUpdateUrl"
+                    />
                 </div>
-
-                <div v-if="props.user.roles.includes('athlete')" class="grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-xl border bg-card p-4">
-                        <Ruler class="size-5 text-primary" />
-                        <p class="mt-3 text-xs text-muted-foreground">Tinggi</p>
-                        <p class="text-lg font-bold">{{ props.user.athleteProfile?.height_cm ?? '-' }} cm</p>
-                    </div>
-                    <div class="rounded-xl border bg-card p-4">
-                        <Scale class="size-5 text-primary" />
-                        <p class="mt-3 text-xs text-muted-foreground">Berat</p>
-                        <p class="text-lg font-bold">{{ props.user.athleteProfile?.weight_kg ?? '-' }} kg</p>
-                    </div>
-                    <div class="rounded-xl border bg-card p-4">
-                        <MapPin class="size-5 text-primary" />
-                        <p class="mt-3 text-xs text-muted-foreground">Cabang / kelas</p>
-                        <p class="text-sm font-bold">
-                            {{ props.user.athleteProfile?.branch?.branch_name ?? '-' }} ·
-                            {{ props.user.athleteProfile?.group?.group_name ?? '-' }}
-                        </p>
-                    </div>
-                </div>
-
-                <ProfileCertificationsSection
-                    v-if="props.user.roles.includes('athlete') || props.user.roles.includes('coach')"
-                    :certifications="props.user.certifications"
-                    :can-manage="true"
-                    :store-url="props.certificationStoreUrl"
-                    :update-url="certificationUpdateUrl"
-                />
-
-                <ProfileAchievementsSection
-                    v-if="props.user.roles.includes('athlete') || props.user.roles.includes('coach')"
-                    :achievements="props.user.achievements"
-                    :can-manage="true"
-                    :store-url="props.achievementStoreUrl"
-                    :update-url="achievementUpdateUrl"
-                />
             </div>
         </SettingsLayout>
     </AppLayout>
