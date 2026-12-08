@@ -658,9 +658,10 @@ function openProofFromQrisModal(): void {
                             v-if="canPayWithQris(row)"
                             type="button"
                             size="sm"
+                            title="Bayar dengan QRIS"
                             @click="openPaymentQrisModal(row)"
                         >
-                            <QrCode class="size-4" /> Bayar
+                            <QrCode class="size-4" /> Bayar QRIS
                         </Button>
                         <Button
                             v-if="canUploadProof(row)"

@@ -61,7 +61,7 @@ const actionIconRules: ActionIconRule[] = [
     { pattern: /lihat bukti|view proof|preview image/, icon: ImageIcon },
     { pattern: /whatsapp/, icon: MessageCircle },
     { pattern: /download|unduh|export|invoice|slip/, icon: FileDown },
-    { pattern: /qr/, icon: QrCode },
+    { pattern: /qr|\bbayar\b|\bpay\b/, icon: QrCode },
     { pattern: /presensi|attendance|kehadiran/, icon: ClipboardCheck },
     { pattern: /tidak hadir|absent/, icon: XCircle },
     { pattern: /hadir|present/, icon: CheckCircle2 },

@@ -2316,6 +2316,8 @@ const extendedEnglishMessages: Record<string, string> = {
     'Periksa kolom berikut dan perbaiki kesalahan validasi.': 'Review the fields below and fix the validation errors.',
     'Buka WhatsApp': 'Open WhatsApp',
     Bayar: 'Pay',
+    'Bayar QRIS': 'Pay QRIS',
+    'Bayar dengan QRIS': 'Pay with QRIS',
     'Pengaturan QRIS': 'QRIS settings',
     'Kembali ke Keuangan': 'Back to Finance',
     'Pindai kode QRIS resmi di bawah sesuai sisa tagihan, lalu unggah bukti pembayaran.':
