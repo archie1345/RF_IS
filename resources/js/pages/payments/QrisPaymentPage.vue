@@ -74,7 +74,7 @@ function saveQrisSettings(): void {
                 <template #actions>
                     <Button as-child type="button" variant="outline">
                         <Link :href="paymentsIndex.url()">
-                            <ArrowLeft class="mr-2 size-4" />
+                            <ArrowLeft class="size-4" />
                             Kembali ke Keuangan
                         </Link>
                     </Button>

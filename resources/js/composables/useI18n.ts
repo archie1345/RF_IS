@@ -267,6 +267,15 @@ const messages: Record<AppLocale, Record<string, MessageValue>> = {
         'Hubungi admin melalui WhatsApp': 'Hubungi admin melalui WhatsApp',
         'Tutup popup': 'Tutup popup',
         'Tutup toast / Dismiss toast': 'Tutup notifikasi',
+        'Payments to review': 'Tagihan perlu ditinjau',
+        'Payroll status': 'Status payroll',
+        Payments: 'Pembayaran',
+        'Review submitted proof and open invoices that need attention.':
+            'Tinjau bukti pembayaran yang masuk dan tagihan aktif yang perlu perhatian.',
+        'Check your payroll record and payment status.': 'Periksa riwayat payroll dan status pembayaran Anda.',
+        'Choose an invoice to check its balance, status, and next payment step.':
+            'Pilih tagihan untuk melihat saldo, status, dan langkah pembayaran berikutnya.',
+        'Download invoice': 'Unduh invoice',
     },
     en: {
         'Open navigation menu': 'Open navigation menu',
@@ -942,7 +951,7 @@ const extendedEnglishMessages: Record<string, string> = {
     Tipe: 'Type',
     'Semua kelas': 'All classes',
     'Sesi terbuka': 'Open session',
-    Libur: 'Closed',
+    'Tidak ada latihan': 'No training',
     'Multiple Dojang': 'Multiple dojangs',
     Reguler: 'Regular',
     Prestasi: 'Achievement',
@@ -2167,7 +2176,7 @@ const extendedEnglishMessages: Record<string, string> = {
     'Tampilan utama menampilkan sesi hari ini dan mendatang. Arsip berisi sesi yang telah selesai dan kelas satu hari yang telah berlangsung.':
         'The main view shows today’s and upcoming sessions. The archive contains completed sessions and finished one-day classes.',
     'Contoh: Sparring Persiapan Kejuaraan': 'Example: Championship sparring preparation',
-    'Tambah Hari Libur Latihan': 'Add training holiday',
+    'Tambah Hari Libur': 'Add training holiday',
     'Pada tanggal ini, jadwal rutin akan dilewati. Sesi pada tanggal tersebut yang belum dimulai akan dibatalkan otomatis.':
         'Recurring schedules will be skipped on this date. Sessions on this date that have not started will be canceled automatically.',
     'Contoh: Libur Hari Raya': 'Example: Holiday break',
@@ -2306,6 +2315,27 @@ const extendedEnglishMessages: Record<string, string> = {
     'Validasi formulir': 'Form validation',
     'Periksa kolom berikut dan perbaiki kesalahan validasi.': 'Review the fields below and fix the validation errors.',
     'Buka WhatsApp': 'Open WhatsApp',
+    Bayar: 'Pay',
+    'Pengaturan QRIS': 'QRIS settings',
+    'Kembali ke Keuangan': 'Back to Finance',
+    'Pindai kode QRIS resmi di bawah sesuai sisa tagihan, lalu unggah bukti pembayaran.':
+        'Scan the official QRIS code below for the remaining balance, then upload payment proof.',
+    'QRIS Midtrans (otomatis)': 'Midtrans QRIS (automatic)',
+    'Pembayaran QRIS (Midtrans)': 'QRIS payment (Midtrans)',
+    'Memuat QRIS...': 'Loading QRIS...',
+    'Pindai QRIS Midtrans di bawah. Pembayaran akan terverifikasi otomatis setelah transaksi berhasil.':
+        'Scan the Midtrans QRIS below. Payment will be verified automatically once completed.',
+    'Pindai kode QRIS Midtrans di bawah. Pembayaran akan terverifikasi otomatis setelah transaksi berhasil.':
+        'Scan the Midtrans QRIS code below. Payment will be verified automatically once completed.',
+    'Pembayaran QRIS statis aktif. Saldo berubah setelah bukti pembayaran disetujui admin.':
+        'Static QRIS payment is active. Balance updates after an administrator approves the payment proof.',
+    'Pembayaran terhubung ke Midtrans dan akan tercatat otomatis setelah settlement.':
+        'Payment is connected to Midtrans and will be recorded automatically upon settlement.',
+    'Gagal memuat kode QRIS untuk tagihan ini.': 'Failed to load QRIS code for this invoice.',
+    'Gagal menghubungi layanan pembayaran QRIS.': 'Failed to reach the QRIS payment service.',
+    Referensi: 'Reference',
+    'Berlaku hingga': 'Valid until',
+    'Tagihan ini sudah lunas.': 'This invoice is already paid.',
 };
 
 function interpolate(value: string, params: Record<string, string | number>): string {

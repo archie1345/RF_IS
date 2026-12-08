@@ -660,7 +660,7 @@ function openProofFromQrisModal(): void {
                             size="sm"
                             @click="openPaymentQrisModal(row)"
                         >
-                            <QrCode class="mr-1.5 size-4" /> Bayar
+                            <QrCode class="size-4" /> Bayar
                         </Button>
                         <Button
                             v-if="canUploadProof(row)"
