@@ -30,7 +30,7 @@ class SelfAchievementController extends Controller
             ->latest('id')
             ->get();
 
-        return Inertia::render('AchievementsPage', [
+        return Inertia::render('profiles/AchievementsPage', [
             'canCreate' => true,
             'pageTitle' => 'Prestasi saya',
             'pageDescription' => 'Kelola prestasi yang dicatat secara manual. Hasil otomatis dikelola dari halaman kejuaraan.',

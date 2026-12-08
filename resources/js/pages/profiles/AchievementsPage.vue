@@ -35,11 +35,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const achievementColumns: TableColumn[] = [
-    { key: 'subject', label: 'Nama' },
-    { key: 'championship_name', label: 'Kejuaraan' },
-    { key: 'medal', label: 'Medali' },
+    { key: 'subject', label: 'Nama', mobileVisible: true },
+    { key: 'championship_name', label: 'Kejuaraan', mobileVisible: true },
+    { key: 'medal', label: 'Medali', mobileVisible: true },
     { key: 'location', label: 'Lokasi' },
-    { key: 'event_date', label: 'Tanggal' },
+    { key: 'event_date', label: 'Tanggal', mobileVisible: true },
     { key: 'class_name', label: 'Kelas' },
     { key: 'division', label: 'Divisi' },
     { key: 'category', label: 'Kategori' },

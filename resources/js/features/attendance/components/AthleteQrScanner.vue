@@ -453,24 +453,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="min-w-0 rounded-3xl border bg-muted/40 p-4 sm:p-5">
-        <div class="flex min-w-0 items-start gap-3">
-            <div class="rounded-2xl bg-brand-blue/15 p-3 text-brand-blue dark:bg-brand-blue/15 dark:text-brand-blue/80">
-                <QrCode class="size-7" />
-            </div>
-            <div>
-                <p class="text-xs font-black tracking-[0.22em] text-blue-600 uppercase">QR scan menu</p>
-                <h2 class="mt-1 text-2xl font-black">Scan coach QR inside this page</h2>
-                <p class="mt-2 text-sm text-muted-foreground">
-                    Use a camera on this device or paste a coach QR link. The secure attendance page will verify
-                    eligibility before saving.
-                </p>
-            </div>
+    <div class="min-w-0 rounded-xl bg-muted/40 p-4 sm:p-5">
+        <div class="min-w-0">
+            <h2 class="flex items-center gap-2 text-lg font-semibold">
+                <QrCode class="size-5 shrink-0 text-muted-foreground" />
+                Scan coach QR inside this page
+            </h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+                Use a camera on this device or paste a coach QR link. The secure attendance page will verify eligibility
+                before saving.
+            </p>
         </div>
 
         <div
             v-if="!isOnline || pendingScanCount > 0"
-            class="mt-4 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm"
+            class="mt-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
             :class="
                 isOnline
                     ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/25 dark:text-emerald-50'
@@ -490,20 +487,20 @@ onBeforeUnmount(() => {
             </span>
         </div>
 
-        <div v-if="isCameraAvailable" class="mt-5 overflow-hidden rounded-3xl border bg-background">
+        <div v-if="isCameraAvailable" class="relative mt-5 aspect-[4/3] overflow-hidden rounded-xl border bg-muted/20">
             <div
                 :id="scannerElementId"
-                class="min-h-72 w-full bg-black [&_video]:h-full [&_video]:w-full [&_video]:object-cover"
+                class="absolute inset-0 h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover"
             ></div>
             <div
                 v-if="!isScanning"
-                class="flex min-h-72 flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground"
+                class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground"
             >
                 <Camera class="size-10" />
                 <p>Start the camera, allow access, then point it at the coach QR code.</p>
             </div>
         </div>
-        <div v-else class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <div v-else class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
             Camera access is unavailable in this browser or page context. Paste the coach QR link below to continue.
         </div>
 
@@ -528,7 +525,7 @@ onBeforeUnmount(() => {
 
         <p
             v-if="scannerError"
-            class="mt-3 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
+            class="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
         >
             <XCircle class="mt-0.5 size-4 shrink-0" />
             <span>{{ scannerError }}</span>

@@ -47,7 +47,7 @@ class AdminEventHistoryController extends BaseAdminFeatureController
             ->take(100)
             ->get();
 
-        return Inertia::render('EventHistoryPage', [
+        return Inertia::render('championships/EventHistoryPage', [
             'events' => $events->map(fn (Event $event) => [
                 'id' => $event->uuid ?? $event->event_id,
                 'name' => $event->e_name,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
@@ -59,12 +59,13 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const columns: TableColumn[] = [
-    { key: 'event', label: 'Kejuaraan' },
-    { key: 'date', label: 'Tanggal' },
-    { key: 'registration_deadline', label: 'Batas pendaftaran' },
+    { key: 'event', label: 'Kejuaraan', mobileVisible: true },
+    { key: 'date', label: 'Tanggal', mobileVisible: true },
     { key: 'location', label: 'Lokasi' },
-    { key: 'status', label: 'Status' },
-    { key: 'slots', label: 'Peserta', align: 'right' },
+    { key: 'level_label', label: 'Tingkat' },
+    { key: 'fee_label', label: 'Biaya masuk' },
+    { key: 'status', label: 'Status', mobileVisible: true },
+    { key: 'registration_status', label: 'Pendaftaran' },
 ];
 
 const categoryOptions = [
@@ -118,6 +119,33 @@ const showPaymentPrompt = ref(false);
 const editingEventId = ref<string | null>(null);
 const editingRegistrationId = ref<string | null>(null);
 const registrationEventLabel = ref('');
+const selectedRegistrationEvent = computed(
+    () => props.rows.find((row) => String(row.event_id) === registrationForm.event_id) ?? null,
+);
+const eventRows = computed<TableRow[]>(() =>
+    props.rows.map((row) => ({
+        ...row,
+        level_label:
+            (
+                {
+                    LOCAL: 'Lokal',
+                    REGIONAL: 'Regional',
+                    NATIONAL: 'Nasional',
+                    INTERNATIONAL: 'Internasional',
+                } as Record<string, string>
+            )[String(row.level)] ?? String(row.level ?? '-'),
+        fee_label: new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+        }).format(Number(row.entry_fee ?? 0)),
+        registration_status: row.my_registration
+            ? `Terdaftar · ${String((row.my_registration as ExistingRegistration & { status?: string }).status ?? 'Pending')}`
+            : row.registration_open === true
+              ? 'Pendaftaran dibuka'
+              : 'Ditutup',
+    })),
+);
 
 function existingRegistration(row: TableRow): ExistingRegistration | null {
     const value = row.my_registration;
@@ -285,8 +313,8 @@ onMounted(() => {
         <div class="flex min-w-0 flex-1 flex-col gap-6 p-3 sm:p-4 md:p-6">
             <PageSection
                 eyebrow="Kompetisi"
-                title="Kejuaraan & UKT"
-                description="Lihat agenda kompetisi, daftar peserta, biaya pendaftaran, dan hasil pertandingan dalam satu tempat."
+                title="Kompetisi"
+                description="Pilih event untuk melihat tanggal, lokasi, biaya, dan status pendaftaran."
             >
                 <template #actions>
                     <Button
@@ -302,10 +330,10 @@ onMounted(() => {
             </PageSection>
 
             <DataTable
-                title="Daftar kejuaraan"
-                description="Atlet yang sudah terdaftar dapat mengubah data pertandingan sendiri sampai batas waktu yang ditetapkan admin."
+                title="Event mendatang"
+                description="Pilih event untuk membuka detail. Pendaftaran aktif ditandai pada tiap event."
                 :columns="columns"
-                :rows="props.rows"
+                :rows="eventRows"
                 action-label="Tindakan"
                 empty-text="Belum ada kejuaraan atau UKT."
                 searchable
@@ -366,6 +394,23 @@ onMounted(() => {
                 "
             >
                 <form class="grid min-w-0 gap-4" @submit.prevent="submitRegistration">
+                    <div
+                        v-if="selectedRegistrationEvent"
+                        class="grid gap-1 rounded-lg border border-border bg-muted/30 p-4 text-sm"
+                    >
+                        <p class="font-semibold">{{ selectedRegistrationEvent.event }}</p>
+                        <p>{{ selectedRegistrationEvent.date }} · {{ selectedRegistrationEvent.location }}</p>
+                        <p>
+                            Biaya masuk
+                            {{
+                                new Intl.NumberFormat('id-ID', {
+                                    style: 'currency',
+                                    currency: 'IDR',
+                                    maximumFractionDigits: 0,
+                                }).format(Number(selectedRegistrationEvent.entry_fee ?? 0))
+                            }}
+                        </p>
+                    </div>
                     <FormSelectField
                         v-if="props.athletes.length > 1"
                         id="event-athlete"
@@ -385,7 +430,7 @@ onMounted(() => {
                             class="h-11 min-w-0 rounded-md border border-input bg-muted px-3 py-2 text-sm"
                         />
                     </div>
-                    <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-4">
                         <FormSelectField
                             id="event-name"
                             v-model="registrationForm.event_id"
@@ -405,7 +450,7 @@ onMounted(() => {
                             :error="registrationForm.errors.category"
                         />
                     </div>
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid gap-4">
                         <FormInputField
                             id="event-classification"
                             v-model="registrationForm.classification"

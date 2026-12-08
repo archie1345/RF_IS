@@ -35,7 +35,7 @@ test('only an admin in admin view mode receives WhatsApp reminder links in payme
         ->get(route('payments.index', ['mode' => 'athlete']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('isAdmin', false)
             ->where('rows.0.payment_id', $payment->payment_id)
             ->where('rows.0.whatsapp_url', null));
@@ -44,7 +44,7 @@ test('only an admin in admin view mode receives WhatsApp reminder links in payme
         ->get(route('payments.index', ['mode' => 'admin']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('isAdmin', true)
             ->where('rows.0.payment_id', $payment->payment_id)
             ->where(

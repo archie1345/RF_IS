@@ -144,31 +144,31 @@ async function recordAttendance() {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto flex min-h-[72vh] w-full max-w-md flex-col justify-center gap-4 p-4">
-            <section class="overflow-hidden rounded-[2rem] border bg-card shadow-sm">
-                <div
-                    class="bg-gradient-to-br from-red-50 via-background to-blue-50 p-5 dark:from-red-950/30 dark:via-background dark:to-blue-950/30"
-                >
+            <section class="overflow-hidden rounded-xl border bg-card">
+                <div class="border-b p-5">
                     <div class="flex items-center justify-between gap-3">
                         <div>
-                            <p class="text-xs font-black tracking-[0.24em] text-brand-coral uppercase">RF Attendance</p>
-                            <h1 class="mt-2 text-3xl font-black tracking-tight">{{ headline }}</h1>
+                            <h1 class="text-xl font-semibold tracking-tight">{{ headline }}</h1>
                         </div>
-                        <div class="rounded-3xl bg-background/80 p-4 shadow-sm ring-1 ring-border">
-                            <QrCode v-if="stepState === 'prompt'" class="size-8 text-brand-blue" />
-                            <Loader2 v-else-if="stepState === 'saving'" class="size-8 animate-spin text-brand-blue" />
+                        <div class="shrink-0">
+                            <QrCode v-if="stepState === 'prompt'" class="size-6 text-muted-foreground" />
+                            <Loader2
+                                v-else-if="stepState === 'saving'"
+                                class="size-6 animate-spin text-muted-foreground"
+                            />
                             <CheckCircle2
                                 v-else-if="stepState === 'done'"
-                                class="size-8 text-emerald-600 dark:text-emerald-400"
+                                class="size-6 text-emerald-600 dark:text-emerald-400"
                             />
-                            <XCircle v-else-if="stepState === 'blocked'" class="size-8 text-brand-coral" />
-                            <Smartphone v-else class="size-8 text-muted-foreground" />
+                            <XCircle v-else-if="stepState === 'blocked'" class="size-6 text-destructive" />
+                            <Smartphone v-else class="size-6 text-muted-foreground" />
                         </div>
                     </div>
 
-                    <p class="mt-3 text-sm text-muted-foreground">{{ statusMessage }}</p>
+                    <p class="mt-2 text-sm text-muted-foreground">{{ statusMessage }}</p>
                     <p
                         v-if="scanFlash?.location_warning"
-                        class="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                        class="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300"
                     >
                         {{
                             scanFlash.distance_meters !== null && scanFlash.distance_meters !== undefined
@@ -179,34 +179,32 @@ async function recordAttendance() {
                 </div>
 
                 <div class="grid gap-3 p-5">
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs font-medium">
                         <div
-                            class="rounded-2xl border p-3 transition"
-                            :class="[
+                            class="rounded-lg border p-2.5 transition"
+                            :class="
                                 stepState !== 'blocked'
-                                    ? 'border-brand-blue/40 bg-brand-blue/10 text-brand-blue'
-                                    : 'bg-muted text-muted-foreground',
-                                stepState === 'prompt' ? 'ring-2 ring-brand-blue/20' : '',
-                            ]"
+                                    ? 'border-primary/40 bg-primary/5 text-primary'
+                                    : 'bg-muted text-muted-foreground'
+                            "
                         >
                             1. Scan
                         </div>
                         <div
-                            class="rounded-2xl border p-3 transition"
-                            :class="[
+                            class="rounded-lg border p-2.5 transition"
+                            :class="
                                 stepState === 'saving' || stepState === 'done'
-                                    ? 'border-brand-blue/40 bg-brand-blue/10 text-brand-blue'
-                                    : 'bg-muted text-muted-foreground',
-                                stepState === 'saving' ? 'ring-2 ring-brand-blue/20' : '',
-                            ]"
+                                    ? 'border-primary/40 bg-primary/5 text-primary'
+                                    : 'bg-muted text-muted-foreground'
+                            "
                         >
                             2. Save
                         </div>
                         <div
-                            class="rounded-2xl border p-3 transition"
+                            class="rounded-lg border p-2.5 transition"
                             :class="
                                 stepState === 'done'
-                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                     : 'bg-muted text-muted-foreground'
                             "
                         >
@@ -214,24 +212,15 @@ async function recordAttendance() {
                         </div>
                     </div>
 
-                    <Button
-                        v-if="canRecordNow"
-                        type="button"
-                        class="rounded-2xl"
-                        :disabled="isSubmitting"
-                        @click="recordAttendance"
-                    >
+                    <Button v-if="canRecordNow" type="button" :disabled="isSubmitting" @click="recordAttendance">
                         <Loader2 v-if="isSubmitting" class="mr-2 size-4 animate-spin" />
                         {{ isSubmitting ? 'Saving attendance...' : 'Save attendance now' }}
                     </Button>
 
-                    <section
-                        v-if="props.session"
-                        class="rounded-3xl border border-l-4 border-border/80 border-l-primary bg-background p-4"
-                    >
-                        <p class="text-xs font-bold tracking-wide text-muted-foreground uppercase">Training session</p>
-                        <h2 class="mt-1 text-xl font-black">{{ props.session.title }}</h2>
-                        <div class="mt-4 grid gap-2 text-sm">
+                    <section v-if="props.session" class="rounded-xl border bg-background p-4">
+                        <p class="text-xs text-muted-foreground">Training session</p>
+                        <h2 class="mt-0.5 text-base font-semibold">{{ props.session.title }}</h2>
+                        <div class="mt-3 grid gap-1.5 text-sm">
                             <p><span class="text-muted-foreground">Date:</span> {{ props.session.date }}</p>
                             <p><span class="text-muted-foreground">Time:</span> {{ props.session.time }}</p>
                             <p>
@@ -242,9 +231,9 @@ async function recordAttendance() {
                         </div>
                     </section>
 
-                    <section class="rounded-3xl border bg-background p-4">
-                        <p class="text-xs font-bold tracking-wide text-muted-foreground uppercase">Athlete</p>
-                        <p class="mt-1 text-lg font-black">{{ displayedAthleteName }}</p>
+                    <section class="rounded-xl border bg-background p-4">
+                        <p class="text-xs text-muted-foreground">Athlete</p>
+                        <p class="mt-0.5 text-base font-semibold">{{ displayedAthleteName }}</p>
                         <p v-if="displayedAthleteStatus" class="mt-1 text-sm text-muted-foreground">
                             Current status: {{ displayedAthleteStatus }}
                         </p>
@@ -252,7 +241,7 @@ async function recordAttendance() {
 
                     <a
                         :href="dashboard.url()"
-                        class="rounded-2xl border px-4 py-3 text-center text-sm font-bold hover:bg-muted"
+                        class="rounded-lg border px-4 py-2.5 text-center text-sm font-medium transition hover:bg-muted"
                     >
                         {{ hasSaved ? 'Done / Back to dashboard' : 'Back to dashboard' }}
                     </a>

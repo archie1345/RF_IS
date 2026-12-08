@@ -48,7 +48,7 @@ class PaymentIndexPageController extends Controller
             ->values();
 
         if ($role === 'coach') {
-            return Inertia::render('CoachPayrollPage', [
+            return Inertia::render('payments/CoachPayrollPage', [
                 'role' => $role,
                 'availableModes' => $availableModes,
                 'canSubmitPaymentProof' => false,
@@ -61,7 +61,7 @@ class PaymentIndexPageController extends Controller
         $tuitionMetrics = $this->monthlyTuitionMetrics($payments);
         $financeAttention = $isAdmin ? $this->financeAttention($payments) : null;
 
-        return Inertia::render('PaymentsPage', [
+        return Inertia::render('payments/PaymentsPage', [
             'role' => $role,
             'availableModes' => $availableModes,
             'isAdmin' => $isAdmin,

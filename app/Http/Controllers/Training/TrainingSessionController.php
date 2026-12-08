@@ -82,7 +82,7 @@ class TrainingSessionController extends Controller
         $this->applySessionVisibility($upcomingCountQuery, 'upcoming', $today, $currentTime);
         $upcomingCount = $upcomingCountQuery->count();
 
-        return Inertia::render('SessionsPage', [
+        return Inertia::render('training/TrainingSessionsPage', [
             'isAdmin' => $user->isAdmin(),
             'canCreate' => $user->isAdmin() || ($user->isCoach() && $currentCoachId !== null),
             'metrics' => [
@@ -320,7 +320,7 @@ class TrainingSessionController extends Controller
             ->count();
         $qrActive = $session->attendance_token_hash !== null && $session->attendance_qr_revoked_at === null;
 
-        return Inertia::render('SessionAttendancePage', [
+        return Inertia::render('attendance/SessionAttendancePage', [
             'session' => [
                 'id' => $session->training_session_id,
                 'uuid' => $session->uuid,

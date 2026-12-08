@@ -38,7 +38,7 @@ it('allows an admin to upload replace and remove an invoice logo file', function
     $this->get(route('payments.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('invoiceTemplate.company_name', 'Rhino Fighter Indonesia')
             ->where('invoiceTemplate.logo_image_url', $template->logo_image_url));
 

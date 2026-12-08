@@ -47,7 +47,7 @@ class ChampionshipController extends Controller
             $registrations = collect();
         }
 
-        return Inertia::render('ChampionshipDetailPage', [
+        return Inertia::render('championships/ChampionshipDetailPage', [
             'isAdmin' => $user?->isAdmin() ?? false,
             'isAthlete' => $user?->isAthlete() ?? false,
             'canManageCoaches' => $canManageEvent,

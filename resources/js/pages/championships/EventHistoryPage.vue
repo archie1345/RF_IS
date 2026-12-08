@@ -69,12 +69,12 @@ const resultForm = useForm({
 });
 
 const resultColumns: TableColumn[] = [
-    { key: 'athlete', label: 'Atlet' },
+    { key: 'athlete', label: 'Atlet', mobileVisible: true },
     { key: 'entry', label: 'Entri' },
     { key: 'contingent', label: 'Kontingen' },
-    { key: 'medal', label: 'Hasil' },
+    { key: 'medal', label: 'Hasil', mobileVisible: true },
     { key: 'result_detail', label: 'Detail hasil' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const medalOptions = [

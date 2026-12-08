@@ -49,14 +49,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const columns: TableColumn[] = [
-    { key: 'invoice_number', label: 'No. slip' },
-    { key: 'payroll_period', label: 'Periode' },
+    { key: 'invoice_number', label: 'No. slip', mobileVisible: true },
+    { key: 'payroll_period', label: 'Periode', mobileVisible: true },
     { key: 'payroll_basis', label: 'Dasar hitung' },
     { key: 'payroll_base', label: 'Honor dasar', align: 'right' },
     { key: 'payroll_bonus', label: 'Bonus', align: 'right' },
-    { key: 'amount', label: 'Total dibayar', align: 'right' },
+    { key: 'amount', label: 'Total dibayar', align: 'right', mobileVisible: true },
     { key: 'issued', label: 'Tanggal dibayar' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 </script>
 

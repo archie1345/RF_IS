@@ -13,7 +13,7 @@ it('shows an explicit QRIS placeholder when no official image is configured', fu
         ->get(route('payments.qris'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('QrisPaymentPage')
+            ->component('payments/QrisPaymentPage')
             ->where('qris.enabled', true)
             ->where('qris.configured', false)
             ->where('qris.imageUrl', null)

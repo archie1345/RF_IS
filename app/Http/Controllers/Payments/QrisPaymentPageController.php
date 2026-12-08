@@ -54,7 +54,7 @@ class QrisPaymentPageController extends Controller
             })
             ->values();
 
-        return Inertia::render('QrisPaymentPage', [
+        return Inertia::render('payments/QrisPaymentPage', [
             'isAdmin' => (bool) $request->user()?->isAdmin(),
             'qris' => [
                 'enabled' => $template?->qris_enabled ?? true,

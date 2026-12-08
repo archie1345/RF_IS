@@ -63,7 +63,7 @@ class AttendanceController extends Controller
             $metrics = $this->athleteAttendanceMetrics($attendance);
         }
 
-        return Inertia::render('AttendancePage', [
+        return Inertia::render('attendance/AttendancePage', [
             'metrics' => $metrics,
             'rows' => $attendance->map(fn (Attendance $record) => $this->attendanceRows->row($record, $user))->values(),
             'coachSessions' => $coachSessions,

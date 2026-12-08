@@ -25,8 +25,6 @@ import type {
     TableRow,
 } from '@/types/resource-table';
 
-type TriageFilter = 'all' | 'absent' | 'late_excused' | 'attention';
-
 const props = withDefaults(
     defineProps<{
         mode: 'attendance' | 'instructor-attendance';
@@ -63,7 +61,6 @@ const attendanceRangeStart = ref(props.period.from);
 const attendanceRangeEnd = ref(props.period.to);
 const showManualCoachForm = ref(false);
 const manualCoachForm = useForm({ coach_id: '', training_session_id: '', status: 'TEACH' });
-const triageFilter = ref<TriageFilter>('all');
 const selectedDetail = ref<{
     name: string;
     subtitle: string;
@@ -72,7 +69,13 @@ const selectedDetail = ref<{
 } | null>(null);
 
 const isCoachReport = computed(() => props.mode === 'instructor-attendance');
-const reportColumns = computed<TableColumn[]>(() => props.columns.map((column) => ({ key: column, label: column })));
+const reportColumns = computed<TableColumn[]>(() =>
+    props.columns.map((column, index) => ({
+        key: column,
+        label: column,
+        mobileVisible: index === 0 || /status|tanggal|date|persentase/i.test(column),
+    })),
+);
 
 const allRows = computed<TableRow[]>(() =>
     props.rows.map((row, index) => ({
@@ -102,17 +105,8 @@ const overallAthleteRate = computed(() =>
         : 0,
 );
 const athletesWithAlphaCount = computed(() => allRows.value.filter((row) => numValue(row, 'Alpha') > 0).length);
-const athletesWithLateOrExcusedCount = computed(
-    () =>
-        allRows.value.filter(
-            (row) => numValue(row, 'Terlambat') > 0 || numValue(row, 'Izin') > 0 || numValue(row, 'Sakit') > 0,
-        ).length,
-);
 const attentionAthletesCount = computed(
     () => allRows.value.filter((row) => String(row.Status ?? '') === 'Perlu Perhatian').length,
-);
-const attentionOrWatchCount = computed(
-    () => allRows.value.filter((row) => ['Perlu Perhatian', 'Perlu Pantau'].includes(String(row.Status ?? ''))).length,
 );
 
 const totalCoachRecords = computed(() =>
@@ -199,72 +193,19 @@ const summaryMetrics = computed<Metric[]>(() => {
     ];
 });
 
-const triagePills = computed<Array<{ key: TriageFilter; label: string; count: number; dotClass?: string }>>(() => {
-    if (isCoachReport.value) {
-        return [
-            { key: 'all', label: 'Semua', count: allRows.value.length },
-            {
-                key: 'absent',
-                label: 'Tidak Mengajar',
-                count: coachesWithMissedCount.value,
-                dotClass: coachesWithMissedCount.value > 0 ? 'bg-rose-500' : undefined,
-            },
-            {
-                key: 'attention',
-                label: 'Perlu Perhatian',
-                count: attentionOrWatchCount.value,
-                dotClass: attentionOrWatchCount.value > 0 ? 'bg-amber-500' : undefined,
-            },
-        ];
-    }
-
-    return [
-        { key: 'all', label: 'Semua', count: allRows.value.length },
-        {
-            key: 'absent',
-            label: 'Ada Alpha',
-            count: athletesWithAlphaCount.value,
-            dotClass: athletesWithAlphaCount.value > 0 ? 'bg-rose-500' : undefined,
-        },
-        {
-            key: 'late_excused',
-            label: 'Terlambat / Izin',
-            count: athletesWithLateOrExcusedCount.value,
-            dotClass: athletesWithLateOrExcusedCount.value > 0 ? 'bg-amber-500' : undefined,
-        },
-        {
-            key: 'attention',
-            label: 'Perlu Perhatian',
-            count: attentionOrWatchCount.value,
-            dotClass: attentionOrWatchCount.value > 0 ? 'bg-rose-500' : undefined,
-        },
-    ];
-});
-
 const reportRows = computed<TableRow[]>(() =>
-    allRows.value
-        .filter((row) => {
-            if (triageFilter.value === 'all') return true;
-            if (triageFilter.value === 'absent') {
-                return isCoachReport.value ? numValue(row, 'Tidak Mengajar') > 0 : numValue(row, 'Alpha') > 0;
-            }
-            if (triageFilter.value === 'late_excused') {
-                return numValue(row, 'Terlambat') > 0 || numValue(row, 'Izin') > 0 || numValue(row, 'Sakit') > 0;
-            }
-            return ['Perlu Perhatian', 'Perlu Pantau'].includes(String(row.Status ?? ''));
-        })
-        .map((row) => {
-            const missed = isCoachReport.value ? numValue(row, 'Tidak Mengajar') : numValue(row, 'Alpha');
-            const status = String(row.Status ?? '');
-            let highlight: 'danger' | 'warning' | null = null;
-            if (status === 'Perlu Perhatian' || missed >= 3) {
-                highlight = 'danger';
-            } else if (missed >= 1 || status === 'Perlu Pantau') {
-                highlight = 'warning';
-            }
+    allRows.value.map((row) => {
+        const missed = isCoachReport.value ? numValue(row, 'Tidak Mengajar') : numValue(row, 'Alpha');
+        const status = String(row.Status ?? '');
+        let highlight: 'danger' | 'warning' | null = null;
+        if (status === 'Perlu Perhatian' || missed >= 3) {
+            highlight = 'danger';
+        } else if (missed >= 1 || status === 'Perlu Pantau') {
+            highlight = 'warning';
+        }
 
-            return highlight ? { ...row, _highlight: highlight } : row;
-        }),
+        return highlight ? { ...row, _highlight: highlight } : row;
+    }),
 );
 
 const exportUrl = computed(() => {
@@ -279,9 +220,17 @@ const reportFilters = computed<TableFilter[]>(() => {
     const filters: TableFilter[] = [];
     if (!isCoachReport.value) {
         filters.push({
+            key: 'athlete',
+            label: 'Atlet',
+            type: 'text',
+            columnKey: 'Atlet',
+            placeholder: 'Cari nama atlet',
+        });
+        filters.push({
             key: 'branch',
             label: 'Cabang',
             type: 'select',
+            columnKey: 'Atlet',
             placeholder: 'Semua cabang',
             accessor: (row) => String(row.Cabang ?? ''),
         });
@@ -289,12 +238,20 @@ const reportFilters = computed<TableFilter[]>(() => {
             key: 'class',
             label: 'Kelas',
             type: 'select',
+            columnKey: 'Atlet',
             placeholder: 'Semua kelas',
             accessor: (row) => String(row.Kelas ?? ''),
         });
     } else {
-        filters.push({ key: 'coach', label: 'Coach', type: 'select', columnKey: 'Coach', placeholder: 'Semua coach' });
+        filters.push({
+            key: 'coach',
+            label: 'Coach',
+            type: 'text',
+            columnKey: 'Coach',
+            placeholder: 'Cari nama coach',
+        });
     }
+    filters.push({ key: 'percentage', label: 'Persentase', type: 'range', format: 'percent', columnKey: 'Persentase' });
     filters.push({ key: 'status', label: 'Status', type: 'select', columnKey: 'Status', placeholder: 'Semua status' });
     return filters;
 });
@@ -456,7 +413,7 @@ function submitManualCoachAttendance(): void {
                 </PageSection>
             </FormModal>
 
-            <section class="min-w-0 space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+            <section class="min-w-0 space-y-4">
                 <div class="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-[200px_1fr_1fr_auto]">
                     <label class="grid gap-1 text-sm font-semibold">
                         Bulan
@@ -491,38 +448,6 @@ function submitManualCoachAttendance(): void {
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 border-t pt-3">
-                    <span class="mr-1 text-xs font-semibold text-muted-foreground uppercase">Filter cepat:</span>
-                    <button
-                        v-for="pill in triagePills"
-                        :key="pill.key"
-                        type="button"
-                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition"
-                        :class="
-                            triageFilter === pill.key
-                                ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                                : 'border-border bg-background text-foreground hover:bg-muted'
-                        "
-                        @click="triageFilter = pill.key"
-                    >
-                        <span
-                            v-if="pill.dotClass && triageFilter !== pill.key"
-                            :class="['size-2 rounded-full', pill.dotClass]"
-                        />
-                        <span>{{ pill.label }}</span>
-                        <span
-                            class="rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold"
-                            :class="
-                                triageFilter === pill.key
-                                    ? 'bg-primary-foreground/20 text-primary-foreground'
-                                    : 'bg-muted text-muted-foreground'
-                            "
-                        >
-                            {{ pill.count }}
-                        </span>
-                    </button>
-                </div>
-
                 <DataTable
                     :title="isCoachReport ? 'Ringkasan presensi coach' : 'Detail presensi atlet'"
                     :description="`${t('Periode')}: ${props.period.label}`"
@@ -532,9 +457,7 @@ function submitManualCoachAttendance(): void {
                     :empty-text="props.emptyText"
                     action-label="Detail"
                     filterable
-                    searchable
-                    :filter-columns="isCoachReport ? 2 : 3"
-                    search-placeholder="Cari nama, cabang, kelas, atau status..."
+                    header-filters
                 >
                     <template #cell="{ row, column, value }">
                         <div v-if="column.key === 'Atlet'" class="grid min-w-0 gap-1">
@@ -569,61 +492,45 @@ function submitManualCoachAttendance(): void {
                             <template v-else>
                                 <div class="flex flex-wrap items-center justify-end gap-1.5 sm:justify-start">
                                     <span
-                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                                         :class="
                                             numValue(row, 'Alpha') > 0
-                                                ? 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/70 dark:text-rose-200'
-                                                : 'border-emerald-200 bg-emerald-50/70 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                                ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                         "
                                     >
                                         {{ row.Alpha }} Alpha
                                     </span>
                                     <span
-                                        class="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200"
+                                        class="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
                                     >
                                         {{ row.Hadir }} Hadir
                                     </span>
                                     <span
-                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                                         :class="
                                             numValue(row, 'Terlambat') > 0
-                                                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200'
-                                                : 'border-border/70 bg-muted/40 text-muted-foreground'
+                                                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                                : 'bg-muted text-muted-foreground'
                                         "
                                     >
                                         {{ row.Terlambat }} Terlambat
                                     </span>
                                     <span
-                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                                         :class="
                                             numValue(row, 'Izin') > 0
-                                                ? 'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200'
-                                                : 'border-border/70 bg-muted/40 text-muted-foreground'
+                                                ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                                                : 'bg-muted text-muted-foreground'
                                         "
                                     >
                                         {{ row.Izin }} Izin
                                     </span>
                                     <span
                                         v-if="numValue(row, 'Sakit') > 0"
-                                        class="inline-flex items-center rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:border-violet-800 dark:bg-violet-950/70 dark:text-violet-200"
+                                        class="inline-flex items-center rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:text-violet-300"
                                     >
                                         {{ row.Sakit }} Sakit
-                                    </span>
-                                </div>
-                                <div
-                                    v-if="detailForRow(row)?.absent_sessions?.length"
-                                    class="flex flex-wrap items-center justify-end gap-1 text-[11px] text-rose-700 sm:justify-start dark:text-rose-300"
-                                >
-                                    <span class="font-semibold">Absen:</span>
-                                    <span
-                                        v-for="(item, idx) in detailForRow(row)?.absent_sessions"
-                                        :key="idx"
-                                        class="rounded border border-rose-200 bg-rose-50/70 px-1.5 py-0.5 dark:border-rose-900 dark:bg-rose-950/40"
-                                    >
-                                        {{ item.date }} ({{ item.title }})
-                                    </span>
-                                    <span v-if="(detailForRow(row)?.absent_more_count ?? 0) > 0" class="font-semibold">
-                                        +{{ detailForRow(row)?.absent_more_count }} lainnya
                                     </span>
                                 </div>
                             </template>
@@ -636,35 +543,19 @@ function submitManualCoachAttendance(): void {
                             <template v-else>
                                 <div class="flex flex-wrap items-center justify-end gap-1.5 sm:justify-start">
                                     <span
-                                        class="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200"
+                                        class="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
                                     >
                                         {{ row.Mengajar }} Mengajar
                                     </span>
                                     <span
-                                        class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                                        class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
                                         :class="
                                             numValue(row, 'Tidak Mengajar') > 0
-                                                ? 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/70 dark:text-rose-200'
-                                                : 'border-border/70 bg-muted/40 text-muted-foreground'
+                                                ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                                : 'bg-muted text-muted-foreground'
                                         "
                                     >
                                         {{ row['Tidak Mengajar'] }} Tidak mengajar
-                                    </span>
-                                </div>
-                                <div
-                                    v-if="detailForRow(row)?.missed_sessions?.length"
-                                    class="flex flex-wrap items-center justify-end gap-1 text-[11px] text-rose-700 sm:justify-start dark:text-rose-300"
-                                >
-                                    <span class="font-semibold">Tidak mengajar:</span>
-                                    <span
-                                        v-for="(item, idx) in detailForRow(row)?.missed_sessions"
-                                        :key="idx"
-                                        class="rounded border border-rose-200 bg-rose-50/70 px-1.5 py-0.5 dark:border-rose-900 dark:bg-rose-950/40"
-                                    >
-                                        {{ item.date }} ({{ item.title }})
-                                    </span>
-                                    <span v-if="(detailForRow(row)?.missed_more_count ?? 0) > 0" class="font-semibold">
-                                        +{{ detailForRow(row)?.missed_more_count }} lainnya
                                     </span>
                                 </div>
                             </template>

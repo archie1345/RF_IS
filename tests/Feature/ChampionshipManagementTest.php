@@ -20,7 +20,7 @@ test('admin can open a championship detail page', function () {
         ->get(route('championships.show', $event))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('ChampionshipDetailPage')
+            ->component('championships/ChampionshipDetailPage')
             ->where('isAdmin', true)
             ->where('event.id', $event->event_id)
             ->where('event.name', 'Jakarta Open'));

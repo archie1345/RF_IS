@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { CalendarOff, Plus, Trash2 } from '@lucide/vue';
+import { Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
@@ -28,6 +28,7 @@ const props = withDefaults(
         weeklySchedules?: WeeklySchedule[];
         holidays?: TrainingHolidayRecord[];
         branchOptions?: SelectOption[];
+        selectedBranch?: string | null;
         groupOptions?: SelectOption[];
         coachOptions?: SelectOption[];
         athleteOptions?: SelectOption[];
@@ -42,6 +43,7 @@ const props = withDefaults(
         weeklySchedules: () => [],
         holidays: () => [],
         branchOptions: () => [],
+        selectedBranch: null,
         groupOptions: () => [],
         coachOptions: () => [],
         athleteOptions: () => [],
@@ -83,19 +85,42 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: t(props.title), href: trainingScheduleIndex.url() },
 ]);
 const scheduleView = ref<'cards' | 'table'>('cards');
+const selectedBranch = ref(props.selectedBranch ?? '');
+function filterBranch(value: string | number | string[]): void {
+    selectedBranch.value = Array.isArray(value) ? String(value[0] ?? '') : String(value);
+    router.get(trainingScheduleIndex.url(), selectedBranch.value ? { branch_id: selectedBranch.value } : {}, {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
+}
 const scheduleColumns = computed<TableColumn[]>(() => [
-    { key: 'title', label: t('Jadwal') },
-    { key: 'day_label', label: t('Hari') },
-    { key: 'time', label: t('Waktu') },
+    { key: 'title', label: t('Jadwal'), mobileVisible: true },
+    { key: 'day_label', label: t('Hari'), mobileVisible: true },
+    { key: 'time', label: t('Waktu'), mobileVisible: true },
     { key: 'location_display', label: t('Lokasi') },
-    { key: 'session_type_display', label: t('Tipe') },
+    { key: 'session_type_display', label: t('Tipe'), desktopVisible: false },
     { key: 'group_display', label: t('Kelas') },
     { key: 'participant_display', label: t('Atlet') },
-    { key: 'status', label: t('Status') },
+    { key: 'status', label: t('Status'), mobileVisible: true },
 ]);
 
-const scheduleTableRows = computed<TableRow[]>(() =>
-    props.weeklySchedules.map((schedule) => ({
+const holidayTableRows = computed<TableRow[]>(() =>
+    props.holidays.map((holiday) => ({
+        id: `HOL-${holiday.uuid}`,
+        title: holiday.name,
+        day_label: holiday.holiday_date,
+        time: t('Hari Libur'),
+        location_display: holiday.branch || t('Semua cabang'),
+        session_type_display: holiday.notes || '-',
+        group_display: '-',
+        participant_display: '-',
+        status: 'HOLIDAY',
+    })),
+);
+
+const scheduleTableRows = computed<TableRow[]>(() => [
+    ...props.weeklySchedules.map((schedule) => ({
         id: `WS-${schedule.id}`,
         title: schedule.title,
         day_label: schedule.day_label ?? '-',
@@ -106,22 +131,31 @@ const scheduleTableRows = computed<TableRow[]>(() =>
         participant_display: schedule.child || schedule.athletes || schedule.dedicated_athlete || '-',
         status: schedule.is_active === false ? 'INACTIVE' : 'ACTIVE',
     })),
-);
+    ...holidayTableRows.value,
+]);
 </script>
 
 <template>
     <Head :title="t(props.title)" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex flex-1 flex-col gap-5 p-4 md:p-6">
+        <div class="mx-auto flex w-full max-w-[960px] min-w-0 flex-1 flex-col gap-5 p-3 sm:p-4 md:p-6">
+            <FormSelectField
+                v-if="props.canManageSchedule"
+                id="schedule-branch-filter"
+                :model-value="selectedBranch"
+                :label="t('Pilih dojang')"
+                :options="[{ value: '', label: t('Semua dojang') }, ...props.branchOptions]"
+                @update:model-value="filterBranch"
+            />
             <div v-if="props.canManageSchedule" class="flex justify-end">
-                <div class="inline-flex rounded-xl border border-border bg-muted/50 p-1">
+                <div class="inline-flex rounded-lg border bg-muted/50 p-1">
                     <button
                         type="button"
-                        class="rounded-lg px-4 py-1.5 text-sm font-bold transition"
+                        class="rounded-md px-3.5 py-1.5 text-sm font-medium transition"
                         :class="
                             scheduleView === 'cards'
-                                ? 'bg-card text-primary shadow-xs ring-1 ring-primary/25'
+                                ? 'bg-background text-foreground shadow-xs'
                                 : 'text-muted-foreground hover:text-foreground'
                         "
                         @click="scheduleView = 'cards'"
@@ -130,10 +164,10 @@ const scheduleTableRows = computed<TableRow[]>(() =>
                     </button>
                     <button
                         type="button"
-                        class="rounded-lg px-4 py-1.5 text-sm font-bold transition"
+                        class="rounded-md px-3.5 py-1.5 text-sm font-medium transition"
                         :class="
                             scheduleView === 'table'
-                                ? 'bg-card text-primary shadow-xs ring-1 ring-primary/25'
+                                ? 'bg-background text-foreground shadow-xs'
                                 : 'text-muted-foreground hover:text-foreground'
                         "
                         @click="scheduleView = 'table'"
@@ -146,10 +180,13 @@ const scheduleTableRows = computed<TableRow[]>(() =>
             <WeeklyScheduleBoard
                 v-if="!props.canManageSchedule || scheduleView === 'cards'"
                 :schedules="props.weeklySchedules"
+                :holidays="props.holidays"
                 :can-manage="props.canManageSchedule"
+                :can-manage-holiday="props.isAdmin"
                 :show-management-hint="false"
                 :title="t(props.title)"
                 :subtitle="t(props.subtitle)"
+                @remove-holiday="removeHoliday"
             />
 
             <DataTable
@@ -162,75 +199,35 @@ const scheduleTableRows = computed<TableRow[]>(() =>
                 filterable
                 :search-placeholder="t('Cari jadwal latihan...')"
                 :empty-text="t('Belum ada jadwal latihan.')"
-            />
-
-            <section
-                v-if="props.isAdmin || props.holidays.length > 0"
-                class="grid gap-3 rounded-2xl border border-l-4 border-amber-200/80 border-l-amber-500 bg-amber-50/35 p-4 shadow-sm dark:border-amber-900/60 dark:border-l-amber-400 dark:bg-amber-950/15"
             >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300"
-                        >
-                            <CalendarOff class="size-5" />
-                        </div>
-                        <div>
-                            <h2 class="text-base font-black">{{ t('Hari Libur') }}</h2>
-                            <p class="text-xs text-muted-foreground">
-                                {{ t('Tanggal libur otomatis dilewati oleh generator sesi harian 00:15.') }}
-                            </p>
-                        </div>
-                    </div>
-                    <Button v-if="props.isAdmin" type="button" size="sm" variant="outline" @click="openHolidayModal">
-                        <Plus class="mr-1 size-4" /> {{ t('Tambah Hari Libur') }}
-                    </Button>
-                </div>
-
-                <p v-if="props.holidays.length === 0" class="text-sm text-muted-foreground">
-                    {{ t('Belum ada tanggal libur latihan terdaftar.') }}
-                </p>
-
-                <div v-else class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    <div
-                        v-for="holiday in props.holidays"
-                        :key="holiday.uuid"
-                        class="flex items-start justify-between gap-3 rounded-xl border border-amber-200/70 bg-background/95 p-3 dark:border-amber-900/50"
+                <template #row-actions="{ row }">
+                    <Button
+                        v-if="props.isAdmin && String(row.id).startsWith('HOL-')"
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        :title="t('Hapus hari libur')"
+                        @click="removeHoliday(String(row.id).slice(4))"
                     >
-                        <div class="min-w-0">
-                            <span
-                                class="inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
-                            >
-                                {{ holiday.holiday_date }}
-                            </span>
-                            <p class="mt-1.5 font-bold text-foreground">{{ holiday.name }}</p>
-                            <p class="text-xs text-muted-foreground">
-                                {{ holiday.branch }}
-                            </p>
-                            <p v-if="holiday.notes" class="mt-1 text-xs text-muted-foreground">{{ holiday.notes }}</p>
-                        </div>
-                        <Button
-                            v-if="props.isAdmin"
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            title="Hapus hari libur"
-                            @click="removeHoliday(holiday.uuid)"
-                        >
-                            <Trash2 class="size-4 text-destructive" />
-                        </Button>
-                    </div>
-                </div>
-            </section>
+                        <Trash2 class="size-4 text-destructive" />
+                    </Button>
+                </template>
+            </DataTable>
+
+            <div v-if="props.isAdmin" class="flex justify-end">
+                <Button type="button" size="sm" variant="outline" @click="openHolidayModal">
+                    <Plus class="mr-1 size-4" /> {{ t('Tambah Hari Libur') }}
+                </Button>
+            </div>
         </div>
 
         <FormModal :open="showHolidayModal" max-width-class="max-w-lg" @close="showHolidayModal = false">
             <form class="grid gap-4" @submit.prevent="saveHoliday">
                 <div>
-                    <h2 class="text-lg font-black">Tambah Hari Libur Latihan</h2>
+                    <h2 class="text-lg font-semibold">Tambah Hari Libur Latihan</h2>
                     <p class="text-xs text-muted-foreground">
-                        Sesi mingguan pada tanggal ini akan dilewati otomatis (dan sesi mendatang yang belum berjalan
-                        akan dibatalkan).
+                        Pada tanggal ini, jadwal rutin akan dilewati. Sesi pada tanggal tersebut yang belum dimulai akan
+                        dibatalkan otomatis.
                     </p>
                 </div>
                 <FormInputField

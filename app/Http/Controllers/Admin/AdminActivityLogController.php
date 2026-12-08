@@ -59,7 +59,7 @@ class AdminActivityLogController extends Controller
                 'ip' => $log->ip_address ?? '-',
             ]);
 
-        return Inertia::render('AdminActivityLogsPage', [
+        return Inertia::render('admin/AdminActivityLogsPage', [
             'rows' => $rows->items(),
             'total' => $rows->total(),
             'currentPage' => $rows->currentPage(),

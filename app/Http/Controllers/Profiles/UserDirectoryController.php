@@ -45,7 +45,7 @@ class UserDirectoryController extends Controller
             ->with('coachProfile')
             ->get();
 
-        return Inertia::render('AthletesPage', [
+        return Inertia::render('profiles/AthletesPage', [
             'metrics' => [
                 [
                     'label' => 'Active athlete records',

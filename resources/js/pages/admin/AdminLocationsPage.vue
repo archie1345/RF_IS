@@ -37,12 +37,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const locationTableColumns: TableColumn[] = [
-    { key: 'name', label: 'Lokasi' },
+    { key: 'name', label: 'Lokasi', mobileVisible: true },
     { key: 'address', label: 'Alamat' },
-    { key: 'coordinates', label: 'Koordinat' },
-    { key: 'usage', label: 'Kelas / Atlet' },
+    { key: 'usage', label: 'Kelas / Atlet', mobileVisible: true },
     { key: 'radius', label: 'Radius' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const editingLocationId = ref<string | null>(null);
@@ -223,7 +222,7 @@ watch(
 
             <DataTable
                 title="Daftar Lokasi"
-                description="Daftar dojang beserta alamat, koordinat GPS, dan radius presensi QR."
+                description="Daftar dojang beserta alamat, dan radius presensi QR."
                 :columns="locationTableColumns"
                 :rows="locationTableRows"
                 searchable
@@ -257,7 +256,7 @@ watch(
 
             <FormModal :open="showLocationForm" max-width-class="max-w-4xl" @close="closeLocationForm">
                 <form class="grid gap-4" @submit.prevent="saveLocation">
-                    <h2 class="text-xl font-black">{{ editingLocationId ? 'Edit Lokasi' : 'Tambah Lokasi' }}</h2>
+                    <h2 class="text-lg font-semibold">{{ editingLocationId ? 'Edit Lokasi' : 'Tambah Lokasi' }}</h2>
                     <p class="mt-1 text-sm text-muted-foreground">
                         Klik peta untuk memilih koordinat, atau isi latitude dan longitude manual.
                     </p>

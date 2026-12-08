@@ -70,12 +70,12 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const athleteColumns: TableColumn[] = [
-    { key: 'athlete', label: 'Atlet' },
-    { key: 'status', label: 'Status kehadiran' },
+    { key: 'athlete', label: 'Atlet', mobileVisible: true },
+    { key: 'status', label: 'Status kehadiran', mobileVisible: true },
 ];
 const coachColumns: TableColumn[] = [
-    { key: 'coach', label: 'Pelatih' },
-    { key: 'status', label: 'Status mengajar' },
+    { key: 'coach', label: 'Pelatih', mobileVisible: true },
+    { key: 'status', label: 'Status mengajar', mobileVisible: true },
     { key: 'checked_at', label: 'Terakhir diperbarui' },
 ];
 
@@ -299,14 +299,11 @@ function saveSession(): void {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex min-w-0 flex-1 flex-col gap-6 p-3 sm:p-4 md:p-6">
-            <section
-                class="overflow-hidden rounded-2xl border border-t-4 border-border/80 border-t-primary bg-card shadow-sm"
-            >
+            <section class="overflow-hidden rounded-xl border bg-card">
                 <div class="grid gap-5 p-4 md:grid-cols-[1fr_auto] md:items-start md:p-6">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span
-                                class="rounded-full border border-primary/25 bg-primary/10 px-3 py-0.5 text-xs font-bold text-primary"
+                            <span class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
                                 >Attendance sesi</span
                             >
                             <StatusBadge
@@ -316,14 +313,14 @@ function saveSession(): void {
                             />
                             <span
                                 v-if="props.session.is_manually_overridden"
-                                class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
+                                class="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300"
                             >
-                                Override manual
+                                Penyesuaian manual
                             </span>
                         </div>
-                        <h1 class="mt-3 text-2xl font-bold tracking-tight md:text-3xl">{{ props.session.title }}</h1>
-                        <p class="mt-2 text-sm leading-6 text-muted-foreground">
-                            Kelola QR check-in, status atlet, dan status mengajar pelatih dari satu halaman.
+                        <h1 class="mt-3 text-xl font-semibold tracking-tight md:text-2xl">{{ props.session.title }}</h1>
+                        <p class="mt-1 text-sm leading-6 text-muted-foreground">
+                            Periksa detail sesi, lalu tetapkan status kehadiran setiap atlet.
                         </p>
                     </div>
 
@@ -334,65 +331,40 @@ function saveSession(): void {
                     </div>
                 </div>
 
-                <div class="grid border-t bg-muted/20 sm:grid-cols-2 lg:grid-cols-5">
-                    <div class="flex items-start gap-3 border-b p-4 sm:border-r lg:border-b-0">
-                        <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-                        >
-                            <CalendarDays class="size-4" />
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Tanggal</p>
-                            <p class="font-semibold">{{ props.session.date }}</p>
-                        </div>
+                <div class="grid border-t sm:grid-cols-2 lg:grid-cols-5">
+                    <div class="border-b p-4 sm:border-r lg:border-b-0">
+                        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <CalendarDays class="size-3.5" /> Tanggal
+                        </p>
+                        <p class="mt-1 font-medium">{{ props.session.date }}</p>
                     </div>
-                    <div class="flex items-start gap-3 border-b p-4 lg:border-r lg:border-b-0">
-                        <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-brand-blue"
-                        >
-                            <Clock3 class="size-4" />
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Waktu</p>
-                            <p class="font-semibold">
-                                {{ props.session.start_time ?? '-' }}–{{ props.session.end_time ?? '-' }}
-                            </p>
-                        </div>
+                    <div class="border-b p-4 lg:border-r lg:border-b-0">
+                        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Clock3 class="size-3.5" /> Waktu
+                        </p>
+                        <p class="mt-1 font-medium">
+                            {{ props.session.start_time ?? '-' }}–{{ props.session.end_time ?? '-' }}
+                        </p>
                     </div>
-                    <div class="flex items-start gap-3 border-b p-4 sm:border-r lg:border-b-0">
-                        <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        >
-                            <MapPin class="size-4" />
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Lokasi & kelas</p>
-                            <p class="font-semibold">{{ props.session.branch }} · {{ props.session.group }}</p>
-                            <p class="text-xs text-muted-foreground">{{ props.session.location ?? '-' }}</p>
-                        </div>
+                    <div class="border-b p-4 sm:border-r lg:border-b-0">
+                        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <MapPin class="size-3.5" /> Lokasi & kelas
+                        </p>
+                        <p class="mt-1 font-medium">{{ props.session.branch }} · {{ props.session.group }}</p>
+                        <p class="text-xs text-muted-foreground">{{ props.session.location ?? '-' }}</p>
                     </div>
-                    <div class="flex items-start gap-3 border-b p-4 lg:border-r lg:border-b-0">
-                        <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400"
-                        >
-                            <UsersRound class="size-4" />
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Atlet hadir</p>
-                            <p class="font-semibold">{{ props.session.athlete_attendance_summary }}</p>
-                        </div>
+                    <div class="border-b p-4 lg:border-r lg:border-b-0">
+                        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <UsersRound class="size-3.5" /> Atlet hadir
+                        </p>
+                        <p class="mt-1 font-medium">{{ props.session.athlete_attendance_summary }}</p>
                     </div>
-                    <div class="flex items-start gap-3 p-4">
-                        <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                        >
-                            <UsersRound class="size-4" />
-                        </div>
-                        <div>
-                            <p class="text-xs text-muted-foreground">Pelatih mengajar</p>
-                            <p class="font-semibold">{{ props.session.coach_attendance_summary }}</p>
-                            <p class="text-xs text-muted-foreground">{{ props.session.coach }}</p>
-                        </div>
+                    <div class="p-4">
+                        <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <UsersRound class="size-3.5" /> Pelatih mengajar
+                        </p>
+                        <p class="mt-1 font-medium">{{ props.session.coach_attendance_summary }}</p>
+                        <p class="text-xs text-muted-foreground">{{ props.session.coach }}</p>
                     </div>
                 </div>
             </section>
@@ -430,7 +402,7 @@ function saveSession(): void {
                             <span class="font-semibold text-foreground">{{ value }}</span>
                             <span
                                 v-if="row.location_warning === true"
-                                class="inline-flex w-fit items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
+                                class="inline-flex w-fit items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
                             >
                                 {{
                                     row.distance_meters !== null && row.distance_meters !== undefined
@@ -454,7 +426,7 @@ function saveSession(): void {
                                 variant="outline"
                                 :class="
                                     rowStatusIs(row, 'PRESENT')
-                                        ? 'border-emerald-400 bg-emerald-50 font-semibold text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
+                                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                         : ''
                                 "
                                 :disabled="isAttendancePending(String(row.id))"
@@ -467,7 +439,7 @@ function saveSession(): void {
                                 variant="outline"
                                 :class="
                                     rowStatusIs(row, 'LATE')
-                                        ? 'border-amber-400 bg-amber-50 font-semibold text-amber-800 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
+                                        ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                                         : ''
                                 "
                                 :disabled="isAttendancePending(String(row.id))"
@@ -480,7 +452,7 @@ function saveSession(): void {
                                 variant="outline"
                                 :class="
                                     rowStatusIs(row, 'EXCUSED')
-                                        ? 'border-sky-400 bg-sky-50 font-semibold text-sky-800 dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-200'
+                                        ? 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300'
                                         : ''
                                 "
                                 :disabled="isAttendancePending(String(row.id))"
@@ -493,7 +465,7 @@ function saveSession(): void {
                                 variant="outline"
                                 :class="
                                     rowStatusIs(row, 'ABSENT')
-                                        ? 'border-rose-400 bg-rose-50 font-semibold text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200'
+                                        ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                                         : ''
                                 "
                                 :disabled="isAttendancePending(String(row.id))"
@@ -648,7 +620,7 @@ function saveSession(): void {
                         v-if="props.coachOptions.length > 0"
                         id="session-primary-coach"
                         v-model="sessionForm.coach_id"
-                        label="Pelatih utama"
+                        label="Pelatih"
                         :options="props.coachOptions"
                         placeholder="Pilih pelatih"
                         :error="sessionForm.errors.coach_id"

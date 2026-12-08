@@ -63,16 +63,16 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const athleteColumns: TableColumn[] = [
-    { key: 'athlete', label: 'Atlet' },
+    { key: 'athlete', label: 'Atlet', mobileVisible: true },
     { key: 'classification', label: 'Klasifikasi' },
     { key: 'division', label: 'Divisi' },
     { key: 'class_name', label: 'Kelas' },
-    { key: 'category', label: 'Kategori' },
+    { key: 'category', label: 'Kategori', mobileVisible: true },
     { key: 'team_contingent', label: 'Kontingen' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 const coachColumns: TableColumn[] = [
-    { key: 'coach', label: 'Pelatih' },
+    { key: 'coach', label: 'Pelatih', mobileVisible: true },
     { key: 'role', label: 'Peran' },
 ];
 const categoryOptions = [
@@ -451,7 +451,7 @@ async function removeCoach(row: TableRow): Promise<void> {
                         id="championship-coach-role"
                         v-model="coachForm.role"
                         label="Peran"
-                        placeholder="Pelatih utama / Pendamping"
+                        placeholder="Pelatih / Pendamping"
                         :error="coachForm.errors.role"
                     />
                     <div class="flex justify-end gap-2">

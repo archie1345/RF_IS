@@ -41,7 +41,7 @@ test('admin account rows include the UUID required by model-bound routes', funct
     $this->actingAs($admin)
         ->get(route('admin.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('AdminPage')
+            ->component('admin/AdminAccountsPage')
             ->where('users.0.id', $user->id)
             ->where('users.0.uuid', $user->uuid));
 });

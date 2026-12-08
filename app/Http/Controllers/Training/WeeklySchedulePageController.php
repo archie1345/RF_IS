@@ -30,23 +30,29 @@ class WeeklySchedulePageController extends Controller
         $isAthlete = $user?->isAthlete() ?? false;
         $coachId = $isCoach ? $user?->coachProfile?->coach_id : null;
         $canManageSchedule = $isAdmin || ($isCoach && $coachId !== null);
+        $selectedBranch = $canManageSchedule ? $request->query('branch_id') : null;
         $weekStart = $request->date('from')?->startOfDay() ?? now()->startOfWeek();
         $weekEnd = $request->date('to')?->endOfDay() ?? $weekStart->copy()->endOfWeek();
 
         if ($isAdmin) {
-            $weeklySchedules = $this->weeklyScheduleQuery($weekStart, $weekEnd)->get();
+            $query = $this->weeklyScheduleQuery($weekStart, $weekEnd);
+            if ($selectedBranch) {
+                $query->where('branch_id', $selectedBranch);
+            }
+            $weeklySchedules = $query->get();
         } else {
             $schedules = collect();
 
             if ($isCoach && $coachId) {
-                $schedules = $schedules->merge(
-                    $this->weeklyScheduleQuery($weekStart, $weekEnd)
-                        ->where(function (Builder $query) use ($coachId): void {
-                            $query->where('coach_id', $coachId)
-                                ->orWhereHas('group', fn (Builder $group) => $group->assignedToCoach($coachId));
-                        })
-                        ->get(),
-                );
+                $query = $this->weeklyScheduleQuery($weekStart, $weekEnd)
+                    ->where(function (Builder $query) use ($coachId): void {
+                        $query->where('coach_id', $coachId)
+                            ->orWhereHas('group', fn (Builder $group) => $group->assignedToCoach($coachId));
+                    });
+                if ($selectedBranch) {
+                    $query->where('branch_id', $selectedBranch);
+                }
+                $schedules = $schedules->merge($query->get());
             }
 
             if ($isAthlete) {
@@ -56,7 +62,6 @@ class WeeklySchedulePageController extends Controller
                     $schedules = $schedules->merge(
                         $this->weeklyScheduleQuery($weekStart, $weekEnd)
                             ->where('is_active', true)
-                            ->where('branch_id', $athlete->branch_id)
                             ->where(function (Builder $query) use ($athlete): void {
                                 $query->whereNull('dedicated_athlete_id')
                                     ->orWhere('dedicated_athlete_id', $athlete->athlete_id);
@@ -100,12 +105,13 @@ class WeeklySchedulePageController extends Controller
                 ->values()
             : collect();
 
-        return Inertia::render('WeeklySchedulePage', [
+        return Inertia::render('training/WeeklySchedulePage', [
             'title' => 'Jadwal Latihan',
             'subtitle' => 'Jadwal latihan rutin',
             'isAdmin' => $isAdmin,
             'canManageSchedule' => $canManageSchedule,
             'currentCoachId' => $coachId,
+            'selectedBranch' => $selectedBranch,
             'holidays' => $holidays,
             'weekRange' => [
                 'from' => $weekStart->toDateString(),
@@ -193,10 +199,6 @@ class WeeklySchedulePageController extends Controller
 
     private function athleteCanJoinSchedule(Athlete $athlete, WeeklyTrainingSchedule $schedule): bool
     {
-        if ((string) $athlete->branch_id !== (string) $schedule->branch_id) {
-            return false;
-        }
-
         if ($schedule->dedicated_athlete_id !== null) {
             return (string) $athlete->athlete_id === (string) $schedule->dedicated_athlete_id;
         }

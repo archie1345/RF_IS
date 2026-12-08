@@ -36,7 +36,7 @@ class QrAttendanceScanController extends Controller
         $attendance = $this->findAttendance($session, $athlete);
         [$state, $message] = $this->scanState($session, $athlete, $attendance);
 
-        return Inertia::render('AttendanceScanPage', [
+        return Inertia::render('attendance/AttendanceScanPage', [
             'token' => $token,
             'state' => $state,
             'message' => $message,

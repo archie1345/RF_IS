@@ -24,7 +24,7 @@ class TrainingLocationController extends Controller
             ->map(fn (Branch $branch) => $this->branchPayload($branch))
             ->values();
 
-        return Inertia::render('AdminLocationsPage', [
+        return Inertia::render('admin/AdminLocationsPage', [
             'title' => 'Lokasi Latihan',
             'subtitle' => 'Master data dojang / lokasi latihan.',
             'locations' => $locations,

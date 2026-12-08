@@ -34,11 +34,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const groupTableColumns: TableColumn[] = [
-    { key: 'name', label: 'Grup' },
+    { key: 'name', label: 'Grup', mobileVisible: true },
     { key: 'description', label: 'Deskripsi' },
     { key: 'classes_count', label: 'Kelas', align: 'right' },
     { key: 'athletes_count', label: 'Atlet', align: 'right' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const groupTableFilters: TableFilter[] = [
@@ -200,7 +200,7 @@ function deleteGroupFromRow(row: TableRow) {
             <FormModal :open="showForm" max-width-class="max-w-xl" @close="closeForm">
                 <form class="grid gap-4" @submit.prevent="saveGroup">
                     <div>
-                        <h2 class="text-xl font-black">{{ editingRouteKey ? 'Edit Grup' : 'Tambah Grup' }}</h2>
+                        <h2 class="text-lg font-semibold">{{ editingRouteKey ? 'Edit Grup' : 'Tambah Grup' }}</h2>
                         <p class="mt-1 text-sm text-muted-foreground">
                             Grup ini akan dipakai sebagai kategori wajib saat membuat kelas.
                         </p>

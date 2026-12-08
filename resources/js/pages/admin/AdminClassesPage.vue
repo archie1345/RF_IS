@@ -7,7 +7,6 @@ import FormSelectField from '@/components/forms/FormSelectField.vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
 import FormModal from '@/components/shared/FormModal.vue';
-import PageSection from '@/components/shared/PageSection.vue';
 import { Button } from '@/components/ui/button';
 import { useAppPopup } from '@/composables/useAppPopup';
 import { useI18n } from '@/composables/useI18n';
@@ -85,29 +84,27 @@ const scheduleModeOptions: Array<{ value: ClassScheduleMode; label: string; deta
 ];
 
 const classTableColumns: TableColumn[] = [
-    { key: 'class', label: 'Kelas' },
-    { key: 'branch', label: 'Lokasi' },
+    { key: 'class', label: 'Kelas', mobileVisible: true },
+    { key: 'branch', label: 'Lokasi', mobileVisible: true },
     { key: 'coach', label: 'Pelatih' },
     { key: 'schedule', label: 'Jadwal' },
     { key: 'participants', label: 'Peserta' },
-    { key: 'session_summary', label: 'Sesi' },
-    { key: 'weekly_schedule_status', label: 'Schedule' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const athleteTableColumns: TableColumn[] = [
-    { key: 'name', label: 'Atlet' },
-    { key: 'branch', label: 'Branch' },
+    { key: 'name', label: 'Atlet', mobileVisible: true },
+    { key: 'branch', label: 'Branch', mobileVisible: true },
     { key: 'training_group', label: 'Kategori' },
     { key: 'geup', label: 'Geup' },
 ];
 
 const sessionTableColumns: TableColumn[] = [
-    { key: 'title', label: 'Sesi' },
-    { key: 'date', label: 'Tanggal' },
+    { key: 'title', label: 'Sesi', mobileVisible: true },
+    { key: 'date', label: 'Tanggal', mobileVisible: true },
     { key: 'time', label: 'Jam' },
     { key: 'coach', label: 'Pelatih' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
     { key: 'archive_state', label: 'Tampilan' },
 ];
 
@@ -198,8 +195,6 @@ const classTableRows = computed<TableRow[]>(() =>
             normalizeClassType(item.class_type) === 'private'
                 ? `${typeLabel} · ${privateAthlete}`
                 : `${typeLabel} · Minimum Geup: ${minBelt}`;
-        const activeSessions = Number(item.active_sessions_count ?? 0);
-        const archivedSessions = Number(item.archived_sessions_count ?? 0);
         const coachNames = item.coaches?.length
             ? item.coaches
             : item.coach && item.coach !== 'Belum ada coach'
@@ -222,8 +217,6 @@ const classTableRows = computed<TableRow[]>(() =>
             schedule_day: item.day_label,
             schedule_time: `${item.start_time} - ${item.end_time}`,
             participants: `${item.athletes_count} ${t('Atlet')}`,
-            session_summary: `${activeSessions} aktif · ${archivedSessions} arsip`,
-            weekly_schedule_status: item.weekly_schedule_status,
             status: item.is_active ? 'AKTIF' : 'NONAKTIF',
             status_tone: item.is_active ? 'success' : 'neutral',
         };
@@ -522,8 +515,8 @@ watch(
             </PageSection>
 
             <DataTable
-                title="Daftar Kelas"
-                description="Kelola jadwal, pelatih, dan anggota untuk setiap kelas latihan."
+                :title="props.title"
+                :description="props.subtitle"
                 :columns="classTableColumns"
                 :rows="classTableRows"
                 searchable
@@ -531,6 +524,12 @@ watch(
                 empty-text="Belum ada kelas."
                 action-label="Aksi"
             >
+                <template #actions>
+                    <Button v-if="props.canCreateClasses" type="button" @click="openCreateClass">
+                        <Plus class="size-4" />
+                        Tambah kelas
+                    </Button>
+                </template>
                 <template #cell="{ row, column, value }">
                     <div v-if="column.key === 'class'" class="grid gap-0.5">
                         <span class="font-bold text-foreground">{{ value }}</span>
@@ -540,7 +539,7 @@ watch(
                         <span
                             v-for="coachName in Array.isArray(row.coach_names) ? row.coach_names : []"
                             :key="String(coachName)"
-                            class="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary"
+                            class="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground"
                         >
                             <UserRoundCheck class="size-3.5" />
                             {{ coachName }}
@@ -558,30 +557,29 @@ watch(
                         </span>
                         <span class="text-xs text-muted-foreground">{{ row.schedule_time }}</span>
                     </div>
-                    <span
+                    <button
                         v-else-if="column.key === 'participants'"
-                        class="inline-flex items-center gap-1 font-bold text-foreground"
+                        type="button"
+                        class="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"
+                        @click="openClassAthletesFromRow(row)"
                     >
-                        <Users class="size-3.5" /> {{ value }}
-                    </span>
-                    <span
-                        v-else-if="column.key === 'weekly_schedule_status'"
-                        class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-                        :class="
-                            String(value).toLowerCase().includes('active')
-                                ? 'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200'
-                                : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                        "
+                        <Users class="size-4" /> {{ value }}
+                    </button>
+                    <button
+                        v-else-if="column.key === 'session_summary'"
+                        type="button"
+                        class="min-h-11 text-left font-semibold text-primary hover:underline"
+                        @click="openClassSessionsFromRow(row)"
                     >
                         {{ value }}
-                    </span>
+                    </button>
                     <span
                         v-else-if="column.key === 'status'"
-                        class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium"
                         :class="
                             row.status_tone === 'success'
-                                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
-                                : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-muted text-muted-foreground'
                         "
                     >
                         {{ value }}
@@ -591,28 +589,6 @@ watch(
 
                 <template #row-actions="{ row }">
                     <ActionButtonsRow>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            class="h-8 w-8 p-0"
-                            aria-label="Lihat Anggota kelas"
-                            title="Lihat Anggota kelas"
-                            @click="openClassAthletesFromRow(row)"
-                        >
-                            <Users class="size-4" />
-                        </Button>
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            class="h-8 w-8 p-0"
-                            aria-label="Lihat sesi kelas"
-                            title="Lihat sesi kelas"
-                            @click="openClassSessionsFromRow(row)"
-                        >
-                            <CalendarDays class="size-4" />
-                        </Button>
                         <Button
                             v-if="props.canEditClasses"
                             type="button"
@@ -644,7 +620,7 @@ watch(
             <FormModal :open="showClassForm" max-width-class="max-w-3xl" @close="closeClassForm">
                 <form class="grid min-w-0 gap-4" @submit.prevent="saveClass">
                     <div>
-                        <h2 class="text-xl font-black">{{ editingClassId ? 'Edit Kelas' : 'Tambah Kelas' }}</h2>
+                        <h2 class="text-lg font-semibold">{{ editingClassId ? 'Edit Kelas' : 'Tambah Kelas' }}</h2>
                         <p class="mt-1 text-sm text-muted-foreground">
                             Atur peserta, pelatih, lokasi, dan jadwal. Satu kelas dapat ditangani oleh beberapa pelatih.
                         </p>
@@ -776,10 +752,7 @@ watch(
                             </div>
                         </template>
 
-                        <section
-                            v-else
-                            class="grid gap-3 rounded-xl border border-l-4 border-brand-blue/30 border-l-brand-blue bg-sky-50/30 p-4 dark:border-sky-800/60 dark:border-l-brand-blue dark:bg-sky-950/15"
-                        >
+                        <section v-else class="grid gap-3 rounded-lg border bg-muted/30 p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <h3 class="font-bold text-foreground">Slot Jadwal Mingguan</h3>
@@ -884,8 +857,8 @@ watch(
             <FormModal :open="Boolean(selectedClass)" max-width-class="max-w-3xl" @close="closeAthleteModal">
                 <section v-if="selectedClass" class="grid gap-4">
                     <div>
-                        <p class="text-xs font-black tracking-wide text-red-500 uppercase">Daftar Atlet</p>
-                        <h2 class="text-2xl font-black">{{ selectedClass.name }}</h2>
+                        <p class="text-xs font-medium text-muted-foreground">Daftar Atlet</p>
+                        <h2 class="mt-0.5 text-xl font-semibold">{{ selectedClass.name }}</h2>
                         <p class="text-sm text-muted-foreground">
                             {{
                                 normalizeClassType(selectedClass.class_type) === 'private'
@@ -920,8 +893,8 @@ watch(
                 <section v-if="selectedSessionClass" class="grid gap-4">
                     <div class="grid min-w-0 gap-3 pr-12 sm:pr-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
                         <div>
-                            <p class="text-xs font-black tracking-wide text-red-500 uppercase">Riwayat Sesi Kelas</p>
-                            <h2 class="text-2xl font-black">{{ selectedSessionClass.name }}</h2>
+                            <p class="text-xs font-medium text-muted-foreground">Riwayat Sesi Kelas</p>
+                            <h2 class="mt-0.5 text-xl font-semibold">{{ selectedSessionClass.name }}</h2>
                             <p class="text-sm text-muted-foreground">
                                 {{ selectedSessionClass.active_sessions_count ?? 0 }} sesi aktif/mendatang ·
                                 {{ selectedSessionClass.archived_sessions_count ?? 0 }} sesi arsip/past

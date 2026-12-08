@@ -254,7 +254,7 @@ it('prioritizes receipt review and overdue bills for the admin', function () {
         ->get(route('payments.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('PaymentsPage')
+            ->component('payments/PaymentsPage')
             ->where('rows.0.payment_id', $review->payment_id)
             ->where('rows.1.payment_id', $overdue->payment_id)
             ->where('financeAttention.proof_review_count', 1)

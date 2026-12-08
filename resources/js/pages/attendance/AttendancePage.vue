@@ -2,7 +2,6 @@
 import { Head, router } from '@inertiajs/vue3';
 import { QrCode } from '@lucide/vue';
 import { computed, ref, toRef, watch } from 'vue';
-import AthleteQrScanner from '@/components/attendance/AthleteQrScanner.vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
 import PageSection from '@/components/shared/PageSection.vue';
@@ -10,6 +9,7 @@ import StatCard from '@/components/shared/StatCard.vue';
 import { Button } from '@/components/ui/button';
 import { useAppPopup } from '@/composables/useAppPopup';
 import { useRole } from '@/composables/useRole';
+import AthleteQrScanner from '@/features/attendance/components/AthleteQrScanner.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { routeId } from '@/lib/routeIds';
 import { dashboard } from '@/routes';
@@ -39,15 +39,15 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const attendanceColumns: TableColumn[] = [
-    { key: 'athlete', label: 'Atlet' },
-    { key: 'session', label: 'Sesi' },
+    { key: 'athlete', label: 'Atlet', mobileVisible: true },
+    { key: 'session', label: 'Sesi', mobileVisible: true },
     { key: 'coach', label: 'Pelatih' },
     { key: 'checkin', label: 'Check-in', align: 'right' },
-    { key: 'status', label: 'Status' },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const coachSessionColumns: TableColumn[] = [
-    { key: 'session', label: 'Sesi' },
+    { key: 'session', label: 'Sesi', mobileVisible: true },
     { key: 'branch', label: 'Cabang' },
     { key: 'group', label: 'Kelas' },
     { key: 'schedule', label: 'Jadwal' },

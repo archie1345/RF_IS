@@ -96,7 +96,7 @@ it('is idempotent and preserves existing attendance status when session date cha
         ->get(route('sessions.attendance', $trainingSession))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->component('SessionAttendancePage')
+            ->component('attendance/SessionAttendancePage')
             ->where('rows.0.id', 'ATT-'.$existing->athlete_attendance_id)
             ->where('rows.0.status.text', 'Present'));
 

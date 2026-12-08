@@ -35,7 +35,7 @@ class ChampionshipIndexPageController extends Controller
                 ->keyBy(fn (EventRegistration $registration): string => (string) $registration->event_id)
             : collect();
 
-        return Inertia::render('ChampionshipsPage', [
+        return Inertia::render('championships/ChampionshipsPage', [
             'isAdmin' => $isAdmin,
             'isAthlete' => $isAthlete,
             'canRegister' => $canRegister,

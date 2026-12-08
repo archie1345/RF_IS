@@ -26,7 +26,7 @@ class AdminAccountsPageController extends Controller
             ->latest('id')
             ->get();
 
-        return Inertia::render('AdminPage', [
+        return Inertia::render('admin/AdminAccountsPage', [
             'users' => $users->map(fn (User $user): array => [
                 'id' => $user->id,
                 'uuid' => $user->uuid,

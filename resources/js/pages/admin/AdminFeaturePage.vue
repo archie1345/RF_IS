@@ -391,10 +391,10 @@ function linkLabel(value: string) {
                     <table class="w-full min-w-[760px] text-sm">
                         <thead>
                             <tr class="border-b text-left">
-                                <th class="px-3 py-3 font-black">Nama Lokasi & Kelas</th>
-                                <th class="px-3 py-3 font-black">Alamat</th>
-                                <th class="px-3 py-3 font-black">Status</th>
-                                <th class="px-3 py-3 font-black">Aksi</th>
+                                <th class="px-3 py-2.5 font-medium">Nama Lokasi & Kelas</th>
+                                <th class="px-3 py-2.5 font-medium">Alamat</th>
+                                <th class="px-3 py-2.5 font-medium">Status</th>
+                                <th class="px-3 py-2.5 font-medium">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -409,7 +409,7 @@ function linkLabel(value: string) {
                                 class="border-b hover:bg-muted/40"
                             >
                                 <td class="px-3 py-4">
-                                    <p class="font-black">{{ location.name }}</p>
+                                    <p class="font-semibold">{{ location.name }}</p>
                                     <p class="text-xs text-muted-foreground">
                                         {{ location.groups_count ?? 0 }} kelas · radius
                                         {{ location.attendance_radius_meters }}m
@@ -447,13 +447,13 @@ function linkLabel(value: string) {
                     <table class="w-full min-w-[920px] text-sm">
                         <thead>
                             <tr class="border-b text-left">
-                                <th class="px-3 py-3 font-black">Kelas</th>
-                                <th class="px-3 py-3 font-black">Instruktur</th>
-                                <th class="px-3 py-3 font-black">Jadwal</th>
-                                <th class="px-3 py-3 font-black">Peserta</th>
-                                <th class="px-3 py-3 font-black">Minimal Sabuk</th>
-                                <th class="px-3 py-3 font-black">Status</th>
-                                <th class="px-3 py-3 font-black">Aksi</th>
+                                <th class="px-3 py-2.5 font-medium">Kelas</th>
+                                <th class="px-3 py-2.5 font-medium">Instruktur</th>
+                                <th class="px-3 py-2.5 font-medium">Jadwal</th>
+                                <th class="px-3 py-2.5 font-medium">Peserta</th>
+                                <th class="px-3 py-2.5 font-medium">Minimal Sabuk</th>
+                                <th class="px-3 py-2.5 font-medium">Status</th>
+                                <th class="px-3 py-2.5 font-medium">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -464,7 +464,7 @@ function linkLabel(value: string) {
                             </tr>
                             <tr v-for="item in props.classes" :key="item.id" class="border-b hover:bg-muted/40">
                                 <td class="px-3 py-4">
-                                    <p class="font-black">{{ item.name }}</p>
+                                    <p class="font-semibold">{{ item.name }}</p>
                                     <span
                                         class="rounded-full border border-blue-400 px-2 py-0.5 text-xs font-bold text-blue-600"
                                         >{{ item.class_type }}</span
@@ -506,7 +506,7 @@ function linkLabel(value: string) {
                 class="rounded-xl border bg-card p-5 shadow-sm"
             >
                 <div class="mb-4">
-                    <h3 class="text-xl font-black">Pengaturan tagihan otomatis</h3>
+                    <h3 class="text-lg font-semibold">Pengaturan tagihan otomatis</h3>
                     <p class="text-sm text-muted-foreground">
                         Atur kapan iuran bulanan dibuat, nominal default, dan apakah generator otomatis aktif.
                     </p>
@@ -630,13 +630,13 @@ function linkLabel(value: string) {
                 </form>
                 <div class="grid gap-3 md:grid-cols-7">
                     <div v-for="day in dayCards" :key="day.id" class="min-h-56 rounded-xl border bg-background p-4">
-                        <p class="font-black">{{ day.name }}</p>
+                        <p class="font-semibold">{{ day.name }}</p>
                         <div
                             v-for="schedule in weeklySchedulesByDay.get(day.id)"
                             :key="schedule.id"
-                            class="mt-3 rounded-xl border-l-4 border-red-500 bg-card p-3 shadow-sm"
+                            class="mt-3 rounded-lg border bg-card p-3"
                         >
-                            <p class="font-black">{{ schedule.title }}</p>
+                            <p class="font-semibold">{{ schedule.title }}</p>
                             <p class="mt-2 text-sm">{{ schedule.time }}</p>
                             <p class="text-xs text-muted-foreground">{{ schedule.coach }} · {{ schedule.location }}</p>
                         </div>
@@ -707,7 +707,7 @@ function linkLabel(value: string) {
                     <table class="w-full min-w-[720px] text-sm">
                         <thead>
                             <tr class="border-b text-left">
-                                <th v-for="column in props.columns" :key="column" class="px-3 py-3 font-black">
+                                <th v-for="column in props.columns" :key="column" class="px-3 py-2.5 font-medium">
                                     {{ column }}
                                 </th>
                             </tr>
@@ -747,7 +747,7 @@ function linkLabel(value: string) {
                 <form class="grid gap-4" @submit.prevent="saveLocation">
                     <div class="flex items-start justify-between">
                         <div>
-                            <h3 class="text-xl font-black">
+                            <h3 class="text-lg font-semibold">
                                 {{ editingLocationId ? 'Edit Lokasi' : 'Tambah Lokasi' }}
                             </h3>
                             <p class="text-sm text-muted-foreground">Silakan lengkapi informasi lokasi latihan.</p>
@@ -828,7 +828,7 @@ function linkLabel(value: string) {
             <FormModal :open="showClassForm" max-width-class="max-w-2xl" @close="showClassForm = false">
                 <form class="grid gap-4" @submit.prevent="saveClass">
                     <div class="flex items-start justify-between">
-                        <h3 class="text-xl font-black">{{ editingClassId ? 'Edit Kelas' : 'Tambah Kelas Baru' }}</h3>
+                        <h3 class="text-lg font-semibold">{{ editingClassId ? 'Edit Kelas' : 'Tambah Kelas Baru' }}</h3>
                         <Button type="button" variant="ghost" size="sm" @click="showClassForm = false"
                             ><X class="size-4"
                         /></Button>

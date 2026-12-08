@@ -35,13 +35,13 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const columns: TableColumn[] = [
-    { key: 'time', label: 'Time' },
-    { key: 'actor', label: 'Actor' },
+    { key: 'time', label: 'Time', mobileVisible: true },
+    { key: 'actor', label: 'Actor', mobileVisible: true },
     { key: 'email', label: 'Email' },
-    { key: 'action', label: 'Action' },
-    { key: 'context', label: 'Context' },
+    { key: 'action', label: 'Action', mobileVisible: true },
+    { key: 'context', label: 'Context', desktopVisible: false },
     { key: 'description', label: 'Description' },
-    { key: 'ip', label: 'IP Address' },
+    { key: 'ip', label: 'IP Address', desktopVisible: false },
 ];
 
 const actionOptions: SelectOption[] = [

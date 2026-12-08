@@ -24,7 +24,7 @@ import {
 } from '@/routes/sessions';
 import type { BreadcrumbItem } from '@/types';
 import type { Metric, SelectOption, TableBadgeCell, TableColumn, TableFilter, TableRow } from '@/types/resource-table';
-import type { SessionFilters, SessionVisibility } from './SessionsPage.types';
+import type { SessionFilters, SessionVisibility } from './TrainingSessionsPage.types';
 
 const props = withDefaults(
     defineProps<{
@@ -98,15 +98,22 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const columns: TableColumn[] = [
-    { key: 'session', label: 'Session' },
+    { key: 'session', label: 'Session', mobileVisible: true },
     { key: 'branch', label: 'Branch' },
     { key: 'group', label: 'Group' },
-    { key: 'coach', label: 'Coach' },
-    { key: 'schedule', label: 'Schedule' },
-    { key: 'status', label: 'Status' },
+    // { key: 'coach', label: 'Coach' },
+    { key: 'schedule', label: 'Schedule', mobileVisible: true },
+    { key: 'status', label: 'Status', mobileVisible: true },
 ];
 
 const sessionTableFilters: TableFilter[] = [
+    {
+        key: 'session_date',
+        label: 'Session date',
+        type: 'date',
+        columnKey: 'schedule',
+        accessor: (row) => String(row.session_date ?? ''),
+    },
     {
         key: 'branch',
         label: 'Branch',
@@ -123,14 +130,14 @@ const sessionTableFilters: TableFilter[] = [
         placeholder: 'All groups',
         searchPlaceholder: 'Search group...',
     },
-    {
-        key: 'coach',
-        label: 'Coach',
-        type: 'select',
-        columnKey: 'coach',
-        placeholder: 'All coaches',
-        searchPlaceholder: 'Search coach...',
-    },
+    // {
+    //     key: 'coach',
+    //     label: 'Coach',
+    //     type: 'select',
+    //     columnKey: 'coach',
+    //     placeholder: 'All coaches',
+    //     searchPlaceholder: 'Search coach...',
+    // },
     {
         key: 'status',
         label: 'Status',
@@ -241,52 +248,48 @@ function joinSession(row: TableRow): void {
 </script>
 
 <template>
-    <Head title="Sesi Latihan" />
+    <Head title="Attendance sessions" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageSection
-                title="Session"
-                description="Sessions are generated from Admin → Training classes or created ad-hoc for special training."
+                title="Attendance sessions"
+                description="Choose a session to review its date, location, and attendance record."
             >
                 <template #actions>
                     <Button v-if="props.canCreate" type="button" @click="openCreateSession">
                         <Plus class="mr-2 size-4" />
-                        Buat Sesi Ad-Hoc
+                        Buat sesi
                     </Button>
                 </template>
             </PageSection>
 
             <div class="grid gap-6">
-                <section
-                    class="rounded-2xl border border-l-4 border-border/80 border-l-brand-blue bg-card p-4 shadow-sm"
-                >
-                    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                        <div>
-                            <h2 class="text-base font-black">Session visibility</h2>
-                            <p class="text-sm text-muted-foreground">
-                                Default view shows today and future sessions. Archived stores finished sessions and
-                                completed one-day classes.
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <Button
-                                v-for="option in visibilityOptions"
-                                :key="option.value"
-                                type="button"
-                                size="sm"
-                                :variant="effectiveFilters.visibility === option.value ? 'default' : 'outline'"
-                                @click="setVisibility(option.value)"
-                            >
-                                {{ option.label }} ({{ effectiveFilters[option.countKey] }})
-                            </Button>
-                        </div>
+                <section class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h2 class="text-sm font-semibold">Sesi latihan</h2>
+                        <p class="text-sm text-muted-foreground">
+                            Tampilan utama menampilkan sesi hari ini dan mendatang. Arsip berisi sesi yang telah selesai
+                            dan kelas satu hari yang telah berlangsung.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            v-for="option in visibilityOptions"
+                            :key="option.value"
+                            type="button"
+                            size="sm"
+                            :variant="effectiveFilters.visibility === option.value ? 'default' : 'outline'"
+                            @click="setVisibility(option.value)"
+                        >
+                            {{ option.label }} ({{ effectiveFilters[option.countKey] }})
+                        </Button>
                     </div>
                 </section>
 
                 <DataTable
                     title="Session lineup"
-                    description="Manage assigned sessions or join sessions that need assistant-coach coverage."
+                    description="Open a session to mark attendance for its roster."
                     :columns="columns"
                     :rows="highlightedRows"
                     :filters="sessionTableFilters"
@@ -301,19 +304,19 @@ function joinSession(row: TableRow): void {
                             <div class="flex flex-wrap gap-1">
                                 <span
                                     v-if="row.session_date === todayIso"
-                                    class="inline-flex items-center rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200"
+                                    class="inline-flex items-center rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300"
                                 >
                                     Hari ini
                                 </span>
                                 <span
                                     v-if="row.is_manually_overridden === true"
-                                    class="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
+                                    class="inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
                                 >
-                                    Override manual
+                                    Penyesuaian manual
                                 </span>
                                 <span
                                     v-if="sessionTypeTag(row)"
-                                    class="inline-flex items-center rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-800 uppercase dark:border-violet-800 dark:bg-violet-950/70 dark:text-violet-200"
+                                    class="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                                 >
                                     {{ sessionTypeTag(row) }}
                                 </span>
@@ -334,10 +337,10 @@ function joinSession(row: TableRow): void {
                                 size="sm"
                                 variant="outline"
                             >
-                                <Link :href="sessionAttendance.url(sessionIdFromRow(row)!)">Edit</Link>
+                                <Link :href="sessionAttendance.url(sessionIdFromRow(row)!)">Buka sesi</Link>
                             </Button>
                             <Button v-if="row.can_join === true" size="sm" variant="default" @click="joinSession(row)">
-                                Join
+                                Gabung
                             </Button>
                             <Button
                                 v-if="
@@ -349,7 +352,7 @@ function joinSession(row: TableRow): void {
                                 variant="outline"
                                 @click="resetSessionOverride(row)"
                             >
-                                <RotateCcw class="mr-1 size-3.5" /> Reset ke Jadwal
+                                <RotateCcw class="mr-1 size-3.5" /> Kembali ke jadwal
                             </Button>
                             <Button
                                 v-if="row.can_manage === true"
@@ -373,7 +376,7 @@ function joinSession(row: TableRow): void {
 
         <FormModal :open="showCreateModal" max-width-class="max-w-2xl" @close="closeCreateSession">
             <PageSection
-                title="Buat Sesi Latihan Ad-Hoc"
+                title="Buat Sesi Latihan"
                 description="Tambahkan sesi di luar jadwal mingguan rutin atau sesi khusus cabang/privat."
             >
                 <form class="grid gap-4" @submit.prevent="saveNewSession">
@@ -422,8 +425,9 @@ function joinSession(row: TableRow): void {
                             v-if="props.isAdmin"
                             id="new-session-coach"
                             v-model="createForm.coach_id"
-                            label="Pelatih utama"
+                            label="Pelatih"
                             :options="props.coaches"
+                            multiple
                             placeholder="Pilih pelatih"
                             :error="createForm.errors.coach_id"
                         />

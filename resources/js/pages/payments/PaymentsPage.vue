@@ -9,7 +9,6 @@ import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
 import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
-import StatCard from '@/components/shared/StatCard.vue';
 import { Button } from '@/components/ui/button';
 import { useAppPopup } from '@/composables/useAppPopup';
 import PaymentTransactionHistory from '@/features/payments/components/PaymentTransactionHistory.vue';
@@ -92,16 +91,16 @@ const showManualPaymentForm = ref(false);
 const manualPaymentRow = ref<TableRow | null>(null);
 
 const columns: TableColumn[] = [
-    { key: 'invoice_number', label: 'No. tagihan' },
-    { key: 'athlete', label: 'Penerima' },
+    { key: 'invoice_number', label: 'No. tagihan', mobileVisible: true },
+    { key: 'athlete', label: 'Penerima', mobileVisible: true },
     { key: 'type', label: 'Kategori' },
-    { key: 'amount', label: 'Total', align: 'right' },
-    { key: 'paid', label: 'Terbayar', align: 'right' },
-    { key: 'balance', label: 'Sisa', align: 'right' },
+    { key: 'amount', label: 'Total', align: 'right', mobileVisible: true },
+    // { key: 'paid', label: 'Terbayar', align: 'right' },
+    // { key: 'balance', label: 'Sisa', align: 'right' },
     { key: 'due', label: 'Jatuh tempo' },
-    { key: 'status', label: 'Status' },
-    { key: 'proof_status_label', label: 'Bukti' },
-    { key: 'next_action', label: 'Tindakan berikutnya' },
+    { key: 'status', label: 'Status', mobileVisible: true },
+    { key: 'proof_status_label', label: 'Bukti', desktopVisible: false },
+    { key: 'next_action', label: 'Tindakan berikutnya', desktopVisible: false },
 ];
 
 const paymentTypeOptions = [
@@ -121,9 +120,17 @@ const collectionMethodOptions = [
 
 const paymentTableFilters = computed<TableFilter[]>(() => [
     {
+        key: 'due_date',
+        label: 'Due date',
+        type: 'date',
+        columnKey: 'due',
+        accessor: (row) => String(row.due_date_raw ?? ''),
+    },
+    {
         key: 'finance_focus',
         label: props.isAdmin ? 'Prioritas admin' : 'Fokus tagihan',
         type: 'select',
+        columnKey: 'status',
         placeholder: props.isAdmin ? 'Semua prioritas' : 'Semua tagihan',
         options: [
             { value: 'review', label: 'Bukti perlu direview' },
@@ -155,7 +162,7 @@ const paymentTableFilters = computed<TableFilter[]>(() => [
         key: 'proof_status',
         label: 'Status bukti',
         type: 'select',
-        columnKey: 'proof_status',
+        columnKey: 'proof_status_label',
         placeholder: 'Semua status bukti',
         options: [
             { value: 'SUBMITTED', label: 'Menunggu review' },
@@ -165,21 +172,10 @@ const paymentTableFilters = computed<TableFilter[]>(() => [
         ],
     },
     {
-        key: 'bill_kind',
-        label: 'Jenis pencatatan',
-        type: 'select',
-        columnKey: 'bill_kind',
-        placeholder: 'Semua jenis',
-        options: [
-            { value: 'INVOICE', label: 'Tagihan anggota' },
-            { value: 'PAYROLL', label: 'Pembayaran pelatih' },
-        ],
-    },
-    {
         key: 'payment_type_raw',
         label: 'Kategori tagihan',
         type: 'select',
-        columnKey: 'payment_type_raw',
+        columnKey: 'type',
         placeholder: 'Semua kategori',
         options: paymentTypeOptions,
     },
@@ -502,14 +498,16 @@ function switchPaymentMode(mode: AppRole): void {
     <Head title="Keuangan" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
+        <div class="flex w-full min-w-0 flex-1 flex-col gap-4 p-3 sm:p-4 md:p-6">
             <PageSection
                 eyebrow="Pusat keuangan"
-                :title="props.isAdmin ? 'Tagihan, pembayaran, dan payroll' : 'Tagihan dan pembayaran saya'"
+                :title="props.isAdmin ? 'Payments to review' : props.role === 'coach' ? 'Payroll status' : 'Payments'"
                 :description="
                     props.isAdmin
-                        ? 'Setiap perubahan saldo harus berasal dari transaksi yang tercatat. Bukti pembayaran, pembayaran tunai, cicilan, dan refund tetap dapat ditelusuri dari riwayat tagihan.'
-                        : 'Pantau tagihan, unggah bukti pembayaran, dan lihat riwayat transaksi Anda.'
+                        ? 'Review submitted proof and open invoices that need attention.'
+                        : props.role === 'coach'
+                          ? 'Check your payroll record and payment status.'
+                          : 'Choose an invoice to check its balance, status, and next payment step.'
                 "
             >
                 <template #actions>
@@ -531,21 +529,17 @@ function switchPaymentMode(mode: AppRole): void {
                         <Button
                             v-if="props.isAdmin"
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             @click="invoiceTemplateModalOpen = true"
                         >
                             Pengaturan invoice
                         </Button>
-                        <Button v-if="props.isAdmin" type="button" variant="outline" @click="exportPaymentCsv">
+                        <Button v-if="props.isAdmin" type="button" variant="ghost" @click="exportPaymentCsv">
                             Export CSV
                         </Button>
                         <Button v-if="props.isAdmin" type="button" @click="openCreate">Buat tagihan</Button>
                     </div>
                 </template>
-
-                <div class="grid gap-4 md:grid-cols-2">
-                    <StatCard v-for="metric in props.metrics" :key="metric.label" v-bind="metric" />
-                </div>
             </PageSection>
 
             <DataTable
@@ -903,7 +897,14 @@ function switchPaymentMode(mode: AppRole): void {
                         <span class="font-medium">Tagihan:</span> {{ activeProofRow.invoice_number }} —
                         {{ activeProofRow.type }}
                     </p>
+                    <p><span class="font-medium">Total:</span> {{ activeProofRow.amount }}</p>
+                    <p><span class="font-medium">Terbayar:</span> {{ activeProofRow.paid }}</p>
                     <p><span class="font-medium">Sisa:</span> {{ activeProofRow.balance }}</p>
+                    <p><span class="font-medium">Status:</span> {{ activeProofRow.status }}</p>
+                    <p>
+                        <span class="font-medium">Bukti:</span>
+                        {{ activeProofRow.proof_status_label ?? 'Belum ada bukti' }}
+                    </p>
                     <p class="leading-6 text-muted-foreground">{{ props.paymentInstructions }}</p>
                 </div>
                 <PaymentTransactionHistory
