@@ -195,7 +195,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                         v-else
                         class="flex h-full min-h-[140px] flex-col items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground"
                     >
-                        <CalendarDays class="mb-2 size-6 opacity-60" />{{ t('Libur') }}
+                        <CalendarDays class="mb-2 size-6 opacity-60" />{{ t('Tidak ada latihan') }}
                     </div>
                 </div>
             </section>
@@ -295,7 +295,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                     v-else
                     class="flex h-full min-h-[200px] flex-col items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground"
                 >
-                    <CalendarDays class="mb-2 size-6 opacity-60" />{{ t('Libur') }}
+                    <CalendarDays class="mb-2 size-6 opacity-60" />{{ t('Tidak ada latihan') }}
                 </div>
             </div>
         </div>

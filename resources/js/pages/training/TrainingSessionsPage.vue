@@ -150,29 +150,16 @@ const sessionTableFilters: TableFilter[] = [
 
 const effectiveFilters = computed<{
     visibility: SessionVisibility;
-    archived_count: number;
-    upcoming_count: number;
-    all_count: number;
 }>(() => {
-    const fallbackCount = props.rows.length;
     const visibility = props.filters?.visibility === 'past' ? 'archived' : (props.filters?.visibility ?? 'upcoming');
 
-    return {
-        visibility,
-        archived_count: props.filters?.archived_count ?? props.filters?.past_count ?? 0,
-        upcoming_count: props.filters?.upcoming_count ?? fallbackCount,
-        all_count: props.filters?.all_count ?? fallbackCount,
-    };
+    return { visibility };
 });
 
-const visibilityOptions: Array<{
-    value: SessionVisibility;
-    label: string;
-    countKey: 'upcoming_count' | 'archived_count' | 'all_count';
-}> = [
-    { value: 'upcoming', label: 'Upcoming', countKey: 'upcoming_count' },
-    { value: 'archived', label: 'Archived', countKey: 'archived_count' },
-    { value: 'all', label: 'All', countKey: 'all_count' },
+const visibilityOptions: Array<{ value: SessionVisibility; label: string }> = [
+    { value: 'upcoming', label: 'Upcoming' },
+    { value: 'archived', label: 'Archived' },
+    { value: 'all', label: 'All' },
 ];
 
 function sessionIdFromRow(row: TableRow): string | null {
@@ -282,7 +269,7 @@ function joinSession(row: TableRow): void {
                             :variant="effectiveFilters.visibility === option.value ? 'default' : 'outline'"
                             @click="setVisibility(option.value)"
                         >
-                            {{ option.label }} ({{ effectiveFilters[option.countKey] }})
+                            {{ option.label }}
                         </Button>
                     </div>
                 </section>

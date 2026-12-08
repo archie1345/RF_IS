@@ -149,10 +149,10 @@ const scheduleTableRows = computed<TableRow[]>(() => [
                     :options="[{ value: '', label: t('Semua dojang') }, ...props.branchOptions]"
                     @update:model-value="filterBranch"
                 />
-                <div class="inline-flex rounded-lg border bg-muted/50 p-1">
+                <div class="inline-flex h-10 shrink-0 items-center rounded-lg border bg-muted/50 p-1">
                     <button
                         type="button"
-                        class="rounded-md px-3.5 py-1.5 text-sm font-medium transition"
+                        class="h-8 rounded-md px-3 text-sm font-medium transition"
                         :class="
                             scheduleView === 'cards'
                                 ? 'bg-background text-foreground shadow-xs'
@@ -164,7 +164,7 @@ const scheduleTableRows = computed<TableRow[]>(() => [
                     </button>
                     <button
                         type="button"
-                        class="rounded-md px-3.5 py-1.5 text-sm font-medium transition"
+                        class="h-8 rounded-md px-3.5 text-sm font-medium transition"
                         :class="
                             scheduleView === 'table'
                                 ? 'bg-background text-foreground shadow-xs'
@@ -180,7 +180,7 @@ const scheduleTableRows = computed<TableRow[]>(() => [
                     type="button"
                     size="sm"
                     variant="outline"
-                    class="w-full lg:w-auto"
+                    class="h-10 w-full lg:w-auto"
                     @click="openHolidayModal"
                 >
                     <Plus class="mr-1 size-4" /> {{ t('Tambah Hari Libur') }}

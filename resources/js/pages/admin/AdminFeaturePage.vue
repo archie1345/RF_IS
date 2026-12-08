@@ -644,7 +644,7 @@ function linkLabel(value: string) {
                             v-if="!(weeklySchedulesByDay.get(day.id) ?? []).length"
                             class="flex h-full flex-col items-center justify-center text-xs font-bold text-muted-foreground uppercase"
                         >
-                            <CalendarDays class="mb-2 size-8 opacity-40" /> Libur
+                            <CalendarDays class="mb-2 size-8 opacity-40" /> Tidak ada latihan
                         </div>
                     </div>
                 </div>
