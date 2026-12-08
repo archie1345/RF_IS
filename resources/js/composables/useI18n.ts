@@ -2348,8 +2348,7 @@ const extendedEnglishMessages: Record<string, string> = {
     'Bagian profil': 'Profile sections',
     'Profil lengkap dan siap untuk administrasi & kejuaraan.':
         'Profile is complete and ready for administration & championships.',
-    'Ceritakan singkat pengalaman latihan atau target Anda...':
-        'Briefly share your training background or goals...',
+    'Ceritakan singkat pengalaman latihan atau target Anda...': 'Briefly share your training background or goals...',
 };
 
 function interpolate(value: string, params: Record<string, string | number>): string {

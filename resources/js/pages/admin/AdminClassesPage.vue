@@ -505,15 +505,18 @@ watch(
                 </template>
                 <template #cell="{ row, column, value }">
                     <div v-if="column.key === 'class'" class="grid min-w-0 gap-1">
-                        <span class="break-words font-bold text-foreground">{{ value }}</span>
+                        <span class="font-bold break-words text-foreground">{{ value }}</span>
                         <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs">
                             <span
                                 v-if="row.category && row.category !== '-'"
-                                class="inline-flex max-w-full rounded-full bg-muted px-2 py-0.5 font-medium whitespace-normal break-words text-foreground"
+                                class="inline-flex max-w-full rounded-full bg-muted px-2 py-0.5 font-medium break-words whitespace-normal text-foreground"
                             >
                                 {{ row.category }}
                             </span>
-                            <span v-if="row.branch && row.branch !== '-'" class="min-w-0 break-words text-muted-foreground">
+                            <span
+                                v-if="row.branch && row.branch !== '-'"
+                                class="min-w-0 break-words text-muted-foreground"
+                            >
                                 {{ row.branch }}
                             </span>
                         </div>

@@ -75,4 +75,4 @@ Use `import type` for type-only imports. Prefer configured `@/` aliases across f
 
 ## Documentation and review discipline
 
-Every meaningful refactor records its module, entry points, behavior preserved, files moved/deleted, evidence for deletion, checks run, and remaining risks in `CLEANUP_REPORT.md`. Update the map/inventory when routes or ownership move. Prefer small commits organized by module, with characterization tests before security-sensitive access changes.
+Every meaningful refactor records its module, entry points, behavior preserved, files moved/deleted, evidence for deletion, checks run, and remaining risks in its pull request or change summary. Update the map/inventory when routes or ownership move. Prefer small commits organized by module, with characterization tests before security-sensitive access changes.

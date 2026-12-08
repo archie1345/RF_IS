@@ -315,7 +315,9 @@ function editDisplayedProfilePicture() {
                                         v-for="role in user.roles"
                                         :key="role"
                                         class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
-                                        :class="roleBadgeClasses[role] ?? 'border-border bg-muted text-muted-foreground'"
+                                        :class="
+                                            roleBadgeClasses[role] ?? 'border-border bg-muted text-muted-foreground'
+                                        "
                                     >
                                         <ShieldCheck class="size-3" />
                                         {{ roleLabels[role] ?? role }}
@@ -341,7 +343,9 @@ function editDisplayedProfilePicture() {
                                     </p>
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+                                <div
+                                    class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground"
+                                >
                                     <span class="inline-flex min-w-0 items-center gap-1.5">
                                         <Mail class="size-4 shrink-0 text-muted-foreground/80" />
                                         <span class="break-all">{{ user.email }}</span>
@@ -364,7 +368,9 @@ function editDisplayedProfilePicture() {
                         class="grid grid-cols-2 divide-y divide-border/60 bg-muted/20 sm:grid-cols-4 sm:divide-x sm:divide-y-0"
                     >
                         <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <Ruler class="size-4" />
                             </div>
                             <div class="min-w-0">
@@ -374,8 +380,12 @@ function editDisplayedProfilePicture() {
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <div
+                            class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5"
+                        >
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <Scale class="size-4" />
                             </div>
                             <div class="min-w-0">
@@ -386,7 +396,9 @@ function editDisplayedProfilePicture() {
                             </div>
                         </div>
                         <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <Award class="size-4" />
                             </div>
                             <div class="min-w-0">
@@ -394,8 +406,12 @@ function editDisplayedProfilePicture() {
                                 <p class="truncate text-sm font-semibold">{{ beltLabel }}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <div
+                            class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5"
+                        >
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <MapPin class="size-4" />
                             </div>
                             <div class="min-w-0">

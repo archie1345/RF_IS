@@ -359,7 +359,9 @@ function jumpToPhotoEditor(): void {
                                         v-for="role in props.user.roles"
                                         :key="role"
                                         class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
-                                        :class="roleBadgeClasses[role] ?? 'border-border bg-muted text-muted-foreground'"
+                                        :class="
+                                            roleBadgeClasses[role] ?? 'border-border bg-muted text-muted-foreground'
+                                        "
                                     >
                                         <ShieldCheck class="size-3" />
                                         {{ roleLabels[role] ?? role }}
@@ -385,7 +387,9 @@ function jumpToPhotoEditor(): void {
                                     </p>
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+                                <div
+                                    class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground"
+                                >
                                     <span class="inline-flex min-w-0 items-center gap-1.5">
                                         <Mail class="size-4 shrink-0 text-muted-foreground/80" />
                                         <span class="break-all">{{ props.user.email }}</span>
@@ -401,14 +405,20 @@ function jumpToPhotoEditor(): void {
                                 </div>
                             </div>
 
-                            <div class="w-full rounded-xl border border-border/70 bg-background/80 p-4 backdrop-blur-xs lg:w-56">
+                            <div
+                                class="w-full rounded-xl border border-border/70 bg-background/80 p-4 backdrop-blur-xs lg:w-56"
+                            >
                                 <div class="flex items-center justify-between gap-3">
                                     <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                         Kelengkapan
                                     </span>
                                     <span
                                         class="text-sm font-bold"
-                                        :class="profileCompletion === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'"
+                                        :class="
+                                            profileCompletion === 100
+                                                ? 'text-emerald-600 dark:text-emerald-400'
+                                                : 'text-foreground'
+                                        "
                                     >
                                         {{ profileCompletion }}%
                                     </span>
@@ -437,29 +447,45 @@ function jumpToPhotoEditor(): void {
                         class="grid grid-cols-2 divide-y divide-border/60 bg-muted/20 sm:grid-cols-4 sm:divide-x sm:divide-y-0"
                     >
                         <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <Ruler class="size-4" />
                             </div>
                             <div class="min-w-0">
                                 <p class="text-xs text-muted-foreground">Tinggi</p>
                                 <p class="truncate text-sm font-semibold">
-                                    {{ props.user.athleteProfile?.height_cm ? `${props.user.athleteProfile.height_cm} cm` : '-' }}
+                                    {{
+                                        props.user.athleteProfile?.height_cm
+                                            ? `${props.user.athleteProfile.height_cm} cm`
+                                            : '-'
+                                    }}
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <div
+                            class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5"
+                        >
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <Scale class="size-4" />
                             </div>
                             <div class="min-w-0">
                                 <p class="text-xs text-muted-foreground">Berat</p>
                                 <p class="truncate text-sm font-semibold">
-                                    {{ props.user.athleteProfile?.weight_kg ? `${props.user.athleteProfile.weight_kg} kg` : '-' }}
+                                    {{
+                                        props.user.athleteProfile?.weight_kg
+                                            ? `${props.user.athleteProfile.weight_kg} kg`
+                                            : '-'
+                                    }}
                                 </p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <Award class="size-4" />
                             </div>
                             <div class="min-w-0">
@@ -467,8 +493,12 @@ function jumpToPhotoEditor(): void {
                                 <p class="truncate text-sm font-semibold">{{ beltLabel }}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <div
+                            class="flex items-center gap-3 border-l border-border/60 px-4 py-3.5 sm:border-l-0 sm:px-5"
+                        >
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                            >
                                 <MapPin class="size-4" />
                             </div>
                             <div class="min-w-0">
@@ -483,10 +513,7 @@ function jumpToPhotoEditor(): void {
                 </section>
 
                 <!-- Quick Section Jump Bar -->
-                <nav
-                    aria-label="Bagian profil"
-                    class="flex items-center gap-2 overflow-x-auto pb-1"
-                >
+                <nav aria-label="Bagian profil" class="flex items-center gap-2 overflow-x-auto pb-1">
                     <a
                         v-for="link in sectionLinks"
                         :key="link.id"
@@ -504,9 +531,13 @@ function jumpToPhotoEditor(): void {
                         class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
                         :class="editingAccount ? 'border-primary/40 ring-1 ring-primary/20' : ''"
                     >
-                        <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div
+                            class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between"
+                        >
                             <div class="flex items-start gap-3">
-                                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+                                <div
+                                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+                                >
                                     <UserRound class="size-4" />
                                 </div>
                                 <div>
@@ -594,9 +625,13 @@ function jumpToPhotoEditor(): void {
                         class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
                         :class="editingProfile ? 'border-primary/40 ring-1 ring-primary/20' : ''"
                     >
-                        <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div
+                            class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between"
+                        >
                             <div class="flex items-start gap-3">
-                                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+                                <div
+                                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+                                >
                                     <Camera class="size-4" />
                                 </div>
                                 <div>
@@ -753,9 +788,13 @@ function jumpToPhotoEditor(): void {
                     class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
                     :class="editingAthlete ? 'border-primary/40 ring-1 ring-primary/20' : ''"
                 >
-                    <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div
+                        class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
                         <div class="flex items-start gap-3">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            >
                                 <Dumbbell class="size-4" />
                             </div>
                             <div>
@@ -937,9 +976,13 @@ function jumpToPhotoEditor(): void {
                     class="scroll-mt-6 rounded-2xl border bg-card p-5 shadow-xs transition"
                     :class="editingCoach ? 'border-primary/40 ring-1 ring-primary/20' : ''"
                 >
-                    <div class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div
+                        class="mb-5 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
                         <div class="flex items-start gap-3">
-                            <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                            <div
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                            >
                                 <Briefcase class="size-4" />
                             </div>
                             <div>
