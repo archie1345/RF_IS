@@ -21,7 +21,7 @@ This inventory predates the 2026-10 role and route changes. Its former parent-pr
 
 ## Proof required before deletion
 
-For a proposed file, record: routes and route-cache behavior; Inertia literal and dynamic resolution; Vue imports/globs; PHP references and container bindings; model relations/casts/events; policy/provider registration; console scheduling; tests; generated Wayfinder dependencies; and external/public compatibility. A deletion should include a focused test and an entry in `CLEANUP_REPORT.md`.
+For a proposed file, record: routes and route-cache behavior; Inertia literal and dynamic resolution; Vue imports/globs; PHP references and container bindings; model relations/casts/events; policy/provider registration; console scheduling; tests; generated Wayfinder dependencies; and external/public compatibility. Include deletion evidence in the pull request or change summary.
 
 ## Safe follow-up sequence
 

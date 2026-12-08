@@ -2338,6 +2338,17 @@ const extendedEnglishMessages: Record<string, string> = {
     Referensi: 'Reference',
     'Berlaku hingga': 'Valid until',
     'Tagihan ini sudah lunas.': 'This invoice is already paid.',
+    'Sedang diubah': 'Editing',
+    'Fisik & Sabuk': 'Physical & Belt',
+    'Keanggotaan & Identitas': 'Membership & Identity',
+    'Kontak Orang Tua / Wali': 'Parent / Guardian Contact',
+    'Ubah foto 3×4': 'Change 3×4 photo',
+    'Foto 3×4 & bio': '3×4 photo & bio',
+    'Sertifikat & prestasi': 'Certifications & achievements',
+    'Bagian profil': 'Profile sections',
+    'Profil lengkap dan siap untuk administrasi & kejuaraan.':
+        'Profile is complete and ready for administration & championships.',
+    'Ceritakan singkat pengalaman latihan atau target Anda...': 'Briefly share your training background or goals...',
 };
 
 function interpolate(value: string, params: Record<string, string | number>): string {

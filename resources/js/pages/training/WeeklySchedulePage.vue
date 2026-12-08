@@ -223,7 +223,6 @@ const scheduleTableRows = computed<TableRow[]>(() => [
                     </Button>
                 </template>
             </DataTable>
-
         </div>
 
         <FormModal :open="showHolidayModal" max-width-class="max-w-lg" @close="showHolidayModal = false">
