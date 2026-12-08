@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Download, MessageCircle, PencilLine, Trash2 } from '@lucide/vue';
+import { Download, MessageCircle, PencilLine, QrCode, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormFileField from '@/components/forms/FormFileField.vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
@@ -269,6 +269,17 @@ const identityLocked = computed(() => Number(editingPaymentRow.value?.transactio
 
 function remainingAmount(row: TableRow) {
     return Number(row.remaining_amount_raw ?? 0);
+}
+
+function canPayWithQris(row: TableRow) {
+    return (
+        (props.qris?.enabled ?? true) &&
+        remainingAmount(row) > 0 &&
+        String(row.bill_kind ?? 'INVOICE').toUpperCase() !== 'PAYROLL' &&
+        row.status_value !== 'FAILED' &&
+        row.status_value !== 'REFUNDED' &&
+        row.status_value !== 'COMPLETED'
+    );
 }
 
 function canUploadProof(row: TableRow) {
@@ -621,10 +632,7 @@ function openProofFromQrisModal(): void {
                 :filters="paymentTableFilters"
                 filterable
                 searchable
-                row-clickable
-                row-click-label="Klik tagihan untuk melihat QRIS dan detail pembayaran."
                 search-placeholder="Cari nomor tagihan, penerima, kategori, atau status"
-                @row-click="openPaymentQrisModal"
             >
                 <template #row-actions="{ row }">
                     <ActionButtonsRow>
@@ -646,6 +654,14 @@ function openProofFromQrisModal(): void {
                         >
                             <MessageCircle class="size-4" /> WhatsApp
                         </a>
+                        <Button
+                            v-if="canPayWithQris(row)"
+                            type="button"
+                            size="sm"
+                            @click="openPaymentQrisModal(row)"
+                        >
+                            <QrCode class="mr-1.5 size-4" /> Bayar
+                        </Button>
                         <Button
                             v-if="canUploadProof(row)"
                             type="button"
