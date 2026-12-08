@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Models\UserFile;
 use Illuminate\Support\Facades\Storage;
 
-class ProfilePageData
+class ProfileViewDataBuilder
 {
     public function relations(): array
     {

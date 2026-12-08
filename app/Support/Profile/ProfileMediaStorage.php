@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
 
-class ProfileMedia
+class ProfileMediaStorage
 {
     public function storeProfilePictureFromRequest(Request $request, User $user, string $input = 'profile_picture'): ?string
     {

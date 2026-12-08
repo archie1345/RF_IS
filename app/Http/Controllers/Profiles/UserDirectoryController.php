@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Profiles;
 
 use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Branch;
 use App\Models\Group;

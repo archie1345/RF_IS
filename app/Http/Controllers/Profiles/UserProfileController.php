@@ -1,28 +1,29 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Profiles;
 
 use App\Actions\Profiles\UpdateAccountProfile;
 use App\Actions\Profiles\UpdateAthleteProfile;
 use App\Actions\Profiles\UpdateUserAccount;
+use App\Http\Controllers\Controller;
 use App\Http\Controllers\Profiles\Concerns\AuthorizesProfileAccess;
 use App\Http\Requests\Profiles\UpdateAccountProfileRequest;
 use App\Http\Requests\Profiles\UpdateAthleteProfileRequest;
 use App\Http\Requests\Profiles\UpdateUserAccountRequest;
 use App\Models\User;
 use App\Support\ActivityLogger;
-use App\Support\Profile\ProfilePageData;
+use App\Support\Profile\ProfileViewDataBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ProfileAccessController extends Controller
+class UserProfileController extends Controller
 {
     use AuthorizesProfileAccess;
 
     public function __construct(
-        private readonly ProfilePageData $profilePageData,
+        private readonly ProfileViewDataBuilder $profilePageData,
     ) {}
 
     public function show(Request $request, User $user): Response

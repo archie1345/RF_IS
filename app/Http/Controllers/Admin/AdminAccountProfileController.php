@@ -7,14 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Profiles\UpdateAccountProfileRequest;
 use App\Models\User;
 use App\Support\ActivityLogger;
-use App\Support\Profile\ProfilePageData;
+use App\Support\Profile\ProfileViewDataBuilder;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AdminAccountProfileController extends Controller
 {
-    public function show(User $user, ProfilePageData $profilePageData): Response
+    public function show(User $user, ProfileViewDataBuilder $profilePageData): Response
     {
         abort_unless(request()->user()?->isAdmin(), 403);
 

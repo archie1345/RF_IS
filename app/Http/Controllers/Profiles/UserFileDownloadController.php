@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Profiles;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class UserFileController extends Controller
+class UserFileDownloadController extends Controller
 {
     public function __invoke(Request $request, UserFile $userFile): StreamedResponse
     {

@@ -1,21 +1,22 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Profiles;
 
 use App\Actions\Profiles\SaveUserAchievement;
+use App\Http\Controllers\Controller;
 use App\Models\UserAchievement;
 use App\Support\Profile\ProfileFormRules;
-use App\Support\Profile\ProfileMedia;
+use App\Support\Profile\ProfileMediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class UserAchievementController extends Controller
+class SelfAchievementController extends Controller
 {
     public function __construct(
         private readonly SaveUserAchievement $saveUserAchievement,
-        private readonly ProfileMedia $profileMedia,
+        private readonly ProfileMediaStorage $profileMedia,
     ) {}
 
     public function index(Request $request): Response

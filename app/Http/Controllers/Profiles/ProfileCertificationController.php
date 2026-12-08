@@ -8,15 +8,15 @@ use App\Http\Controllers\Profiles\Concerns\AuthorizesProfileAccess;
 use App\Http\Requests\Profiles\SaveUserCertificationRequest;
 use App\Models\User;
 use App\Models\UserCertification;
-use App\Support\Profile\ProfileMedia;
+use App\Support\Profile\ProfileMediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-class UserCertificationController extends Controller
+class ProfileCertificationController extends Controller
 {
     use AuthorizesProfileAccess;
 
-    public function __construct(private readonly ProfileMedia $profileMedia) {}
+    public function __construct(private readonly ProfileMediaStorage $profileMedia) {}
 
     public function store(
         SaveUserCertificationRequest $request,

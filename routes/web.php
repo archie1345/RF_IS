@@ -28,10 +28,13 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentExportController;
 use App\Http\Controllers\PaymentPageController;
 use App\Http\Controllers\PaymentProofFileController;
-use App\Http\Controllers\ProfileAccessController;
 use App\Http\Controllers\Profiles\CoachProfileController;
-use App\Http\Controllers\Profiles\UserAchievementController as ProfileUserAchievementController;
-use App\Http\Controllers\Profiles\UserCertificationController;
+use App\Http\Controllers\Profiles\ProfileAchievementController;
+use App\Http\Controllers\Profiles\ProfileCertificationController;
+use App\Http\Controllers\Profiles\SelfAchievementController;
+use App\Http\Controllers\Profiles\UserDirectoryController;
+use App\Http\Controllers\Profiles\UserFileDownloadController;
+use App\Http\Controllers\Profiles\UserProfileController;
 use App\Http\Controllers\QrisPaymentPageController;
 use App\Http\Controllers\SessionAttendanceQrController;
 use App\Http\Controllers\SessionController;
@@ -39,9 +42,6 @@ use App\Http\Controllers\Training\TrainingClassController;
 use App\Http\Controllers\Training\TrainingLocationController;
 use App\Http\Controllers\Training\WeeklyScheduleController;
 use App\Http\Controllers\Training\WeeklySchedulePageController;
-use App\Http\Controllers\UserAchievementController;
-use App\Http\Controllers\UserDirectoryController;
-use App\Http\Controllers\UserFileController;
 use App\Services\PublicContactSettings;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -89,10 +89,10 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         ->middleware('role:coach')
         ->name('sessions.join');
 
-    Route::get('achievements', [UserAchievementController::class, 'index'])->name('achievements.index');
-    Route::post('achievements', [UserAchievementController::class, 'storeAchievement'])->name('achievements.store');
-    Route::put('achievements/{achievement}', [UserAchievementController::class, 'updateAchievement'])->name('achievements.update');
-    Route::delete('achievements/{achievement}', [UserAchievementController::class, 'destroyAchievement'])->name('achievements.destroy');
+    Route::get('achievements', [SelfAchievementController::class, 'index'])->name('achievements.index');
+    Route::post('achievements', [SelfAchievementController::class, 'storeAchievement'])->name('achievements.store');
+    Route::put('achievements/{achievement}', [SelfAchievementController::class, 'updateAchievement'])->name('achievements.update');
+    Route::delete('achievements/{achievement}', [SelfAchievementController::class, 'destroyAchievement'])->name('achievements.destroy');
 
     Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
     Route::middleware('role:admin')->group(function (): void {
@@ -106,20 +106,20 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
         Route::post('attendance/scan/{token}', [AttendanceScanController::class, 'store'])->name('attendance.scan.store');
     });
 
-    Route::get('user-files/{userFile}/download', UserFileController::class)->name('user-files.download');
+    Route::get('user-files/{userFile}/download', UserFileDownloadController::class)->name('user-files.download');
 
     Route::prefix('users')->group(function (): void {
-        Route::get('{user}', [ProfileAccessController::class, 'show'])->name('users.show');
-        Route::patch('{user}/account', [ProfileAccessController::class, 'updateAccount'])->name('users.account.update');
-        Route::post('{user}/profile', [ProfileAccessController::class, 'updateAccountProfile'])->name('users.profile.update');
-        Route::put('{user}/athlete-profile', [ProfileAccessController::class, 'updateAthleteProfile'])->name('users.athlete-profile.update');
+        Route::get('{user}', [UserProfileController::class, 'show'])->name('users.show');
+        Route::patch('{user}/account', [UserProfileController::class, 'updateAccount'])->name('users.account.update');
+        Route::post('{user}/profile', [UserProfileController::class, 'updateAccountProfile'])->name('users.profile.update');
+        Route::put('{user}/athlete-profile', [UserProfileController::class, 'updateAthleteProfile'])->name('users.athlete-profile.update');
         Route::put('{user}/coach-profile', [CoachProfileController::class, 'update'])->name('users.coach-profile.update');
-        Route::post('{user}/certifications', [UserCertificationController::class, 'store'])->name('users.certifications.store');
-        Route::put('{user}/certifications/{certification}', [UserCertificationController::class, 'update'])->name('users.certifications.update');
-        Route::delete('{user}/certifications/{certification}', [UserCertificationController::class, 'destroy'])->name('users.certifications.destroy');
-        Route::post('{user}/achievements', [ProfileUserAchievementController::class, 'store'])->name('users.achievements.store');
-        Route::put('{user}/achievements/{achievement}', [ProfileUserAchievementController::class, 'update'])->name('users.achievements.update');
-        Route::delete('{user}/achievements/{achievement}', [ProfileUserAchievementController::class, 'destroy'])->name('users.achievements.destroy');
+        Route::post('{user}/certifications', [ProfileCertificationController::class, 'store'])->name('users.certifications.store');
+        Route::put('{user}/certifications/{certification}', [ProfileCertificationController::class, 'update'])->name('users.certifications.update');
+        Route::delete('{user}/certifications/{certification}', [ProfileCertificationController::class, 'destroy'])->name('users.certifications.destroy');
+        Route::post('{user}/achievements', [ProfileAchievementController::class, 'store'])->name('users.achievements.store');
+        Route::put('{user}/achievements/{achievement}', [ProfileAchievementController::class, 'update'])->name('users.achievements.update');
+        Route::delete('{user}/achievements/{achievement}', [ProfileAchievementController::class, 'destroy'])->name('users.achievements.destroy');
     });
 
     Route::middleware('role:admin')->group(function (): void {
