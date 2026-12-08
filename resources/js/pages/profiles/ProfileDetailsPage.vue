@@ -94,7 +94,6 @@ const isEditingProfile = ref(false);
 const isEditingAccount = ref(false);
 const isEditingAthlete = ref(false);
 const isEditingCoach = ref(false);
-const isEditingPassword = ref(false);
 const saveError = ref<{
     title: string;
     message: string;
@@ -159,11 +158,6 @@ const coachForm = useForm({
     nik: props.user.coachProfile?.nik ?? '',
 });
 
-const passwordForm = useForm({
-    password: '',
-    password_confirmation: '',
-});
-
 function cancelAccountEdit() {
     isEditingAccount.value = false;
     accountForm.reset();
@@ -183,12 +177,6 @@ function cancelAthleteEdit() {
 function cancelCoachEdit() {
     isEditingCoach.value = false;
     coachForm.reset();
-}
-
-function cancelPasswordEdit() {
-    isEditingPassword.value = false;
-    passwordForm.reset();
-    passwordForm.clearErrors();
 }
 
 function clearSaveError() {
@@ -216,20 +204,6 @@ function saveAccountChanges() {
             clearSaveError();
         },
         onError: (errors) => showSaveError('Account details', errors),
-    });
-}
-
-function savePasswordChanges() {
-    if (!props.passwordUpdateUrl) return;
-
-    passwordForm.put(props.passwordUpdateUrl, {
-        preserveScroll: true,
-        onSuccess: () => {
-            isEditingPassword.value = false;
-            passwordForm.reset();
-            clearSaveError();
-        },
-        onError: (errors) => showSaveError('Password', errors),
     });
 }
 
@@ -280,12 +254,6 @@ function saveCoachChanges() {
 
 function editDisplayedProfilePicture() {
     editCurrentProfilePicture(props.user.profilePictureUrl);
-}
-
-function shortHash(value?: string | null) {
-    if (!value) return 'Not stored';
-    if (value.length <= 20) return value;
-    return `${value.slice(0, 12)}...${value.slice(-8)}`;
 }
 </script>
 
@@ -366,67 +334,6 @@ function shortHash(value?: string | null) {
                                 />
                             </div>
                         </ProfileRoleDetailsSection>
-                    </div>
-
-                    <div
-                        v-if="props.passwordUpdateUrl"
-                        class="rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"
-                    >
-                        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h3 class="text-lg font-semibold">Child Password</h3>
-                                <p class="text-sm text-muted-foreground">
-                                    Set a new login password for this child account.
-                                </p>
-                            </div>
-                            <Button
-                                v-if="!isEditingPassword"
-                                variant="outline"
-                                size="sm"
-                                class="w-full sm:w-auto"
-                                @click="isEditingPassword = true"
-                            >
-                                Change Password
-                            </Button>
-                        </div>
-
-                        <form v-if="isEditingPassword" class="space-y-3" @submit.prevent="savePasswordChanges">
-                            <div class="grid gap-3 md:grid-cols-2">
-                                <FormInputField
-                                    id="child-password"
-                                    v-model="passwordForm.password"
-                                    label="New child password"
-                                    type="password"
-                                    :error="passwordForm.errors.password"
-                                />
-                                <FormInputField
-                                    id="child-password-confirmation"
-                                    v-model="passwordForm.password_confirmation"
-                                    label="Confirm new password"
-                                    type="password"
-                                    :error="passwordForm.errors.password_confirmation"
-                                />
-                            </div>
-                            <div class="flex flex-col gap-2 sm:flex-row">
-                                <Button
-                                    type="submit"
-                                    size="sm"
-                                    class="w-full sm:w-auto"
-                                    :disabled="passwordForm.processing"
-                                >
-                                    Save Password
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    class="w-full sm:w-auto"
-                                    @click="cancelPasswordEdit"
-                                >
-                                    Cancel
-                                </Button>
-                            </div>
-                        </form>
                     </div>
 
                     <div
@@ -558,7 +465,10 @@ function shortHash(value?: string | null) {
                                         >
                                     </div>
 
-                                    <p v-if="profilePictureReady" class="text-sm text-brand-lime">
+                                    <p
+                                        v-if="profilePictureReady"
+                                        class="text-sm font-medium text-emerald-600 dark:text-emerald-400"
+                                    >
                                         3x4 profile picture is ready to save.
                                     </p>
                                 </div>
@@ -712,7 +622,7 @@ function shortHash(value?: string | null) {
                                     :error="athleteForm.errors.nik"
                                     :help="
                                         !athleteForm.nik && user.athleteProfile?.nikHash
-                                            ? `Stored as hash only (${shortHash(user.athleteProfile?.nikHash)}). Re-enter once to display the real NIK here.`
+                                            ? 'Stored securely. Re-enter once if you need to view or update it.'
                                             : undefined
                                     "
                                 />
@@ -724,7 +634,7 @@ function shortHash(value?: string | null) {
                                     :error="athleteForm.errors.bpjs"
                                     :help="
                                         !athleteForm.bpjs && user.athleteProfile?.bpjsHash
-                                            ? `Stored as hash only (${shortHash(user.athleteProfile?.bpjsHash)}). Re-enter once to display the real BPJS here.`
+                                            ? 'Stored securely. Re-enter once if you need to view or update it.'
                                             : undefined
                                     "
                                 />

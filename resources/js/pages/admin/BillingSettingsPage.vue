@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { CalendarClock, CircleDollarSign, PencilLine, Plus, ReceiptText, Send, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
@@ -294,9 +294,6 @@ function issueOneTimeCharge(): void {
                 description="Atur SPP default, tarif khusus per cabang atau kelas, serta template tagihan satu kali."
             >
                 <template #actions>
-                    <Button as-child variant="outline">
-                        <Link href="/payments">Buka ledger pembayaran</Link>
-                    </Button>
                     <Button class="gap-2" @click="openCreateRule">
                         <Plus class="size-4" />
                         Buat aturan

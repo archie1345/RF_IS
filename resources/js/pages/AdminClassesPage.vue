@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { CalendarDays, Plus, UserRoundCheck, Users } from '@lucide/vue';
+import { CalendarDays, PencilLine, Plus, Trash2, UserRoundCheck, Users } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
@@ -523,7 +523,7 @@ watch(
 
             <DataTable
                 title="Daftar Kelas"
-                description="Daftar kelas yang tersedia. Klik baris untuk melihat daftar atlet."
+                description="Kelola jadwal, pelatih, dan anggota untuk setiap kelas latihan."
                 :columns="classTableColumns"
                 :rows="classTableRows"
                 searchable
@@ -566,22 +566,22 @@ watch(
                     </span>
                     <span
                         v-else-if="column.key === 'weekly_schedule_status'"
-                        class="inline-flex rounded-full px-3 py-1 text-xs font-black"
+                        class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold"
                         :class="
                             String(value).toLowerCase().includes('active')
-                                ? 'bg-blue-100 text-blue-700'
-                                : 'bg-muted text-muted-foreground'
+                                ? 'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200'
+                                : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                         "
                     >
                         {{ value }}
                     </span>
                     <span
                         v-else-if="column.key === 'status'"
-                        class="inline-flex rounded-full px-3 py-1 text-xs font-black"
+                        class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold"
                         :class="
                             row.status_tone === 'success'
-                                ? 'bg-green-100 text-green-700'
-                                : 'bg-muted text-muted-foreground'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                         "
                     >
                         {{ value }}
@@ -595,35 +595,47 @@ watch(
                             type="button"
                             size="sm"
                             variant="outline"
+                            class="h-8 w-8 p-0"
+                            aria-label="Lihat Anggota kelas"
                             title="Lihat Anggota kelas"
                             @click="openClassAthletesFromRow(row)"
                         >
+                            <Users class="size-4" />
                         </Button>
                         <Button
                             type="button"
                             size="sm"
                             variant="outline"
+                            class="h-8 w-8 p-0"
+                            aria-label="Lihat sesi kelas"
                             title="Lihat sesi kelas"
                             @click="openClassSessionsFromRow(row)"
                         >
+                            <CalendarDays class="size-4" />
                         </Button>
                         <Button
                             v-if="props.canEditClasses"
                             type="button"
                             size="sm"
                             variant="outline"
+                            class="h-8 w-8 p-0"
+                            aria-label="Edit kelas"
                             title="Edit kelas"
                             @click="editClassFromRow(row)"
                         >
+                            <PencilLine class="size-4" />
                         </Button>
                         <Button
                             v-if="props.canDeleteClasses"
                             type="button"
                             size="sm"
                             variant="destructive"
+                            class="h-8 w-8 p-0"
+                            aria-label="Hapus/nonaktifkan kelas"
                             title="Hapus/nonaktifkan kelas"
                             @click="deleteClassFromRow(row)"
                         >
+                            <Trash2 class="size-4" />
                         </Button>
                     </ActionButtonsRow>
                 </template>
@@ -764,7 +776,10 @@ watch(
                             </div>
                         </template>
 
-                        <section v-else class="grid gap-3 rounded-xl border bg-muted/20 p-4">
+                        <section
+                            v-else
+                            class="grid gap-3 rounded-xl border border-l-4 border-brand-blue/30 border-l-brand-blue bg-sky-50/30 p-4 dark:border-sky-800/60 dark:border-l-brand-blue dark:bg-sky-950/15"
+                        >
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <h3 class="font-bold text-foreground">Slot Jadwal Mingguan</h3>

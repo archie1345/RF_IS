@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { CalendarDays, Clock3, MapPin, PencilLine, UsersRound } from '@lucide/vue';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import FormInputField from '@/components/forms/FormInputField.vue';
 import FormSelectField from '@/components/forms/FormSelectField.vue';
 import InputError from '@/components/InputError.vue';
@@ -9,6 +9,7 @@ import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
 import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
+import StatusBadge from '@/components/shared/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import SessionAttendanceQrPanel from '@/features/attendance/components/SessionAttendanceQrPanel.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -22,7 +23,7 @@ import {
     update as sessionCoachAttendanceUpdate,
 } from '@/routes/sessions/coach-attendance';
 import type { BreadcrumbItem } from '@/types';
-import type { SelectOption, TableBadgeCell, TableColumn, TableRow } from '@/types/resource-table';
+import type { SelectOption, StatusTone, TableBadgeCell, TableColumn, TableRow } from '@/types/resource-table';
 import type { AttendanceStatusValue, AttendanceUpdateResponse } from './SessionAttendancePage.types';
 
 const props = defineProps<{
@@ -43,6 +44,7 @@ const props = defineProps<{
         group: string;
         coach: string;
         primary_coach_id?: string | null;
+        is_manually_overridden?: boolean;
         is_private: boolean;
         athlete_attendance_summary: string;
         coach_attendance_summary: string;
@@ -96,6 +98,31 @@ const pendingAttendanceRowIds = ref<string[]>([]);
 const pendingBulkStatus = ref<'PRESENT' | 'ABSENT' | null>(null);
 const showSessionForm = ref(false);
 const pendingCoachDeleteId = ref<string | null>(null);
+
+const sessionStatusTone = computed<StatusTone>(() => {
+    const status = String(props.session.status ?? '').toUpperCase();
+    if (status === 'CONFIRMED') return 'success';
+    if (status === 'NEEDS_ASSISTANT' || status === 'DRAFT') return 'warning';
+    if (status === 'CANCELED') return 'danger';
+    return 'neutral';
+});
+
+function rowBadgeCell(value: unknown): TableBadgeCell | null {
+    return typeof value === 'object' && value !== null && 'kind' in value && value.kind === 'badge'
+        ? (value as TableBadgeCell)
+        : null;
+}
+
+function rowStatusIs(row: TableRow, expected: AttendanceStatusValue): boolean {
+    const raw = String(row.status_value ?? '').toUpperCase();
+    if (raw) return raw === expected;
+    const badgeText = rowBadgeCell(row.status)?.text?.toLowerCase() ?? '';
+    if (expected === 'PRESENT') return badgeText === 'hadir' || badgeText === 'present';
+    if (expected === 'LATE') return badgeText === 'terlambat' || badgeText === 'late';
+    if (expected === 'EXCUSED') return badgeText === 'izin' || badgeText === 'excused';
+    if (expected === 'ABSENT') return badgeText === 'tidak hadir' || badgeText === 'absent';
+    return false;
+}
 
 watch(
     () => props.rows,
@@ -272,14 +299,27 @@ function saveSession(): void {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex min-w-0 flex-1 flex-col gap-6 p-3 sm:p-4 md:p-6">
-            <section class="overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <section
+                class="overflow-hidden rounded-2xl border border-t-4 border-border/80 border-t-primary bg-card shadow-sm"
+            >
                 <div class="grid gap-5 p-4 md:grid-cols-[1fr_auto] md:items-start md:p-6">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Attendance sesi</span>
-                            <span class="rounded-full border px-3 py-1 text-xs font-semibold">{{
-                                props.session.status
-                            }}</span>
+                            <span
+                                class="rounded-full border border-primary/25 bg-primary/10 px-3 py-0.5 text-xs font-bold text-primary"
+                                >Attendance sesi</span
+                            >
+                            <StatusBadge
+                                v-if="props.session.status"
+                                :label="props.session.status"
+                                :tone="sessionStatusTone"
+                            />
+                            <span
+                                v-if="props.session.is_manually_overridden"
+                                class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
+                            >
+                                Override manual
+                            </span>
                         </div>
                         <h1 class="mt-3 text-2xl font-bold tracking-tight md:text-3xl">{{ props.session.title }}</h1>
                         <p class="mt-2 text-sm leading-6 text-muted-foreground">
@@ -291,22 +331,27 @@ function saveSession(): void {
                         <Button type="button" variant="outline" @click="openEditSessionForm">
                             <PencilLine class="mr-2 size-4" /> Ubah sesi
                         </Button>
-                        <Button as-child type="button" variant="outline">
-                            <a :href="sessionsIndex.url()">Kembali ke sesi</a>
-                        </Button>
                     </div>
                 </div>
 
-                <div class="grid border-t sm:grid-cols-2 lg:grid-cols-5">
+                <div class="grid border-t bg-muted/20 sm:grid-cols-2 lg:grid-cols-5">
                     <div class="flex items-start gap-3 border-b p-4 sm:border-r lg:border-b-0">
-                        <CalendarDays class="mt-0.5 size-5 text-muted-foreground" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                        >
+                            <CalendarDays class="size-4" />
+                        </div>
                         <div>
                             <p class="text-xs text-muted-foreground">Tanggal</p>
                             <p class="font-semibold">{{ props.session.date }}</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 border-b p-4 lg:border-r lg:border-b-0">
-                        <Clock3 class="mt-0.5 size-5 text-muted-foreground" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-brand-blue"
+                        >
+                            <Clock3 class="size-4" />
+                        </div>
                         <div>
                             <p class="text-xs text-muted-foreground">Waktu</p>
                             <p class="font-semibold">
@@ -315,7 +360,11 @@ function saveSession(): void {
                         </div>
                     </div>
                     <div class="flex items-start gap-3 border-b p-4 sm:border-r lg:border-b-0">
-                        <MapPin class="mt-0.5 size-5 text-muted-foreground" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        >
+                            <MapPin class="size-4" />
+                        </div>
                         <div>
                             <p class="text-xs text-muted-foreground">Lokasi & kelas</p>
                             <p class="font-semibold">{{ props.session.branch }} · {{ props.session.group }}</p>
@@ -323,14 +372,22 @@ function saveSession(): void {
                         </div>
                     </div>
                     <div class="flex items-start gap-3 border-b p-4 lg:border-r lg:border-b-0">
-                        <UsersRound class="mt-0.5 size-5 text-muted-foreground" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400"
+                        >
+                            <UsersRound class="size-4" />
+                        </div>
                         <div>
                             <p class="text-xs text-muted-foreground">Atlet hadir</p>
                             <p class="font-semibold">{{ props.session.athlete_attendance_summary }}</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-3 p-4">
-                        <UsersRound class="mt-0.5 size-5 text-muted-foreground" />
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                        >
+                            <UsersRound class="size-4" />
+                        </div>
                         <div>
                             <p class="text-xs text-muted-foreground">Pelatih mengajar</p>
                             <p class="font-semibold">{{ props.session.coach_attendance_summary }}</p>
@@ -370,10 +427,10 @@ function saveSession(): void {
                 >
                     <template #cell="{ row, column, value }">
                         <div v-if="column.key === 'athlete'" class="grid gap-1">
-                            <span>{{ value }}</span>
+                            <span class="font-semibold text-foreground">{{ value }}</span>
                             <span
                                 v-if="row.location_warning === true"
-                                class="inline-flex w-fit items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                                class="inline-flex w-fit items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
                             >
                                 {{
                                     row.distance_meters !== null && row.distance_meters !== undefined
@@ -382,6 +439,12 @@ function saveSession(): void {
                                 }}
                             </span>
                         </div>
+                        <StatusBadge
+                            v-else-if="rowBadgeCell(value)"
+                            :label="rowBadgeCell(value)!.text"
+                            :tone="rowBadgeCell(value)!.tone"
+                        />
+                        <span v-else>{{ value }}</span>
                     </template>
                     <template #row-actions="{ row }">
                         <ActionButtonsRow>
@@ -389,6 +452,11 @@ function saveSession(): void {
                                 type="button"
                                 size="sm"
                                 variant="outline"
+                                :class="
+                                    rowStatusIs(row, 'PRESENT')
+                                        ? 'border-emerald-400 bg-emerald-50 font-semibold text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
+                                        : ''
+                                "
                                 :disabled="isAttendancePending(String(row.id))"
                                 @click="updateStatus(String(row.id), 'PRESENT')"
                                 >Hadir</Button
@@ -397,6 +465,11 @@ function saveSession(): void {
                                 type="button"
                                 size="sm"
                                 variant="outline"
+                                :class="
+                                    rowStatusIs(row, 'LATE')
+                                        ? 'border-amber-400 bg-amber-50 font-semibold text-amber-800 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
+                                        : ''
+                                "
                                 :disabled="isAttendancePending(String(row.id))"
                                 @click="updateStatus(String(row.id), 'LATE')"
                                 >Terlambat</Button
@@ -405,6 +478,11 @@ function saveSession(): void {
                                 type="button"
                                 size="sm"
                                 variant="outline"
+                                :class="
+                                    rowStatusIs(row, 'EXCUSED')
+                                        ? 'border-sky-400 bg-sky-50 font-semibold text-sky-800 dark:border-sky-700 dark:bg-sky-950/60 dark:text-sky-200'
+                                        : ''
+                                "
                                 :disabled="isAttendancePending(String(row.id))"
                                 @click="updateStatus(String(row.id), 'EXCUSED')"
                                 >Izin</Button
@@ -413,6 +491,11 @@ function saveSession(): void {
                                 type="button"
                                 size="sm"
                                 variant="outline"
+                                :class="
+                                    rowStatusIs(row, 'ABSENT')
+                                        ? 'border-rose-400 bg-rose-50 font-semibold text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200'
+                                        : ''
+                                "
                                 :disabled="isAttendancePending(String(row.id))"
                                 @click="updateStatus(String(row.id), 'ABSENT')"
                                 >Tidak hadir</Button

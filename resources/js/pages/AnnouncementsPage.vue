@@ -151,25 +151,14 @@ async function removeAnnouncement(row: TableRow): Promise<void> {
             <PageSection
                 eyebrow="Pusat informasi"
                 title="Pengumuman"
-                description="Informasi penting klub, perubahan jadwal, pengingat pembayaran, event, dan pemberitahuan untuk setiap peran."
-            >
-                <template v-if="props.isAdmin" #actions>
-                    <Button type="button" @click="openCreate">
-                        <Megaphone class="mr-2 size-4" />Buat pengumuman
-                    </Button>
-                </template>
-            </PageSection>
-
-            <PageSection
-                title="Daftar pengumuman"
                 :description="
                     props.isAdmin
-                        ? 'Kelola pengumuman aktif, terjadwal, disembunyikan, dan kedaluwarsa dalam tampilan kartu.'
-                        : 'Pengumuman yang berlaku untuk peran aktif Anda.'
+                        ? 'Kelola pengumuman aktif, terjadwal, disembunyikan, dan kedaluwarsa untuk setiap peran.'
+                        : 'Informasi penting klub, perubahan jadwal, pengingat pembayaran, event, dan pemberitahuan untuk peran aktif Anda.'
                 "
             >
                 <template #actions>
-                    <label class="relative block w-full sm:w-72">
+                    <label class="relative block w-full sm:w-64">
                         <Search
                             class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                         />
@@ -180,6 +169,9 @@ async function removeAnnouncement(row: TableRow): Promise<void> {
                             class="h-10 w-full rounded-xl border bg-background pr-3 pl-10 text-sm transition outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </label>
+                    <Button v-if="props.isAdmin" type="button" @click="openCreate">
+                        <Megaphone class="mr-2 size-4" />Buat pengumuman
+                    </Button>
                 </template>
 
                 <div v-if="filteredRows.length" class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">

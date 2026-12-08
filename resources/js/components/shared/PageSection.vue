@@ -6,28 +6,24 @@ const { t } = useI18n();
 defineProps<{
     title: string;
     description: string;
+    /** Kept for API compatibility; intentionally not rendered. */
     eyebrow?: string;
 }>();
 </script>
 
 <template>
-    <section class="min-w-0 space-y-5">
-        <div class="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div class="min-w-0 space-y-2">
-                <p
-                    v-if="eyebrow"
-                    class="text-xs font-semibold tracking-[0.16em] break-words text-muted-foreground uppercase"
-                >
-                    {{ t(eyebrow) }}
+    <section class="min-w-0 space-y-4">
+        <div
+            v-if="title || description || $slots.actions"
+            class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+        >
+            <div class="min-w-0 space-y-1">
+                <h2 v-if="title" class="text-xl font-semibold tracking-tight break-words text-foreground sm:text-2xl">
+                    {{ t(title) }}
+                </h2>
+                <p v-if="description" class="max-w-3xl text-sm leading-6 break-words text-muted-foreground">
+                    {{ t(description) }}
                 </p>
-                <div class="min-w-0 space-y-1">
-                    <h2 class="text-xl font-semibold break-words text-foreground sm:text-2xl">
-                        {{ t(title) }}
-                    </h2>
-                    <p class="max-w-3xl text-sm leading-6 break-words text-muted-foreground">
-                        {{ t(description) }}
-                    </p>
-                </div>
             </div>
             <div
                 v-if="$slots.actions"

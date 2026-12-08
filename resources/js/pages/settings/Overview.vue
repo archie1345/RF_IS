@@ -11,7 +11,6 @@ import {
     ShieldCheck,
     UserRound,
 } from '@lucide/vue';
-import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -77,9 +76,6 @@ const roleLabels: Record<string, string> = {
                                 >
                             </div>
                         </div>
-                        <Button as-child class="w-full sm:w-auto"
-                            ><Link href="/settings/profile">Lengkapi profil</Link></Button
-                        >
                     </div>
                 </section>
 

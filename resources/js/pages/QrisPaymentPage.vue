@@ -69,7 +69,7 @@ function saveQrisSettings(): void {
             <PageSection
                 eyebrow="Kanal pembayaran"
                 title="Pembayaran QRIS statis"
-                description="QRIS ini belum terhubung ke Midtrans. Pembayaran tetap diverifikasi melalui bukti yang diunggah pada tagihan terkait."
+                description="Pindai kode QRIS resmi di bawah sesuai sisa tagihan, lalu unggah bukti pembayaran pada halaman Keuangan."
             >
                 <template #actions>
                     <Button as-child type="button" variant="outline">

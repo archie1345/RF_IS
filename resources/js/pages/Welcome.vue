@@ -4,8 +4,9 @@ import { ArrowUpRight, AtSign, MessageCircle } from '@lucide/vue';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
-import { dashboard, login } from '@/routes';
+import { dashboard, home, login } from '@/routes';
 
 const page = usePage<{
     publicAdminWhatsapp?: string;
@@ -182,15 +183,15 @@ onBeforeUnmount(() => {
                 data-header
                 class="relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 py-6 sm:px-8 lg:px-12"
             >
-                <Link
-                    :href="dashboard()"
-                    class="group flex items-center gap-3"
-                    aria-label="Rhino Fighter Taekwondo home"
-                >
+                <Link :href="home()" class="group flex items-center gap-3" aria-label="Rhino Fighter Taekwondo home">
                     <span
-                        class="flex h-14 w-36 items-center justify-center px-3 py-2 transition-transform group-hover:-rotate-2"
+                        class="flex h-12 items-center justify-center px-1 py-1 transition-transform group-hover:-rotate-2"
                     >
-                        <img src="/rffull.svg" alt="Rhino Fighter Taekwondo" class="h-full w-full object-contain" />
+                        <AppLogoIcon
+                            variant="full"
+                            decorative
+                            class="h-11 w-auto drop-shadow-[0_0_1.5px_rgba(255,255,255,0.4)]"
+                        />
                     </span>
                 </Link>
                 <nav
@@ -264,27 +265,42 @@ onBeforeUnmount(() => {
                 </div>
                 <div
                     data-hero-card
-                    class="relative hidden min-h-[370px] border border-white/20 bg-[#141619]/80 p-6 lg:block"
+                    class="relative hidden min-h-[370px] flex-col justify-between border border-white/20 bg-[#141619]/85 p-6 lg:flex"
                 >
                     <div class="absolute inset-x-0 top-0 h-1 bg-[#d0e848]"></div>
                     <div
                         class="flex items-start justify-between text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase"
                     >
-                        <span>RF / CLUB</span><span>01 — 04</span>
+                        <span>DOJANG · MALANG</span><span>TAEKWONDO</span>
                     </div>
-                    <div class="mt-16 text-[11rem] leading-none font-black tracking-[-0.14em] text-white/10">01</div>
-                    <div class="absolute inset-x-6 bottom-6 border-t border-white/15 pt-4">
+                    <dl class="my-8 divide-y divide-white/12 border-y border-white/12">
+                        <div class="py-3.5">
+                            <dt class="text-[10px] font-bold tracking-[0.2em] text-[#e85649] uppercase">Program</dt>
+                            <dd class="mt-1 text-sm font-semibold text-white/90">
+                                Kyorugi, Poomsae &amp; Pembinaan Fisik
+                            </dd>
+                        </div>
+                        <div class="py-3.5">
+                            <dt class="text-[10px] font-bold tracking-[0.2em] text-[#4892e8] uppercase">Tingkatan</dt>
+                            <dd class="mt-1 text-sm font-semibold text-white/90">
+                                Pemula, Reguler hingga Kelas Prestasi
+                            </dd>
+                        </div>
+                        <div class="py-3.5">
+                            <dt class="text-[10px] font-bold tracking-[0.2em] text-[#d0e848] uppercase">Fokus</dt>
+                            <dd class="mt-1 text-sm font-semibold text-white/90">
+                                Teknik, Disiplin &amp; Mental Bertanding
+                            </dd>
+                        </div>
+                    </dl>
+                    <div class="pt-1">
                         <p class="text-[11px] font-bold tracking-[0.2em] text-[#d0e848] uppercase">
                             One club. One rhythm.
                         </p>
-                        <p class="mt-2 max-w-[230px] text-sm leading-6 text-white/55">
-                            Focus on the fighter. We keep the formation moving.
+                        <p class="mt-1 text-xs leading-5 text-white/55">
+                            Rhino Fighter Taekwondo Club — sistem terpadu jadwal, presensi, dan kejuaraan.
                         </p>
                     </div>
-                    <div
-                        class="rf-crosshair absolute right-8 bottom-24 size-16 border border-[#4892e8]/80"
-                        aria-hidden="true"
-                    ></div>
                 </div>
             </div>
             <div class="relative z-10 overflow-hidden border-t border-white/12 bg-[#e85649] text-[#0d0e10]">
@@ -472,14 +488,8 @@ onBeforeUnmount(() => {
                             :href="page.props.auth?.user ? dashboard() : login()"
                             class="inline-flex h-12 items-center gap-3 bg-[#e85649] px-5 text-xs font-bold tracking-[0.16em] uppercase transition hover:bg-[#0d0e10] hover:text-white"
                             >{{ page.props.auth?.user ? 'Buka ruang klub' : 'Masuk ke klub'
-                            }}<ArrowUpRight class="size-4" aria-hidden="true" /></Link
-                        ><a
-                            :href="instagramUrl"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex h-12 items-center gap-3 border border-black/20 px-5 text-xs font-bold tracking-[0.16em] uppercase transition hover:border-black hover:bg-black hover:text-white"
-                            ><AtSign class="size-4" aria-hidden="true" /> Instagram</a
-                        >
+                            }}<ArrowUpRight class="size-4" aria-hidden="true"
+                        /></Link>
                     </div>
                 </div>
             </div>
@@ -488,7 +498,14 @@ onBeforeUnmount(() => {
         <footer
             class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-5 py-8 text-[10px] font-bold tracking-[0.16em] text-white/40 uppercase sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12"
         >
-            <span>Rhino Fighter Taekwondo Club</span><span class="text-[#d0e848]">Train hard. Move sharp.</span
+            <span class="inline-flex items-center gap-2.5">
+                <AppLogoIcon
+                    variant="mark"
+                    decorative
+                    class="h-6 w-auto opacity-90 drop-shadow-[0_0_1px_rgba(255,255,255,0.35)]"
+                />
+                <span>Rhino Fighter Taekwondo Club</span> </span
+            ><span class="text-[#d0e848]">Train hard. Move sharp.</span
             ><a :href="instagramUrl" target="_blank" rel="noopener noreferrer" class="transition hover:text-white"
                 >@taekwondo_rhino_fighter ↗</a
             >
@@ -516,24 +533,6 @@ onBeforeUnmount(() => {
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: 72px 72px;
     mask-image: linear-gradient(to bottom, black, transparent 78%);
-}
-.rf-crosshair::before,
-.rf-crosshair::after {
-    position: absolute;
-    content: '';
-    background: #4892e8;
-}
-.rf-crosshair::before {
-    top: 50%;
-    left: -12px;
-    width: calc(100% + 24px);
-    height: 1px;
-}
-.rf-crosshair::after {
-    top: -12px;
-    left: 50%;
-    width: 1px;
-    height: calc(100% + 24px);
 }
 .rf-marquee {
     animation: rf-marquee 24s linear infinite;

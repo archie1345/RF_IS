@@ -87,11 +87,11 @@ function viewProfile(row: TableRow) {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <ResourceTablePanel
-                eyebrow="User Directory"
-                title="User directory workspace"
-                description="View and edit athlete and coach profiles."
+                eyebrow="Direktori anggota"
+                title="Data Atlet & Pelatih"
+                description="Filter daftar atlet berdasarkan cabang, grup, atau kelengkapan profil, lalu buka halaman profil untuk pembaruan detail."
                 table-title="Current athlete roster"
-                table-description="Live athlete data backed by the application database."
+                table-description="Daftar atlet beserta cabang, grup latihan, dan tingkat sabuk."
                 :columns="athleteColumns"
                 :rows="athleteRows"
                 action-label="Actions"
@@ -135,7 +135,7 @@ function viewProfile(row: TableRow) {
                 :columns="coachColumns"
                 :rows="props.coachRows"
                 table-title="Coach profiles"
-                table-description="Live coach profile data backed by the application database."
+                table-description="Daftar pelatih beserta status aktif dan spesialisasi kepelatihan."
                 action-label="Actions"
                 searchable
                 search-placeholder="Search coaches by name, email, status, or specialization"

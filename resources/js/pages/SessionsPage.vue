@@ -8,7 +8,7 @@ import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
 import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
-import StatCard from '@/components/shared/StatCard.vue';
+import StatusBadge from '@/components/shared/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { useAppPopup } from '@/composables/useAppPopup';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -23,7 +23,7 @@ import {
     store as sessionStore,
 } from '@/routes/sessions';
 import type { BreadcrumbItem } from '@/types';
-import type { Metric, SelectOption, TableColumn, TableFilter, TableRow } from '@/types/resource-table';
+import type { Metric, SelectOption, TableBadgeCell, TableColumn, TableFilter, TableRow } from '@/types/resource-table';
 import type { SessionFilters, SessionVisibility } from './SessionsPage.types';
 
 const props = withDefaults(
@@ -202,6 +202,37 @@ async function removeSession(row: TableRow): Promise<void> {
     router.delete(sessionDestroy.url(id), { preserveScroll: true });
 }
 
+const now = new Date();
+const todayIso = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+].join('-');
+
+const highlightedRows = computed<TableRow[]>(() =>
+    props.rows.map((row) => {
+        let highlight: 'today' | 'warning' | null = null;
+        if (row.status_value === 'NEEDS_ASSISTANT') {
+            highlight = 'warning';
+        } else if (row.session_date === todayIso && row.status_value !== 'CANCELED') {
+            highlight = 'today';
+        }
+        return highlight ? { ...row, _highlight: highlight } : row;
+    }),
+);
+
+function badgeCellFromValue(value: unknown): TableBadgeCell | null {
+    return typeof value === 'object' && value !== null && 'kind' in value && value.kind === 'badge'
+        ? (value as TableBadgeCell)
+        : null;
+}
+
+function sessionTypeTag(row: TableRow): string | null {
+    const raw = String(row.session_type ?? '').trim();
+    if (!raw || ['reguler', 'regular'].includes(raw.toLowerCase())) return null;
+    return raw.replace(/_/g, ' ');
+}
+
 function joinSession(row: TableRow): void {
     const id = sessionIdFromRow(row);
     if (!id || row.can_join !== true) return;
@@ -224,13 +255,12 @@ function joinSession(row: TableRow): void {
                         Buat Sesi Ad-Hoc
                     </Button>
                 </template>
-                <div class="grid gap-4 md:grid-cols-3">
-                    <StatCard v-for="metric in props.metrics" :key="metric.label" v-bind="metric" />
-                </div>
             </PageSection>
 
             <div class="grid gap-6">
-                <section class="rounded-2xl border bg-card p-4 shadow-sm">
+                <section
+                    class="rounded-2xl border border-l-4 border-border/80 border-l-brand-blue bg-card p-4 shadow-sm"
+                >
                     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                         <div>
                             <h2 class="text-base font-black">Session visibility</h2>
@@ -258,13 +288,44 @@ function joinSession(row: TableRow): void {
                     title="Session lineup"
                     description="Manage assigned sessions or join sessions that need assistant-coach coverage."
                     :columns="columns"
-                    :rows="props.rows"
+                    :rows="highlightedRows"
                     :filters="sessionTableFilters"
                     filterable
                     searchable
                     search-placeholder="Search all session columns"
                     action-label="Actions"
                 >
+                    <template #cell="{ row, column, value }">
+                        <div v-if="column.key === 'session'" class="grid gap-1">
+                            <span class="font-semibold text-foreground">{{ value }}</span>
+                            <div class="flex flex-wrap gap-1">
+                                <span
+                                    v-if="row.session_date === todayIso"
+                                    class="inline-flex items-center rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200"
+                                >
+                                    Hari ini
+                                </span>
+                                <span
+                                    v-if="row.is_manually_overridden === true"
+                                    class="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
+                                >
+                                    Override manual
+                                </span>
+                                <span
+                                    v-if="sessionTypeTag(row)"
+                                    class="inline-flex items-center rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-800 uppercase dark:border-violet-800 dark:bg-violet-950/70 dark:text-violet-200"
+                                >
+                                    {{ sessionTypeTag(row) }}
+                                </span>
+                            </div>
+                        </div>
+                        <StatusBadge
+                            v-else-if="badgeCellFromValue(value)"
+                            :label="badgeCellFromValue(value)!.text"
+                            :tone="badgeCellFromValue(value)!.tone"
+                        />
+                        <span v-else>{{ value }}</span>
+                    </template>
                     <template #row-actions="{ row }">
                         <ActionButtonsRow>
                             <Button
@@ -275,7 +336,7 @@ function joinSession(row: TableRow): void {
                             >
                                 <Link :href="sessionAttendance.url(sessionIdFromRow(row)!)">Edit</Link>
                             </Button>
-                            <Button v-if="row.can_join === true" size="sm" variant="outline" @click="joinSession(row)">
+                            <Button v-if="row.can_join === true" size="sm" variant="default" @click="joinSession(row)">
                                 Join
                             </Button>
                             <Button

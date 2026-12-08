@@ -159,8 +159,8 @@ async function removeAchievement(row: TableRow): Promise<void> {
             </PageSection>
 
             <DataTable
-                :title="props.pageTitle"
-                :description="props.pageDescription"
+                title="Daftar catatan prestasi"
+                description="Riwayat medali kejuaraan otomatis dan unggahan sertifikat manual."
                 :columns="achievementColumns"
                 :rows="props.achievements"
                 action-label="Tindakan"

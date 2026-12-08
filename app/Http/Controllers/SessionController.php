@@ -358,6 +358,7 @@ class SessionController extends Controller
                 'id' => 'ATT-'.$row->athlete_attendance_id,
                 'route_id' => $row->uuid,
                 'athlete' => $row->athlete?->user?->name ?? 'Unknown athlete',
+                'status_value' => (string) $row->status,
                 'status' => $this->attendanceBadge((string) $row->status),
                 'location_warning' => (bool) ($row->location_warning ?? false),
                 'distance_meters' => $row->distance_meters,

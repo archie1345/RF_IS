@@ -83,7 +83,6 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: t(props.title), href: trainingScheduleIndex.url() },
 ]);
 const scheduleView = ref<'cards' | 'table'>('cards');
-const selectedChild = ref('');
 const scheduleColumns = computed<TableColumn[]>(() => [
     { key: 'title', label: t('Jadwal') },
     { key: 'day_label', label: t('Hari') },
@@ -91,41 +90,12 @@ const scheduleColumns = computed<TableColumn[]>(() => [
     { key: 'location_display', label: t('Lokasi') },
     { key: 'session_type_display', label: t('Tipe') },
     { key: 'group_display', label: t('Kelas') },
-    { key: 'participant_display', label: t('Atlet / Anak') },
+    { key: 'participant_display', label: t('Atlet') },
     { key: 'status', label: t('Status') },
 ]);
 
-const childFilterOptions = computed<SelectOption[]>(() => {
-    const names = new Set<string>();
-    props.weeklySchedules.forEach((schedule) => {
-        String(schedule.child ?? '')
-            .split(',')
-            .map((name) => name.trim())
-            .filter(Boolean)
-            .forEach((name) => names.add(name));
-    });
-
-    return [
-        { value: '', label: t('Semua anak') },
-        ...Array.from(names)
-            .sort()
-            .map((name) => ({ value: name, label: name })),
-    ];
-});
-
-const displayedSchedules = computed(() => {
-    if (!selectedChild.value) return props.weeklySchedules;
-
-    return props.weeklySchedules.filter((schedule) =>
-        String(schedule.child ?? '')
-            .split(',')
-            .map((name) => name.trim())
-            .includes(selectedChild.value),
-    );
-});
-
 const scheduleTableRows = computed<TableRow[]>(() =>
-    displayedSchedules.value.map((schedule) => ({
+    props.weeklySchedules.map((schedule) => ({
         id: `WS-${schedule.id}`,
         title: schedule.title,
         day_label: schedule.day_label ?? '-',
@@ -144,30 +114,28 @@ const scheduleTableRows = computed<TableRow[]>(() =>
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-1 flex-col gap-5 p-4 md:p-6">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <FormSelectField
-                    v-if="childFilterOptions.length > 2"
-                    id="schedule-child-filter"
-                    v-model="selectedChild"
-                    :label="t('Filter anak')"
-                    :options="childFilterOptions"
-                    :show-placeholder="false"
-                    class="w-full sm:max-w-xs"
-                />
-
-                <div v-if="props.canManageSchedule" class="flex justify-end gap-2">
+            <div v-if="props.canManageSchedule" class="flex justify-end">
+                <div class="inline-flex rounded-xl border border-border bg-muted/50 p-1">
                     <button
                         type="button"
-                        class="rounded-lg border px-4 py-2 text-sm font-bold"
-                        :class="scheduleView === 'cards' ? 'bg-primary text-primary-foreground' : 'bg-card'"
+                        class="rounded-lg px-4 py-1.5 text-sm font-bold transition"
+                        :class="
+                            scheduleView === 'cards'
+                                ? 'bg-card text-primary shadow-xs ring-1 ring-primary/25'
+                                : 'text-muted-foreground hover:text-foreground'
+                        "
                         @click="scheduleView = 'cards'"
                     >
                         {{ t('Kartu') }}
                     </button>
                     <button
                         type="button"
-                        class="rounded-lg border px-4 py-2 text-sm font-bold"
-                        :class="scheduleView === 'table' ? 'bg-primary text-primary-foreground' : 'bg-card'"
+                        class="rounded-lg px-4 py-1.5 text-sm font-bold transition"
+                        :class="
+                            scheduleView === 'table'
+                                ? 'bg-card text-primary shadow-xs ring-1 ring-primary/25'
+                                : 'text-muted-foreground hover:text-foreground'
+                        "
                         @click="scheduleView = 'table'"
                     >
                         {{ t('Tabel') }}
@@ -177,7 +145,7 @@ const scheduleTableRows = computed<TableRow[]>(() =>
 
             <WeeklyScheduleBoard
                 v-if="!props.canManageSchedule || scheduleView === 'cards'"
-                :schedules="displayedSchedules"
+                :schedules="props.weeklySchedules"
                 :can-manage="props.canManageSchedule"
                 :show-management-hint="false"
                 :title="t(props.title)"
@@ -192,19 +160,23 @@ const scheduleTableRows = computed<TableRow[]>(() =>
                 :rows="scheduleTableRows"
                 searchable
                 filterable
-                :search-placeholder="t('Cari jadwal, kelas, pelatih, anak, atau atlet')"
+                :search-placeholder="t('Cari jadwal latihan...')"
                 :empty-text="t('Belum ada jadwal latihan.')"
             />
 
             <section
                 v-if="props.isAdmin || props.holidays.length > 0"
-                class="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm"
+                class="grid gap-3 rounded-2xl border border-l-4 border-amber-200/80 border-l-amber-500 bg-amber-50/35 p-4 shadow-sm dark:border-amber-900/60 dark:border-l-amber-400 dark:bg-amber-950/15"
             >
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <CalendarOff class="size-5 text-muted-foreground" />
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300"
+                        >
+                            <CalendarOff class="size-5" />
+                        </div>
                         <div>
-                            <h2 class="text-base font-black">{{ t('Hari Libur / Blackout Latihan') }}</h2>
+                            <h2 class="text-base font-black">{{ t('Hari Libur') }}</h2>
                             <p class="text-xs text-muted-foreground">
                                 {{ t('Tanggal libur otomatis dilewati oleh generator sesi harian 00:15.') }}
                             </p>
@@ -223,12 +195,17 @@ const scheduleTableRows = computed<TableRow[]>(() =>
                     <div
                         v-for="holiday in props.holidays"
                         :key="holiday.uuid"
-                        class="flex items-start justify-between gap-3 rounded-xl border bg-background p-3"
+                        class="flex items-start justify-between gap-3 rounded-xl border border-amber-200/70 bg-background/95 p-3 dark:border-amber-900/50"
                     >
                         <div class="min-w-0">
-                            <p class="font-bold text-foreground">{{ holiday.name }}</p>
+                            <span
+                                class="inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200"
+                            >
+                                {{ holiday.holiday_date }}
+                            </span>
+                            <p class="mt-1.5 font-bold text-foreground">{{ holiday.name }}</p>
                             <p class="text-xs text-muted-foreground">
-                                {{ holiday.holiday_date }} · {{ holiday.branch }}
+                                {{ holiday.branch }}
                             </p>
                             <p v-if="holiday.notes" class="mt-1 text-xs text-muted-foreground">{{ holiday.notes }}</p>
                         </div>

@@ -4,6 +4,7 @@ use App\Actions\Attendance\InitializeSessionAttendance;
 use App\Actions\Attendance\RecordQrAttendance;
 use App\Actions\Sessions\UpdateSession;
 use App\Console\Commands\GenerateMonthlyTuitionBills;
+use App\Http\Controllers\Admin\Features\AdminAttendanceReportController;
 use App\Models\TrainingHoliday;
 use App\Services\GeofenceService;
 use App\Support\Domain\AttendanceStatus;
@@ -122,4 +123,12 @@ test('monthly tuition scheduler supports catch-up after missed window and clamps
         'should_run' => true,
         'reason' => 'due',
     ]);
+});
+
+test('attendance report skips unrecorded future absent placeholders while counting past or recorded entries', function () {
+    expect(AdminAttendanceReportController::shouldCountAthleteRecord('2026-12-09', AttendanceStatus::ABSENT, null, '2026-12-08'))->toBeFalse()
+        ->and(AdminAttendanceReportController::shouldCountAthleteRecord('2026-12-09', AttendanceStatus::PRESENT, '2026-12-09 16:00:00', '2026-12-08'))->toBeTrue()
+        ->and(AdminAttendanceReportController::shouldCountAthleteRecord('2026-12-09', AttendanceStatus::EXCUSED, null, '2026-12-08'))->toBeTrue()
+        ->and(AdminAttendanceReportController::shouldCountAthleteRecord('2026-12-08', AttendanceStatus::ABSENT, null, '2026-12-08'))->toBeTrue()
+        ->and(AdminAttendanceReportController::shouldCountAthleteRecord('2026-12-07', AttendanceStatus::ABSENT, null, '2026-12-08'))->toBeTrue();
 });

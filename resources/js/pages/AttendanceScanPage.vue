@@ -156,7 +156,10 @@ async function recordAttendance() {
                         <div class="rounded-3xl bg-background/80 p-4 shadow-sm ring-1 ring-border">
                             <QrCode v-if="stepState === 'prompt'" class="size-8 text-brand-blue" />
                             <Loader2 v-else-if="stepState === 'saving'" class="size-8 animate-spin text-brand-blue" />
-                            <CheckCircle2 v-else-if="stepState === 'done'" class="size-8 text-brand-lime" />
+                            <CheckCircle2
+                                v-else-if="stepState === 'done'"
+                                class="size-8 text-emerald-600 dark:text-emerald-400"
+                            />
                             <XCircle v-else-if="stepState === 'blocked'" class="size-8 text-brand-coral" />
                             <Smartphone v-else class="size-8 text-muted-foreground" />
                         </div>
@@ -178,30 +181,32 @@ async function recordAttendance() {
                 <div class="grid gap-3 p-5">
                     <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
                         <div
-                            class="rounded-2xl border p-3"
-                            :class="
+                            class="rounded-2xl border p-3 transition"
+                            :class="[
                                 stepState !== 'blocked'
-                                    ? 'border-brand-blue/30 bg-brand-blue/10 text-brand-blue'
-                                    : 'bg-muted text-muted-foreground'
-                            "
+                                    ? 'border-brand-blue/40 bg-brand-blue/10 text-brand-blue'
+                                    : 'bg-muted text-muted-foreground',
+                                stepState === 'prompt' ? 'ring-2 ring-brand-blue/20' : '',
+                            ]"
                         >
                             1. Scan
                         </div>
                         <div
-                            class="rounded-2xl border p-3"
-                            :class="
+                            class="rounded-2xl border p-3 transition"
+                            :class="[
                                 stepState === 'saving' || stepState === 'done'
-                                    ? 'border-brand-blue/30 bg-brand-blue/10 text-brand-blue'
-                                    : 'bg-muted text-muted-foreground'
-                            "
+                                    ? 'border-brand-blue/40 bg-brand-blue/10 text-brand-blue'
+                                    : 'bg-muted text-muted-foreground',
+                                stepState === 'saving' ? 'ring-2 ring-brand-blue/20' : '',
+                            ]"
                         >
                             2. Save
                         </div>
                         <div
-                            class="rounded-2xl border p-3"
+                            class="rounded-2xl border p-3 transition"
                             :class="
                                 stepState === 'done'
-                                    ? 'border-brand-lime/30 bg-brand-lime/10 text-brand-lime'
+                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
                                     : 'bg-muted text-muted-foreground'
                             "
                         >
@@ -220,7 +225,10 @@ async function recordAttendance() {
                         {{ isSubmitting ? 'Saving attendance...' : 'Save attendance now' }}
                     </Button>
 
-                    <section v-if="props.session" class="rounded-3xl border bg-background p-4">
+                    <section
+                        v-if="props.session"
+                        class="rounded-3xl border border-l-4 border-border/80 border-l-primary bg-background p-4"
+                    >
                         <p class="text-xs font-bold tracking-wide text-muted-foreground uppercase">Training session</p>
                         <h2 class="mt-1 text-xl font-black">{{ props.session.title }}</h2>
                         <div class="mt-4 grid gap-2 text-sm">

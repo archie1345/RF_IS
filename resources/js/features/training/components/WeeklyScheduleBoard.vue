@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, Clock3, Crown, Info, MapPin, RefreshCcw, UserRound } from '@lucide/vue';
+import { CalendarDays, Clock3, Crown, Info, MapPin, UserRound } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormModal from '@/components/shared/FormModal.vue';
 import LeafletLocationMap from '@/components/shared/LeafletLocationMap.vue';
@@ -22,10 +22,9 @@ const props = withDefaults(
     },
 );
 
-const emit = defineEmits<{
+defineEmits<{
     edit: [schedule: WeeklyScheduleCard];
     delete: [schedule: WeeklyScheduleCard];
-    refresh: [];
 }>();
 
 const { t } = useI18n();
@@ -98,16 +97,8 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                 </p>
                 <p class="mt-1 text-sm font-medium text-muted-foreground">{{ t(subtitle) }}</p>
             </div>
-            <div class="flex justify-start gap-3 xl:justify-end">
-                <button
-                    type="button"
-                    class="inline-flex size-12 items-center justify-center rounded-xl bg-red-100 text-red-600 transition hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
-                    @click="emit('refresh')"
-                >
-                    <RefreshCcw class="size-6" />
-                </button>
+            <div v-if="showManagementHint" class="flex justify-start gap-3 xl:justify-end">
                 <div
-                    v-if="showManagementHint"
                     class="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-card px-4 text-sm font-black text-muted-foreground uppercase shadow-sm"
                 >
                     <Info class="size-5 text-muted-foreground" />
@@ -119,21 +110,37 @@ function openSchedule(schedule: WeeklyScheduleCard) {
         <div class="grid gap-4 xl:hidden">
             <section v-for="day in days" :key="`mobile-${day.id}`" class="grid gap-3">
                 <div
-                    class="rounded-xl border px-5 py-5 shadow-sm transition"
+                    class="flex items-start justify-between gap-2 rounded-xl border px-5 py-5 shadow-sm transition"
                     :class="
                         day.id === todayDay
                             ? 'border-red-500 bg-red-500 text-white shadow-red-500/20 dark:border-red-400 dark:bg-red-500 dark:text-white'
                             : 'border-border bg-card text-card-foreground'
                     "
                 >
-                    <p class="text-xl leading-none font-black">{{ t(day.name) }}</p>
-                    <p class="mt-1 text-xs" :class="day.id === todayDay ? 'text-white/90' : 'text-muted-foreground'">
-                        {{ day.english }}
-                    </p>
+                    <div>
+                        <p class="text-xl leading-none font-black">{{ t(day.name) }}</p>
+                        <p
+                            class="mt-1 text-xs"
+                            :class="day.id === todayDay ? 'text-white/90' : 'text-muted-foreground'"
+                        >
+                            {{ day.english }}
+                        </p>
+                    </div>
+                    <span
+                        v-if="day.id === todayDay"
+                        class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase"
+                    >
+                        {{ t('Hari Ini') }}
+                    </span>
                 </div>
 
                 <div
-                    class="min-h-[220px] rounded-xl border border-border bg-gradient-to-b from-slate-50 to-slate-200/80 p-4 shadow-sm dark:from-card dark:to-muted/40"
+                    class="min-h-[220px] rounded-xl border p-4 shadow-sm transition"
+                    :class="
+                        day.id === todayDay
+                            ? 'border-primary/45 bg-primary/[0.05] ring-1 ring-primary/20 dark:border-primary/40 dark:bg-primary/[0.08]'
+                            : 'border-border bg-gradient-to-b from-slate-50 to-slate-200/80 dark:from-card dark:to-muted/40'
+                    "
                 >
                     <div
                         v-if="(schedulesByDay.get(day.id) ?? []).length"
@@ -188,7 +195,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                                 <div v-if="participantLabel(schedule)" class="flex min-w-0 gap-3">
                                     <UserRound class="mt-0.5 size-4 shrink-0 text-violet-500 dark:text-violet-400" />
                                     <div class="min-w-0">
-                                        <p>{{ t('Atlet / Anak') }}</p>
+                                        <p>{{ t('Atlet') }}</p>
                                         <p class="text-sm break-words text-card-foreground normal-case">
                                             {{ participantLabel(schedule) }}
                                         </p>
@@ -211,17 +218,25 @@ function openSchedule(schedule: WeeklyScheduleCard) {
             <div
                 v-for="day in days"
                 :key="`head-${day.id}`"
-                class="rounded-xl border px-5 py-5 shadow-sm transition"
+                class="flex items-start justify-between gap-2 rounded-xl border px-5 py-5 shadow-sm transition"
                 :class="
                     day.id === todayDay
                         ? 'border-red-500 bg-red-500 text-white shadow-red-500/20 dark:border-red-400 dark:bg-red-500 dark:text-white'
                         : 'border-border bg-card text-card-foreground'
                 "
             >
-                <p class="text-xl leading-none font-black">{{ t(day.name) }}</p>
-                <p class="mt-1 text-xs" :class="day.id === todayDay ? 'text-white/90' : 'text-muted-foreground'">
-                    {{ day.english }}
-                </p>
+                <div>
+                    <p class="text-xl leading-none font-black">{{ t(day.name) }}</p>
+                    <p class="mt-1 text-xs" :class="day.id === todayDay ? 'text-white/90' : 'text-muted-foreground'">
+                        {{ day.english }}
+                    </p>
+                </div>
+                <span
+                    v-if="day.id === todayDay"
+                    class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase"
+                >
+                    {{ t('Hari Ini') }}
+                </span>
             </div>
         </div>
 
@@ -229,7 +244,12 @@ function openSchedule(schedule: WeeklyScheduleCard) {
             <div
                 v-for="day in days"
                 :key="`body-${day.id}`"
-                class="min-h-[230px] rounded-xl border border-border bg-gradient-to-b from-slate-50 to-slate-200/80 shadow-sm dark:from-card dark:to-muted/40"
+                class="min-h-[230px] rounded-xl border p-3 shadow-sm transition"
+                :class="
+                    day.id === todayDay
+                        ? 'border-primary/45 bg-primary/[0.05] ring-1 ring-primary/20 dark:border-primary/40 dark:bg-primary/[0.08]'
+                        : 'border-border bg-gradient-to-b from-slate-50 to-slate-200/80 dark:from-card dark:to-muted/40'
+                "
             >
                 <div v-if="(schedulesByDay.get(day.id) ?? []).length" class="space-y-3">
                     <article
@@ -281,7 +301,7 @@ function openSchedule(schedule: WeeklyScheduleCard) {
                             <div v-if="participantLabel(schedule)" class="flex min-w-0 gap-3">
                                 <UserRound class="mt-0.5 size-4 shrink-0 text-violet-500 dark:text-violet-400" />
                                 <div class="min-w-0">
-                                    <p>{{ t('Atlet / Anak') }}</p>
+                                    <p>{{ t('Atlet') }}</p>
                                     <p class="text-sm break-words text-card-foreground normal-case">
                                         {{ participantLabel(schedule) }}
                                     </p>

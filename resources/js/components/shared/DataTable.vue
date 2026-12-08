@@ -85,6 +85,39 @@ function isBadgeCell(value: unknown): value is TableBadgeCell {
     return typeof value === 'object' && value !== null && 'kind' in value && value.kind === 'badge';
 }
 
+function rowHighlightTone(row: TableRow): 'today' | 'warning' | 'danger' | 'success' | null {
+    if (
+        row._highlight === 'today' ||
+        row._highlight === 'warning' ||
+        row._highlight === 'danger' ||
+        row._highlight === 'success'
+    ) {
+        return row._highlight;
+    }
+    if (row.location_warning === true) {
+        return 'warning';
+    }
+    return null;
+}
+
+function desktopRowHighlightClass(row: TableRow): string {
+    const tone = rowHighlightTone(row);
+    if (tone === 'today') return 'shadow-[inset_2px_0_0_0_var(--color-brand-blue)]';
+    if (tone === 'warning') return 'shadow-[inset_2px_0_0_0_var(--color-amber-500)]';
+    if (tone === 'danger') return 'shadow-[inset_2px_0_0_0_var(--color-rose-500)]';
+    if (tone === 'success') return 'shadow-[inset_2px_0_0_0_var(--color-emerald-500)]';
+    return '';
+}
+
+function mobileRowHighlightClass(row: TableRow): string {
+    const tone = rowHighlightTone(row);
+    if (tone === 'today') return 'border-l-2 border-l-brand-blue';
+    if (tone === 'warning') return 'border-l-2 border-l-amber-500';
+    if (tone === 'danger') return 'border-l-2 border-l-rose-500';
+    if (tone === 'success') return 'border-l-2 border-l-emerald-500';
+    return '';
+}
+
 function statusTone(value: string): TableBadgeCell['tone'] {
     const status = value.trim().toUpperCase();
 
@@ -337,12 +370,12 @@ watch(totalPages, (pages) => {
 </script>
 
 <template>
-    <Card class="w-full max-w-full overflow-hidden rounded-xl border-border/70 bg-card shadow-sm">
+    <Card class="w-full max-w-full gap-0 overflow-hidden rounded-xl border bg-card py-0 shadow-none">
         <CardHeader class="space-y-3 px-4 pt-4 pb-3 sm:px-5">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div class="min-w-0 space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <CardTitle class="text-lg font-bold break-words sm:text-xl">{{ t(title) }}</CardTitle>
+                        <CardTitle class="text-base font-semibold break-words">{{ t(title) }}</CardTitle>
                         <slot v-if="hasHeaderActions" name="actions" />
                     </div>
                     <CardDescription v-if="description" class="text-sm leading-5">{{ t(description) }}</CardDescription>
@@ -370,12 +403,12 @@ watch(totalPages, (pages) => {
                 </div>
             </div>
 
-            <div v-if="hasTableFilters" class="space-y-2 border-t pt-3">
+            <div v-if="hasTableFilters" class="space-y-3 pt-1">
                 <div :class="['grid items-end gap-3', filterGridClass]">
                     <div
                         v-for="filter in orderedFilters"
                         :key="filter.key"
-                        :class="['grid min-w-0 gap-1.5 text-sm font-semibold', filterSpanClass(filter)]"
+                        :class="['grid min-w-0 gap-1.5 text-sm font-medium', filterSpanClass(filter)]"
                     >
                         <label v-if="filterType(filter) === 'text'" class="grid gap-1.5">
                             {{ t(filter.label) }}
@@ -397,9 +430,16 @@ watch(totalPages, (pages) => {
                         />
                     </div>
                 </div>
-                <Button v-if="hasActiveFilters" type="button" variant="ghost" size="sm" @click="clearFilters">
-                    {{ t('Hapus filter') }}
-                </Button>
+                <div v-if="hasActiveFilters" class="flex flex-wrap items-center gap-2">
+                    <span
+                        class="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground"
+                    >
+                        {{ t('Filter aktif') }}
+                    </span>
+                    <Button type="button" variant="ghost" size="sm" @click="clearFilters">
+                        {{ t('Hapus filter') }}
+                    </Button>
+                </div>
             </div>
         </CardHeader>
 
@@ -408,8 +448,11 @@ watch(totalPages, (pages) => {
                 <article
                     v-for="row in visibleRows"
                     :key="row.id"
-                    class="min-w-0 rounded-xl border border-border/70 bg-background p-4"
-                    :class="props.rowClickable ? 'cursor-pointer active:bg-muted/40' : ''"
+                    class="min-w-0 rounded-lg border bg-background p-3"
+                    :class="[
+                        props.rowClickable ? 'cursor-pointer active:bg-muted/40' : '',
+                        mobileRowHighlightClass(row),
+                    ]"
                     :role="props.rowClickable ? 'button' : undefined"
                     :tabindex="props.rowClickable ? 0 : undefined"
                     @click="handleRowClick(row)"
@@ -421,7 +464,7 @@ watch(totalPages, (pages) => {
                             :key="`${row.id}-${column.key}-mobile`"
                             class="grid grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] gap-3 border-b pb-2.5 last:border-0 last:pb-0"
                         >
-                            <dt class="text-xs font-semibold text-muted-foreground">{{ t(column.label) }}</dt>
+                            <dt class="text-xs text-muted-foreground">{{ t(column.label) }}</dt>
                             <dd class="min-w-0 text-right text-sm break-words">
                                 <slot name="cell" :row="row" :column="column" :value="getCellValue(row, column.key)">
                                     <StatusBadge
@@ -451,7 +494,7 @@ watch(totalPages, (pages) => {
 
             <div
                 v-else
-                class="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground sm:hidden"
+                class="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground sm:hidden"
             >
                 {{ t(props.emptyText ?? 'Belum ada data.') }}
             </div>
@@ -459,26 +502,27 @@ watch(totalPages, (pages) => {
             <div class="hidden w-full overflow-x-auto sm:block">
                 <table class="w-full border-collapse">
                     <thead>
-                        <tr class="border-b text-left text-sm">
+                        <tr class="border-b text-left text-xs text-muted-foreground">
                             <th
                                 v-for="column in props.columns"
                                 :key="column.key"
-                                class="px-3 py-3 font-bold"
+                                class="px-3 py-2.5 font-medium"
                                 :class="column.align === 'right' ? 'text-right' : 'text-left'"
                             >
                                 <button
                                     type="button"
-                                    class="inline-flex items-center gap-1 hover:text-primary"
+                                    class="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+                                    :class="sortKey === column.key ? 'text-foreground' : 'text-muted-foreground'"
                                     @click="setSort(column)"
                                 >
                                     {{ t(column.label) }}
                                     <ArrowDownUp
                                         class="size-3"
-                                        :class="sortKey === column.key ? 'text-primary' : 'opacity-30'"
+                                        :class="sortKey === column.key ? 'opacity-100' : 'opacity-30'"
                                     />
                                 </button>
                             </th>
-                            <th v-if="hasRowActions" class="px-3 py-3 text-right font-bold">
+                            <th v-if="hasRowActions" class="px-3 py-2.5 text-right font-medium">
                                 {{ t(props.actionLabel ?? 'Tindakan') }}
                             </th>
                         </tr>
@@ -487,8 +531,8 @@ watch(totalPages, (pages) => {
                         <tr
                             v-for="row in visibleRows"
                             :key="row.id"
-                            class="border-b text-sm transition-colors hover:bg-muted/25"
-                            :class="props.rowClickable ? 'cursor-pointer' : ''"
+                            class="border-b text-sm transition-colors last:border-0 hover:bg-muted/40"
+                            :class="[props.rowClickable ? 'cursor-pointer' : '', desktopRowHighlightClass(row)]"
                             :tabindex="props.rowClickable ? 0 : undefined"
                             @click="handleRowClick(row)"
                             @keydown="handleRowKeydown($event, row)"
@@ -499,7 +543,7 @@ watch(totalPages, (pages) => {
                                 class="max-w-sm px-3 py-3 align-middle break-words"
                                 :class="[
                                     column.align === 'right' ? 'text-right' : 'text-left',
-                                    columnIndex === 0 ? 'font-semibold' : '',
+                                    columnIndex === 0 ? 'font-medium' : '',
                                 ]"
                             >
                                 <slot name="cell" :row="row" :column="column" :value="getCellValue(row, column.key)">
@@ -542,7 +586,7 @@ watch(totalPages, (pages) => {
                 v-if="props.paginate"
                 class="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <p class="text-xs font-medium text-muted-foreground">
+                <p class="text-xs text-muted-foreground">
                     {{
                         t('Menampilkan :start–:end dari :visible baris', {
                             start: displayStart,
@@ -564,7 +608,7 @@ watch(totalPages, (pages) => {
                     >
                         <ChevronLeft class="size-4" /> {{ t('Sebelumnya') }}
                     </Button>
-                    <span class="min-w-20 text-center text-xs font-semibold">{{
+                    <span class="min-w-20 text-center text-xs text-muted-foreground">{{
                         t('Halaman :current / :total', { current: currentPage, total: totalPages })
                     }}</span>
                     <Button

@@ -17,14 +17,17 @@ const { t } = useI18n();
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-4">
                 <div class="flex flex-col items-center gap-4">
-                    <Link :href="home()" class="flex flex-col items-center font-medium">
-                        <div class="mb-1 flex h-20 w-40 items-center justify-center rounded-md">
-                            <AppLogoIcon class="fill-current text-[var(--foreground)] dark:text-white" />
+                    <Link
+                        :href="home()"
+                        aria-label="Rhino Fighter Taekwondo"
+                        class="flex flex-col items-center font-medium"
+                    >
+                        <div class="mb-1 flex h-16 w-40 items-center justify-center">
+                            <AppLogoIcon variant="full" decorative class="h-full w-full" />
                         </div>
-                        <span class="sr-only">{{ t(title ?? '') }}</span>
                     </Link>
                     <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ t(title ?? '') }}</h1>
+                        <h1 class="text-xl font-semibold">{{ t(title ?? '') }}</h1>
                         <p class="text-center text-sm text-muted-foreground">
                             {{ t(description ?? '') }}
                         </p>

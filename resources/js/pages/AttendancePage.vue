@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { QrCode, ShieldCheck } from '@lucide/vue';
+import { Head, router } from '@inertiajs/vue3';
+import { QrCode } from '@lucide/vue';
 import { computed, ref, toRef, watch } from 'vue';
 import AthleteQrScanner from '@/components/attendance/AthleteQrScanner.vue';
-import FormInputField from '@/components/forms/FormInputField.vue';
-import FormSelectField from '@/components/forms/FormSelectField.vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
-import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
 import StatCard from '@/components/shared/StatCard.vue';
 import { Button } from '@/components/ui/button';
@@ -17,7 +14,6 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { routeId } from '@/lib/routeIds';
 import { dashboard } from '@/routes';
 import { coachAttend, index as attendanceIndex, update as attendanceUpdate } from '@/routes/attendance';
-import { store as sessionsStore } from '@/routes/sessions';
 import type { BreadcrumbItem } from '@/types';
 import type { AppRole, AttendanceRow } from '@/types/domain';
 import type { Metric, SelectOption, TableBadgeCell, TableColumn, TableRow } from '@/types/resource-table';
@@ -60,21 +56,9 @@ const coachSessionColumns: TableColumn[] = [
     { key: 'checked_at', label: 'Waktu check-in' },
 ];
 
-const sessionForm = useForm({
-    title: '',
-    branch_id: '',
-    group_id: '',
-    location: '',
-    session_date: '',
-    start_time: '',
-    end_time: '',
-    status: 'DRAFT',
-});
-
 const attendanceRows = ref<TableRow[]>(props.rows.map((row) => ({ ...row })));
 const pendingAttendanceRowIds = ref<string[]>([]);
 const pendingCoachSessionIds = ref<string[]>([]);
-const showSessionForm = ref(false);
 
 const { isAdmin, isCoach, isAthlete } = useRole(toRef(props, 'role'));
 const roleTitle = computed(() => {
@@ -227,15 +211,6 @@ function attendCoachSession(row: TableRow): void {
         },
     );
 }
-
-function submitSession(): void {
-    sessionForm.post(sessionsStore.url(), {
-        onSuccess: () => {
-            sessionForm.reset();
-            showSessionForm.value = false;
-        },
-    });
-}
 </script>
 
 <template>
@@ -248,24 +223,19 @@ function submitSession(): void {
                 :title="roleTitle"
                 description="Pilih konteks peran yang sedang digunakan. Attendance pelatih dan atlet tetap dicatat secara terpisah."
             >
-                <template #actions>
+                <template v-if="props.availableModes.length > 1" #actions>
                     <div class="flex flex-wrap gap-2">
-                        <template v-if="props.availableModes.length > 1">
-                            <Button
-                                v-for="mode in props.availableModes"
-                                :key="mode"
-                                type="button"
-                                size="sm"
-                                :variant="props.role === mode ? 'default' : 'outline'"
-                                :aria-pressed="props.role === mode"
-                                :data-test="`attendance-mode-${mode}`"
-                                @click="switchAttendanceMode(mode)"
-                            >
-                                {{ modeLabel(mode) }}
-                            </Button>
-                        </template>
-                        <Button v-if="isAdmin" type="button" variant="outline" @click="showSessionForm = true">
-                            Buat sesi attendance
+                        <Button
+                            v-for="mode in props.availableModes"
+                            :key="mode"
+                            type="button"
+                            size="sm"
+                            :variant="props.role === mode ? 'default' : 'outline'"
+                            :aria-pressed="props.role === mode"
+                            :data-test="`attendance-mode-${mode}`"
+                            @click="switchAttendanceMode(mode)"
+                        >
+                            {{ modeLabel(mode) }}
                         </Button>
                     </div>
                 </template>
@@ -315,17 +285,6 @@ function submitSession(): void {
                 title="Scan QR attendance"
                 description="Attendance atlet hanya dapat dilakukan melalui QR sesi yang dibuka oleh pelatih atau admin."
             >
-                <div class="mb-4 flex items-start gap-3 rounded-xl border bg-muted/30 p-4">
-                    <ShieldCheck class="mt-0.5 size-5 shrink-0 text-emerald-600" />
-                    <div>
-                        <p class="font-medium">QR wajib digunakan</p>
-                        <p class="mt-1 text-sm leading-6 text-muted-foreground">
-                            Tidak tersedia tombol hadir manual untuk atlet. Koreksi manual hanya dapat dilakukan oleh
-                            admin atau pelatih yang berwenang.
-                        </p>
-                    </div>
-                </div>
-
                 <div class="grid gap-5 lg:grid-cols-[24rem_minmax(0,1fr)]">
                     <div class="min-w-0 rounded-xl border bg-card p-4">
                         <div class="mb-3 flex items-center gap-2 font-medium">
@@ -342,14 +301,7 @@ function submitSession(): void {
                         empty-text="Belum ada riwayat attendance atlet."
                         searchable
                         search-placeholder="Cari atlet, sesi, atau pelatih..."
-                        action-label="Metode"
-                    >
-                        <template #row-actions>
-                            <span class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                                <QrCode class="size-3.5" /> QR saja
-                            </span>
-                        </template>
-                    </DataTable>
+                    />
                 </div>
             </PageSection>
 
@@ -399,84 +351,5 @@ function submitSession(): void {
                 </DataTable>
             </PageSection>
         </div>
-
-        <FormModal :open="showSessionForm && isAdmin" max-width-class="max-w-2xl" @close="showSessionForm = false">
-            <PageSection
-                title="Buat sesi attendance"
-                description="Buat sesi latihan lalu lanjutkan ke halaman sesi untuk membuka QR dan mengelola attendance."
-            >
-                <form class="grid gap-4" @submit.prevent="submitSession">
-                    <FormInputField
-                        id="session-name"
-                        v-model="sessionForm.title"
-                        label="Nama sesi"
-                        placeholder="Latihan sore"
-                        :error="sessionForm.errors.title"
-                    />
-                    <FormSelectField
-                        id="session-branch"
-                        v-model="sessionForm.branch_id"
-                        label="Cabang"
-                        :options="props.branches"
-                        :error="sessionForm.errors.branch_id"
-                    />
-                    <FormSelectField
-                        id="session-group"
-                        v-model="sessionForm.group_id"
-                        label="Kelas"
-                        :options="props.groups"
-                        placeholder="Semua kelas"
-                        :error="sessionForm.errors.group_id"
-                    />
-                    <FormInputField
-                        id="session-location"
-                        v-model="sessionForm.location"
-                        label="Lokasi"
-                        :error="sessionForm.errors.location"
-                    />
-                    <div class="grid gap-4 md:grid-cols-3">
-                        <FormInputField
-                            id="session-date"
-                            v-model="sessionForm.session_date"
-                            label="Tanggal"
-                            type="date"
-                            :error="sessionForm.errors.session_date"
-                        />
-                        <FormInputField
-                            id="session-start"
-                            v-model="sessionForm.start_time"
-                            label="Mulai"
-                            type="time"
-                            :error="sessionForm.errors.start_time"
-                        />
-                        <FormInputField
-                            id="session-end"
-                            v-model="sessionForm.end_time"
-                            label="Selesai"
-                            type="time"
-                            :error="sessionForm.errors.end_time"
-                        />
-                    </div>
-                    <FormSelectField
-                        id="session-status"
-                        v-model="sessionForm.status"
-                        label="Status"
-                        :options="[
-                            { value: 'DRAFT', label: 'Draft' },
-                            { value: 'CONFIRMED', label: 'Dikonfirmasi' },
-                            { value: 'NEEDS_ASSISTANT', label: 'Butuh pelatih tambahan' },
-                            { value: 'CANCELED', label: 'Dibatalkan' },
-                        ]"
-                        :error="sessionForm.errors.status"
-                    />
-                    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                        <Button type="button" variant="outline" @click="showSessionForm = false">Batal</Button>
-                        <Button type="submit" :disabled="sessionForm.processing">{{
-                            sessionForm.processing ? 'Menyimpan...' : 'Buat sesi'
-                        }}</Button>
-                    </div>
-                </form>
-            </PageSection>
-        </FormModal>
     </AppLayout>
 </template>

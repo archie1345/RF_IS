@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, RefreshCcw, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
@@ -154,22 +154,16 @@ function deleteGroupFromRow(row: TableRow) {
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageSection :title="props.title" :description="props.subtitle" eyebrow="Group Management">
                 <template #actions>
-                    <div class="flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" class="gap-2" @click="router.reload()">
-                            <RefreshCcw class="size-4" />
-                            Refresh
-                        </Button>
-                        <Button type="button" class="gap-2" @click="openCreate">
-                            <Plus class="size-4" />
-                            Tambah Grup
-                        </Button>
-                    </div>
+                    <Button type="button" class="gap-2" @click="openCreate">
+                        <Plus class="size-4" />
+                        Tambah Grup
+                    </Button>
                 </template>
             </PageSection>
 
             <DataTable
                 title="Daftar Grup"
-                description="Kelas hanya dapat diikuti atlet dari grup yang sama. Filter dan pagination memakai tabel bersama."
+                description="Kelas reguler hanya dapat diikuti oleh atlet dari kelompok latihan yang sama."
                 :columns="groupTableColumns"
                 :rows="groupTableRows"
                 :filters="groupTableFilters"

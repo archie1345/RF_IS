@@ -685,7 +685,7 @@ function switchPaymentMode(mode: AppRole): void {
                         v-model="form.billable_user_id"
                         label="Penerima tagihan"
                         :options="props.users"
-                        placeholder="Pilih atlet, orang tua, pelatih, atau anggota"
+                        placeholder="Pilih atlet atau pelatih"
                         :disabled="identityLocked"
                         :error="form.errors.billable_user_id || form.errors.athlete_id"
                     />

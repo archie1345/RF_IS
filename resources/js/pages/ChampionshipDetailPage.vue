@@ -258,9 +258,6 @@ async function removeCoach(row: TableRow): Promise<void> {
                     <Button v-if="props.isAdmin" as-child type="button" variant="outline" class="gap-2">
                         <a :href="`/championships/${props.event.uuid}/photos`"><Download class="size-4" /> Foto 3×4</a>
                     </Button>
-                    <Button as-child type="button" variant="ghost">
-                        <Link :href="championshipsIndex.url()">Kembali</Link>
-                    </Button>
                 </template>
 
                 <dl class="grid gap-3 rounded-xl border bg-card p-4 text-sm sm:grid-cols-2 xl:grid-cols-5">

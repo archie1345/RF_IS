@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { Check, Copy, QrCode, ShieldCheck, X } from '@lucide/vue';
+import { Check, Copy, QrCode, X } from '@lucide/vue';
 import QRCode from 'qrcode';
 import { computed, ref, watch } from 'vue';
 import CopyToClipboardButton from '@/components/shared/CopyToClipboardButton.vue';
@@ -79,7 +79,7 @@ async function closeQr(): Promise<void> {
     const confirmed = await popup.confirm({
         title: 'Tutup QR attendance?',
         message:
-            'Kode ini langsung tidak dapat digunakan lagi. Atlet atau orang tua yang belum memindai harus menunggu QR dibuka kembali.',
+            'Kode ini langsung tidak dapat digunakan lagi. Atlet yang belum memindai harus menunggu QR dibuka kembali.',
         tone: 'danger',
         confirmLabel: 'Tutup QR',
     });
@@ -97,8 +97,12 @@ async function closeQr(): Promise<void> {
 
 <template>
     <section
-        class="overflow-hidden rounded-2xl border bg-card shadow-sm"
-        :class="props.qr.is_active ? 'border-emerald-300 dark:border-emerald-800' : ''"
+        class="overflow-hidden rounded-2xl border border-l-4 shadow-sm"
+        :class="
+            props.qr.is_active
+                ? 'border-emerald-300 border-l-emerald-500 bg-emerald-50/25 ring-1 ring-emerald-500/15 dark:border-emerald-800 dark:border-l-emerald-400 dark:bg-emerald-950/15'
+                : 'border-border border-l-brand-blue bg-card'
+        "
     >
         <div class="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
             <div class="flex min-w-0 items-start gap-3">
@@ -107,7 +111,7 @@ async function closeQr(): Promise<void> {
                     :class="
                         props.qr.is_active
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                            : 'bg-muted text-muted-foreground'
+                            : 'bg-sky-50 text-brand-blue dark:bg-sky-950/60 dark:text-sky-300'
                     "
                 >
                     <QrCode class="size-6" />
@@ -116,13 +120,14 @@ async function closeQr(): Promise<void> {
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="font-semibold">QR attendance atlet</h2>
                         <span
-                            class="rounded-full px-2.5 py-1 text-xs font-semibold"
+                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
                             :class="
                                 props.qr.is_active
-                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                                    : 'bg-muted text-muted-foreground'
+                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                    : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                             "
                         >
+                            <span v-if="props.qr.is_active" class="size-2 animate-pulse rounded-full bg-emerald-500" />
                             {{ props.qr.is_active ? 'Terbuka' : 'Tertutup' }}
                         </span>
                     </div>
@@ -193,27 +198,14 @@ async function closeQr(): Promise<void> {
             </div>
 
             <div class="flex min-w-0 flex-col justify-center gap-4">
-                <div class="rounded-xl border bg-muted/30 p-4">
-                    <div class="flex items-start gap-3">
-                        <ShieldCheck class="mt-0.5 size-5 shrink-0 text-emerald-600" />
-                        <div>
-                            <p class="font-medium">Pemindaian tetap wajib</p>
-                            <p class="mt-1 text-sm leading-6 text-muted-foreground">
-                                Atlet atau orang tua harus membuka tautan dari QR ini menggunakan ponsel. Orang tua
-                                kemudian memilih anak yang terhubung sebelum check-in disimpan.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <div>
+                    <div class="rounded-xl border border-border/70 bg-background/80 p-3">
                         <p class="text-xs font-medium text-muted-foreground">Dibuka</p>
                         <p class="mt-1 text-sm font-medium">
                             {{ qrFlash?.generated_at ?? props.qr.generated_at ?? '-' }}
                         </p>
                     </div>
-                    <div>
+                    <div class="rounded-xl border border-border/70 bg-background/80 p-3">
                         <p class="text-xs font-medium text-muted-foreground">Batas tutup &amp; terlambat</p>
                         <p class="mt-1 text-sm font-medium">
                             {{ closesAtDisplay ? `Tutup: ${closesAtDisplay}` : 'Tutup manual' }}

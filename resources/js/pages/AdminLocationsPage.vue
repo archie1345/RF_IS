@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Pencil, Plus, RefreshCcw, Trash2 } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import ActionButtonsRow from '@/components/shared/ActionButtonsRow.vue';
 import DataTable from '@/components/shared/DataTable.vue';
@@ -214,22 +214,16 @@ watch(
         <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageSection :title="props.title" :description="props.subtitle">
                 <template #actions>
-                    <div class="flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" class="gap-2" @click="router.reload()">
-                            <RefreshCcw class="size-4" />
-                            Refresh
-                        </Button>
-                        <Button type="button" class="gap-2" @click="openCreateLocation">
-                            <Plus class="size-4" />
-                            Tambah Lokasi
-                        </Button>
-                    </div>
+                    <Button type="button" class="gap-2" @click="openCreateLocation">
+                        <Plus class="size-4" />
+                        Tambah Lokasi
+                    </Button>
                 </template>
             </PageSection>
 
             <DataTable
                 title="Daftar Lokasi"
-                description="Kelola dojang/lokasi latihan memakai tabel bersama agar filter, pagination, dan desain konsisten."
+                description="Daftar dojang beserta alamat, koordinat GPS, dan radius presensi QR."
                 :columns="locationTableColumns"
                 :rows="locationTableRows"
                 searchable

@@ -31,6 +31,7 @@ function refreshPageData(): void {
 
     try {
         router.reload({
+            showProgress: false,
             onFinish: () => {
                 refreshInFlight = false;
             },

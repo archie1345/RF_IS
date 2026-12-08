@@ -41,7 +41,12 @@ const roleLabels: Record<AppRole, string> = {
 
 useLiveReload(
     () => dashboardRoles.value.includes('admin'),
-    () => router.reload({ only: ['activityPreviewRows', 'metrics', 'announcements'], preserveUrl: true }),
+    () =>
+        router.reload({
+            only: ['activityPreviewRows', 'metrics', 'announcements'],
+            preserveUrl: true,
+            showProgress: false,
+        }),
     10000,
 );
 </script>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { CalendarDays, MapPin, Pencil, Plus, RefreshCcw, Search, Trash2, X } from '@lucide/vue';
+import { CalendarDays, MapPin, Pencil, Plus, Search, Trash2, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormModal from '@/components/shared/FormModal.vue';
 import PageSection from '@/components/shared/PageSection.vue';
@@ -378,13 +378,9 @@ function linkLabel(value: string) {
                         >
                             <Link :href="paymentsIndex.url()">Payment Center</Link>
                         </Button>
-                        <Button variant="secondary" size="sm" @click="router.reload({})">
-                            <RefreshCcw class="mr-2 size-4" /> Refresh
-                        </Button>
                     </div>
                 </template>
 
-                <p class="mt-1 text-xs font-semibold tracking-wide text-red-500 uppercase">{{ props.roleAccess }}</p>
                 <div v-if="props.metrics.length" class="mt-4 grid gap-4 md:grid-cols-4">
                     <StatCard v-for="metric in props.metrics" :key="metric.label" v-bind="metric" />
                 </div>

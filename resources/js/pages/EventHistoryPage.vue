@@ -193,12 +193,6 @@ function saveResult(): void {
                 title="Riwayat Event & UKT"
                 description="Lihat kembali event yang telah selesai dan koreksi hasil peserta tanpa menghapus atau membuat ulang riwayat event."
             >
-                <template #actions>
-                    <Button as-child type="button" variant="outline">
-                        <Link :href="championshipsIndex.url()">Kelola event aktif</Link>
-                    </Button>
-                </template>
-
                 <div class="relative max-w-xl">
                     <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                     <input

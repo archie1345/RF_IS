@@ -1,18 +1,8 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { CalendarRange, ClipboardCheck, CreditCard, Dumbbell, Trophy, UserCog } from '@lucide/vue';
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PageSection from '@/components/shared/PageSection.vue';
-// This imported component is consumed in the SFC template, which the TS unused check does not resolve.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import StatCard from '@/components/shared/StatCard.vue';
-import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
-import { classes as adminClasses, index as adminIndex } from '@/routes/admin';
-import { index as attendanceIndex } from '@/routes/attendance';
-import { index as championshipsIndex } from '@/routes/championships';
-import { index as sessionsIndex } from '@/routes/sessions';
-import { index as trainingScheduleIndex } from '@/routes/training-schedule';
 import type { Auth } from '@/types/auth';
 import type { AppRole, Metric } from '@/types/resource-table';
 
@@ -68,54 +58,8 @@ const description = computed(() => {
 const eyebrow = computed(() =>
     isMultiRole.value ? t('Dashboard gabungan') : t('Ringkasan :role', { role: t(roleLabels[props.role]) }),
 );
-
-const quickActions = computed(() => {
-    const actions = [] as Array<{ label: string; href: string; icon: typeof UserCog }>;
-    const roles = dashboardRoles.value;
-
-    if (roles.includes('admin')) {
-        actions.push(
-            { label: 'Kelola pengguna', href: adminIndex.url(), icon: UserCog },
-            { label: 'Atur kelas', href: adminClasses.url(), icon: Dumbbell },
-            { label: 'Payroll', href: '/admin/payroll', icon: CreditCard },
-        );
-    }
-    if (roles.includes('coach')) {
-        actions.push(
-            { label: 'Sesi latihan', href: sessionsIndex.url(), icon: Dumbbell },
-            { label: 'Absensi', href: attendanceIndex.url(), icon: ClipboardCheck },
-        );
-    }
-    if (roles.includes('athlete')) {
-        actions.push(
-            { label: 'Jadwal', href: trainingScheduleIndex.url(), icon: CalendarRange },
-            { label: 'Kejuaraan', href: championshipsIndex.url(), icon: Trophy },
-        );
-    }
-
-    return actions
-        .filter((action, index, all) => all.findIndex((candidate) => candidate.href === action.href) === index)
-        .slice(0, 6);
-});
 </script>
 
 <template>
-    <PageSection :eyebrow="eyebrow" :title="heading" :description="description">
-        <template #actions>
-            <Button
-                v-for="action in quickActions"
-                :key="action.href"
-                as-child
-                variant="outline"
-                size="sm"
-                class="gap-2"
-            >
-                <Link :href="action.href"><component :is="action.icon" class="size-4" />{{ t(action.label) }}</Link>
-            </Button>
-        </template>
-
-        <!-- <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            <StatCard v-for="metric in props.metrics" :key="`${metric.label}-${metric.detail}`" v-bind="metric" />
-        </div> -->
-    </PageSection>
+    <PageSection :eyebrow="eyebrow" :title="heading" :description="description" />
 </template>

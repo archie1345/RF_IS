@@ -314,7 +314,6 @@ function confirmPendingAction(): void {
             eyebrow="Admin panel"
             title="User Management"
             description="Create accounts here and set every non-invited account to Active or Not active. Profile pages remain responsible for role-specific details."
-            create-label="Create user"
             table-title="Account roster"
             table-description="A role-based management table for admins, coaches, and athletes."
             :columns="columns"
@@ -323,7 +322,6 @@ function confirmPendingAction(): void {
             action-label="Action"
             searchable
             search-placeholder="Search users by name, email, role, branch, or status"
-            @create="openCreate"
         >
             <template #actions>
                 <Button type="button" class="gap-2" @click="openCreate">
@@ -336,25 +334,28 @@ function confirmPendingAction(): void {
                 <div class="flex flex-wrap justify-end gap-2">
                     <Button
                         v-if="row.deletedAt === '-'"
+                        size="sm"
                         variant="outline"
                         class="gap-2"
                         aria-label="Edit account"
+                        title="Edit account"
                         @click="openEditByRow(row)"
                     >
                         <PencilLine class="size-4" />
                     </Button>
                     <Button
                         v-if="row.deletedAt === '-' && isInvitedRow(row)"
+                        size="sm"
                         variant="outline"
                         @click="resendInvitation(row)"
                     >
                         Resend invite
                     </Button>
-                    <Button v-if="row.deletedAt === '-'" variant="destructive" @click="deleteAccount(row)"
+                    <Button v-if="row.deletedAt === '-'" size="sm" variant="destructive" @click="deleteAccount(row)"
                         >Delete</Button
                     >
-                    <Button v-else variant="outline" @click="restoreAccount(row)">Restore</Button>
-                    <Button v-if="row.deletedAt !== '-'" variant="destructive" @click="hardDeleteAccount(row)"
+                    <Button v-else size="sm" variant="outline" @click="restoreAccount(row)">Restore</Button>
+                    <Button v-if="row.deletedAt !== '-'" size="sm" variant="destructive" @click="hardDeleteAccount(row)"
                         >Delete</Button
                     >
                 </div>

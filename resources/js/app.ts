@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, Fragment, h } from 'vue';
@@ -8,12 +8,12 @@ import GlobalPopupHost from './components/shared/GlobalPopupHost.vue';
 import GlobalToastProvider from './components/shared/GlobalToastProvider.vue';
 import { initializeTheme } from './composables/useAppearance';
 import { activeLocale, translate, translationDirective } from './composables/useI18n';
-import {router} from '@inertiajs/vue3';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
     title: (title) => (title ? `${translate(title, activeLocale.value)} - ${appName}` : appName),
+    progress: false,
     resolve: (name) =>
         resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
@@ -34,10 +34,10 @@ createInertiaApp({
 });
 
 router.on('invalid', (event) => {
-    if(event.detail.response.status === 419) {
+    if (event.detail.response.status === 419) {
         window.location.reload();
     }
-    if(event.detail.response.status === 401) {
+    if (event.detail.response.status === 401) {
         window.location.href = '/login';
     }
 });
