@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class SelectedDataExport implements FromQuery, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
+class QueryDatasetSheetExport implements FromQuery, WithColumnWidths, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     /**
      * @param  array<int, string>  $headings

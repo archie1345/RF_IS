@@ -4,7 +4,7 @@ namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class MultiSheetExport implements WithMultipleSheets
+class MultiSheetWorkbookExport implements WithMultipleSheets
 {
     /**
      * @param  array<int, mixed>  $sheets

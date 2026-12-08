@@ -16,8 +16,9 @@ use App\Http\Controllers\Admin\InvoiceTemplateController;
 use App\Http\Controllers\Admin\TrainingGroupController;
 use App\Http\Controllers\Admin\TrainingHolidayController;
 use App\Http\Controllers\AnnouncementController;
-use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\AttendanceScanController;
+use App\Http\Controllers\Attendance\AttendanceController;
+use App\Http\Controllers\Attendance\QrAttendanceScanController;
+use App\Http\Controllers\Attendance\SessionAttendanceQrController;
 use App\Http\Controllers\Championships\ChampionshipController;
 use App\Http\Controllers\Championships\ChampionshipIndexPageController;
 use App\Http\Controllers\Championships\ChampionshipPaymentSettlementController;
@@ -36,10 +37,9 @@ use App\Http\Controllers\Profiles\SelfAchievementController;
 use App\Http\Controllers\Profiles\UserDirectoryController;
 use App\Http\Controllers\Profiles\UserFileDownloadController;
 use App\Http\Controllers\Profiles\UserProfileController;
-use App\Http\Controllers\SessionAttendanceQrController;
-use App\Http\Controllers\SessionController;
 use App\Http\Controllers\Training\TrainingClassController;
 use App\Http\Controllers\Training\TrainingLocationController;
+use App\Http\Controllers\Training\TrainingSessionController;
 use App\Http\Controllers\Training\WeeklyScheduleController;
 use App\Http\Controllers\Training\WeeklySchedulePageController;
 use App\Services\PublicContactSettings;
@@ -73,19 +73,19 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::middleware('role:admin,coach')->group(function (): void {
-        Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
-        Route::post('sessions', [SessionController::class, 'store'])->name('sessions.store');
-        Route::put('sessions/{session}', [SessionController::class, 'update'])->name('sessions.update');
-        Route::delete('sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
-        Route::post('sessions/{session}/reset-override', [SessionController::class, 'resetOverride'])->name('sessions.reset-override');
-        Route::get('sessions/{session}/attendance', [SessionController::class, 'attendanceSheet'])->name('sessions.attendance');
+        Route::get('sessions', [TrainingSessionController::class, 'index'])->name('sessions.index');
+        Route::post('sessions', [TrainingSessionController::class, 'store'])->name('sessions.store');
+        Route::put('sessions/{session}', [TrainingSessionController::class, 'update'])->name('sessions.update');
+        Route::delete('sessions/{session}', [TrainingSessionController::class, 'destroy'])->name('sessions.destroy');
+        Route::post('sessions/{session}/reset-override', [TrainingSessionController::class, 'resetOverride'])->name('sessions.reset-override');
+        Route::get('sessions/{session}/attendance', [TrainingSessionController::class, 'attendanceSheet'])->name('sessions.attendance');
         Route::post('sessions/{session}/attendance-qr', [SessionAttendanceQrController::class, 'store'])->name('sessions.attendance-qr.store');
         Route::delete('sessions/{session}/attendance-qr', [SessionAttendanceQrController::class, 'destroy'])->name('sessions.attendance-qr.destroy');
-        Route::post('sessions/{session}/coach-attendance', [SessionController::class, 'addCoachAttendance'])->name('sessions.coach-attendance.store');
-        Route::put('sessions/coach-attendance/{coachAttendance}', [SessionController::class, 'updateCoachAttendance'])->name('sessions.coach-attendance.update');
-        Route::delete('sessions/coach-attendance/{coachAttendance}', [SessionController::class, 'destroyCoachAttendance'])->name('sessions.coach-attendance.destroy');
+        Route::post('sessions/{session}/coach-attendance', [TrainingSessionController::class, 'addCoachAttendance'])->name('sessions.coach-attendance.store');
+        Route::put('sessions/coach-attendance/{coachAttendance}', [TrainingSessionController::class, 'updateCoachAttendance'])->name('sessions.coach-attendance.update');
+        Route::delete('sessions/coach-attendance/{coachAttendance}', [TrainingSessionController::class, 'destroyCoachAttendance'])->name('sessions.coach-attendance.destroy');
     });
-    Route::post('sessions/{session}/join', [SessionController::class, 'join'])
+    Route::post('sessions/{session}/join', [TrainingSessionController::class, 'join'])
         ->middleware('role:coach')
         ->name('sessions.join');
 
@@ -102,8 +102,8 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function (): vo
     });
 
     Route::middleware(['role:athlete', 'throttle:qr-scan'])->group(function (): void {
-        Route::get('attendance/scan/{token}', [AttendanceScanController::class, 'show'])->name('attendance.scan.show');
-        Route::post('attendance/scan/{token}', [AttendanceScanController::class, 'store'])->name('attendance.scan.store');
+        Route::get('attendance/scan/{token}', [QrAttendanceScanController::class, 'show'])->name('attendance.scan.show');
+        Route::post('attendance/scan/{token}', [QrAttendanceScanController::class, 'store'])->name('attendance.scan.store');
     });
 
     Route::get('user-files/{userFile}/download', UserFileDownloadController::class)->name('user-files.download');

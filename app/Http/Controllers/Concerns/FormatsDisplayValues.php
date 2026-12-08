@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
-trait FormatsPresentationData
+trait FormatsDisplayValues
 {
     protected function badge(string $text, string $tone = 'neutral'): array
     {

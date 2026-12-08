@@ -2,7 +2,8 @@
 
 namespace App\Services;
 
-use App\Exports\SelectedDataExport;
+use App\Exports\CombinedSpreadsheetExport;
+use App\Exports\QueryDatasetSheetExport;
 use App\Models\Athlete;
 use App\Models\Attendance;
 use App\Models\CoachAttendance;
@@ -54,7 +55,7 @@ class AdminDataExportService
      * @param  array<int, string>  $selectedFields
      * @param  array<string, mixed>  $filters
      */
-    public function makeExport(string $dataset, array $selectedFields, array $filters): SelectedDataExport
+    public function makeExport(string $dataset, array $selectedFields, array $filters): QueryDatasetSheetExport
     {
         $definition = $this->definitions()[$dataset] ?? null;
 
@@ -82,7 +83,7 @@ class AdminDataExportService
                 ->all();
         };
 
-        return new SelectedDataExport($query, $headings, $mapper, $definition['sheet']);
+        return new QueryDatasetSheetExport($query, $headings, $mapper, $definition['sheet']);
     }
 
     public function filename(string $dataset): string
@@ -334,7 +335,7 @@ class AdminDataExportService
     }
 
     /** @param array<string, mixed> $filters */
-    public function makeCombinedExport(array $datasets, array $selectedFields, array $filters): \App\Exports\CombinedDataExport
+    public function makeCombinedExport(array $datasets, array $selectedFields, array $filters): CombinedSpreadsheetExport
     {
         $allFields = [];
         $headings = ['Record Source']; // Add Source column
@@ -407,7 +408,7 @@ class AdminDataExportService
             });
         }
 
-        return new \App\Exports\CombinedDataExport($data, $headings, 'Combined Data');
+        return new CombinedSpreadsheetExport($data, $headings, 'Combined Data');
     }
 
     private function accountsQuery(array $filters): Builder

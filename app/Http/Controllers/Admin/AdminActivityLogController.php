@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Concerns\FormatsDisplayValues;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
@@ -11,7 +11,7 @@ use Inertia\Response;
 
 class AdminActivityLogController extends Controller
 {
-    use FormatsPresentationData;
+    use FormatsDisplayValues;
 
     public function index(Request $request): Response
     {

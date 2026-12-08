@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Attendance;
 
 use App\Actions\Attendance\BulkUpdateAttendanceStatus;
 use App\Actions\Attendance\CreateAttendanceRecord;
 use App\Actions\Attendance\UpdateAttendanceStatus;
-use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Concerns\FormatsDisplayValues;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\BulkUpdateAttendanceRequest;
 use App\Http\Requests\Attendance\StoreAttendanceRequest;
 use App\Http\Requests\Attendance\UpdateAttendanceRequest;
@@ -30,7 +31,7 @@ use Inertia\Response;
 
 class AttendanceController extends Controller
 {
-    use FormatsPresentationData;
+    use FormatsDisplayValues;
 
     public function __construct(
         private readonly RoleResolver $roleResolver,

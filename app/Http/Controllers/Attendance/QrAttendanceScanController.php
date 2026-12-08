@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Attendance;
 
 use App\Actions\Attendance\RecordQrAttendance;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\RecordQrAttendanceRequest;
 use App\Models\Athlete;
 use App\Models\Attendance;
@@ -19,7 +20,7 @@ use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AttendanceScanController extends Controller
+class QrAttendanceScanController extends Controller
 {
     public function __construct(
         private readonly AttendanceQrTokenService $tokens,

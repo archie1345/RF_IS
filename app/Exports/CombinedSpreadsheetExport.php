@@ -10,7 +10,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class CombinedDataExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles, WithTitle
+class CombinedSpreadsheetExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles, WithTitle
 {
     public function __construct(
         private readonly array $data,

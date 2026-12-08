@@ -2,7 +2,7 @@
 
 namespace App\Presenters\Concerns;
 
-trait FormatsPresenterData
+trait FormatsPresenterValues
 {
     protected function badge(string $text, string $tone = 'neutral'): array
     {

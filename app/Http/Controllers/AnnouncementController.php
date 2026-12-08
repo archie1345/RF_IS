@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Concerns\FormatsDisplayValues;
 use App\Models\Announcement;
 use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -13,7 +13,7 @@ use Inertia\Response;
 
 class AnnouncementController extends Controller
 {
-    use FormatsPresentationData;
+    use FormatsDisplayValues;
 
     public function index(Request $request): Response
     {

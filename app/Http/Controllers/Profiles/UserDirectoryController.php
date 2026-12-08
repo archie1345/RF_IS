@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Profiles;
 
-use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Concerns\FormatsDisplayValues;
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\Branch;
@@ -19,7 +19,7 @@ use Inertia\Response;
 
 class UserDirectoryController extends Controller
 {
-    use FormatsPresentationData;
+    use FormatsDisplayValues;
 
     public function index(): Response
     {

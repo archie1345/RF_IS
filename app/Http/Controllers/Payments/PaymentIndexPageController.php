@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Payments;
 
-use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Concerns\FormatsDisplayValues;
 use App\Http\Controllers\Controller;
 use App\Models\Athlete;
 use App\Models\InvoiceTemplate;
@@ -21,7 +21,7 @@ use Inertia\Response;
 
 class PaymentIndexPageController extends Controller
 {
-    use FormatsPresentationData;
+    use FormatsDisplayValues;
 
     public function __construct(
         private readonly PaymentVisibilityService $paymentVisibility,

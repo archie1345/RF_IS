@@ -6,7 +6,7 @@ use App\Models\TrainingSession;
 use App\Models\User;
 use App\Services\SessionVisibilityService;
 
-class SessionPolicy
+class TrainingSessionPolicy
 {
     public function __construct(private readonly SessionVisibilityService $sessionVisibility) {}
 

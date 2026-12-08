@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Attendance;
 
 use App\Actions\Attendance\GenerateSessionAttendanceQr;
 use App\Actions\Attendance\InitializeSessionAttendance;
 use App\Actions\Attendance\RevokeSessionAttendanceQr;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\GenerateSessionAttendanceQrRequest;
 use App\Models\TrainingSession;
 use App\Support\ActivityLogger;

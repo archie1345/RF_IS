@@ -3,14 +3,14 @@
 namespace App\Presenters;
 
 use App\Models\TrainingSession;
-use App\Presenters\Concerns\FormatsPresenterData;
+use App\Presenters\Concerns\FormatsPresenterValues;
 use App\Services\SessionVisibilityService;
 use App\Support\Domain\SessionStatus;
 use Illuminate\Support\Carbon;
 
-class SessionRowPresenter
+class TrainingSessionRowPresenter
 {
-    use FormatsPresenterData;
+    use FormatsPresenterValues;
 
     public function __construct(private readonly SessionVisibilityService $sessionVisibility) {}
 

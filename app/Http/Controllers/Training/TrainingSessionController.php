@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Training;
 
 use App\Actions\Attendance\InitializeSessionAttendance;
 use App\Actions\Sessions\CreateSession;
 use App\Actions\Sessions\UpdateSession;
-use App\Http\Controllers\Concerns\FormatsPresentationData;
+use App\Http\Controllers\Concerns\FormatsDisplayValues;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Sessions\StoreSessionRequest;
 use App\Http\Requests\Sessions\UpdateSessionRequest;
 use App\Models\Athlete;
@@ -15,7 +16,7 @@ use App\Models\Coach;
 use App\Models\CoachAttendance;
 use App\Models\Group;
 use App\Models\TrainingSession;
-use App\Presenters\SessionRowPresenter;
+use App\Presenters\TrainingSessionRowPresenter;
 use App\Services\SessionVisibilityService;
 use App\Support\ActivityLogger;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,13 +30,13 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class SessionController extends Controller
+class TrainingSessionController extends Controller
 {
-    use FormatsPresentationData;
+    use FormatsDisplayValues;
 
     public function __construct(
         private readonly SessionVisibilityService $sessionVisibility,
-        private readonly SessionRowPresenter $sessionRows,
+        private readonly TrainingSessionRowPresenter $sessionRows,
         private readonly CreateSession $createSession,
         private readonly UpdateSession $updateSession,
         private readonly InitializeSessionAttendance $initializeAttendance,
